@@ -10,7 +10,7 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.1});
 document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
 var cnt=false;
-function rc(){if(cnt)return;cnt=true;document.querySelectorAll('.n[data-c]').forEach(function(el){var t=+el.getAttribute('data-c'),sf=el.getAttribute('data-s')||'',d=1300,t0=null;function s(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/d,1),e=1-Math.pow(1-p,3);el.innerHTML=Math.floor(e*t)+'<span>'+sf+'</span>';if(p<1)requestAnimationFrame(s);}requestAnimationFrame(s);});}
+function rc(){if(cnt)return;cnt=true;var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;document.querySelectorAll('.n[data-c]').forEach(function(el){var t=+el.getAttribute('data-c'),sf=el.getAttribute('data-s')||'',d=reduce?0:1300,t0=null;function s(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/d,1),e=1-Math.pow(1-p,3);el.innerHTML=Math.floor(e*t)+'<span>'+sf+'</span>';if(p<1)requestAnimationFrame(s);}requestAnimationFrame(s);});}
 var me=document.querySelector('.metrics');if(me){var mo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){rc();mo.disconnect();}})},{threshold:.3});mo.observe(me);}
 var toast=document.getElementById('toast'),tt;
 function show(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on');},2200);}
@@ -18,10 +18,10 @@ var isAR=(document.documentElement.lang||'en').indexOf('ar')===0;
 var url='https://waleed.in'+location.pathname;
 var txt=isAR?'\u0648\u0644\u064a\u062f \u0627\u0644\u062d\u0631\u0628\u064a \u2014 \u0642\u064a\u0627\u062f\u064a \u062a\u0646\u0641\u064a\u0630\u064a \u0641\u064a \u0627\u0644\u062a\u062d\u0648\u0651\u0644 \u0627\u0644\u0645\u0624\u0633\u0633\u064a \u0648\u0645\u0646\u0635\u0651\u0627\u062a \u0627\u0644\u0623\u0639\u0645\u0627\u0644 \u0628\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a':'Waleed Al Harbi - Chief Executive Officer';
 var T=isAR?{copied:'\u062a\u0645 \u0646\u0633\u062e \u0627\u0644\u0631\u0627\u0628\u0637',ok:'\u062a\u0645',useBtns:'\u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0623\u0632\u0631\u0627\u0631'}:{copied:'Link copied',ok:'Link copied',useBtns:'Use share buttons'};
-document.getElementById('wa').href='https://wa.me/?text='+encodeURIComponent(txt+' '+url);
-document.getElementById('tg').href='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(txt);
-document.getElementById('cp').onclick=function(){navigator.clipboard?navigator.clipboard.writeText(url).then(function(){show(T.copied);}):(show(T.ok));};
-document.getElementById('ns').onclick=function(){if(navigator.share)navigator.share({title:txt,url:url}).catch(function(){});else show(T.useBtns);};
+var _wa=document.getElementById('wa');if(_wa)_wa.href='https://wa.me/?text='+encodeURIComponent(txt+' '+url);
+var _tg=document.getElementById('tg');if(_tg)_tg.href='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(txt);
+var _cp=document.getElementById('cp');if(_cp)_cp.onclick=function(){navigator.clipboard?navigator.clipboard.writeText(url).then(function(){show(T.copied);}):(show(T.ok));};
+var _ns=document.getElementById('ns');if(_ns)_ns.onclick=function(){if(navigator.share)navigator.share({title:txt,url:url}).catch(function(){});else show(T.useBtns);};
 })();
 
 (function(){
@@ -95,6 +95,7 @@ document.getElementById('ns').onclick=function(){if(navigator.share)navigator.sh
   var frame=document.getElementById('cc-frame');
   if(!frame) return;
   var slides=frame.querySelectorAll('.cc-slide'), dots=frame.querySelectorAll('.cc-dot'), i=0;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   setInterval(function(){
     slides[i].classList.remove('active'); if(dots[i])dots[i].classList.remove('on');
     i=(i+1)%slides.length;

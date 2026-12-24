@@ -8,6 +8,9 @@
   `main` through GitHub Pages, despite the CNAME file. Merging to GitHub
   alone does not update the live site until hosting is pointed at the repo.
 
+Public DNS A record points to the owner's VPS (same IP as nx.sa), and `www`
+has no record. Mail MX (Zoho) is separate and unaffected by A/CNAME changes.
+
 ## Owner deploy step (choose one)
 1. **GitHub Pages:** repo Settings → Pages → Deploy from branch `main` / root,
    custom domain `waleed.in`, enforce HTTPS; point DNS A records to GitHub

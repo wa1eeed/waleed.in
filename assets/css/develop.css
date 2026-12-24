@@ -18,7 +18,7 @@ body{font-family:Tajawal,system-ui,sans-serif!important;color:var(--ink)}
 .contact-form{display:grid;gap:12px;max-width:680px;margin:20px auto;text-align:start}
 .contact-form label{font-weight:700}.contact-form input,.contact-form select,.contact-form textarea{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:inherit;font-size:16px;width:100%;box-sizing:border-box;background:#fff;color:var(--ink)}
 .contact-form button{min-height:48px;border:0;border-radius:14px;background:var(--nx);color:#fff;font-weight:800;font-family:inherit;cursor:pointer}
-.rv{animation:rise .7s ease both}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
 .admin-shell{display:grid;grid-template-columns:230px 1fr;gap:18px;max-width:1180px;margin:0 auto;padding:20px}
 .admin-nav{display:grid;gap:8px;align-content:start}.admin-nav button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;font-family:inherit;font-weight:700;cursor:pointer;text-align:start;padding:10px 14px}
 .admin-nav button[aria-selected="true"]{background:var(--nx);color:#fff}
@@ -34,3 +34,11 @@ body{font-family:Tajawal,system-ui,sans-serif!important;color:var(--ink)}
 .live-data ul{padding-inline-start:20px}.tab-note{color:var(--mut);line-height:1.8}
 :focus-visible{outline:3px solid rgba(11,95,165,.45);outline-offset:2px}
 @media(max-width:760px){.admin-head button{margin-inline-start:0}.gate{padding:18px}.stat b{font-size:1.45rem}}
+
+.pill,.nav-links a,.navback,.xp-tab{min-height:44px;display:inline-flex;align-items:center}
+.sb{width:44px;height:44px}
+@media(max-width:860px){.nav-links{display:flex!important;gap:4px}.nav-links a{padding:10px 8px;font-size:.9rem}}
+[data-theme=dark] .gate,[data-theme=dark] .stat,[data-theme=dark] .role,[data-theme=dark] .admin-panel{background:#16222e;color:#e9edf1;border-color:#2a3a4a}
+[data-theme=dark] .gate p,[data-theme=dark] .role p,[data-theme=dark] .role li,[data-theme=dark] .stat span{color:#b8c4d0}
+[data-theme=dark] .nxbox{background:linear-gradient(150deg,#16222e,#101a24);color:#e9edf1;border-color:#2a3a4a}
+[data-theme=dark] .contact-form input,[data-theme=dark] .contact-form select,[data-theme=dark] .contact-form textarea{background:#16222e;color:#e9edf1;border-color:#2a3a4a}
