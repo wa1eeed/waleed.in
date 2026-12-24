@@ -39,3 +39,14 @@ Then enable **Enforce HTTPS** in Pages settings.
 
 ## Server later
 Upload the whole folder to any web root; keep the structure so `/en` and `/ar` resolve.
+
+## Development 2026-12-24 (through NX Engineering Core)
+- Project linked in Core as `waleed-in`; service request pipeline distributed by technical-lead to design, frontend, copy/product, landing/SEO, QA and documentation experts. Cybersecurity deferred per owner.
+- CV content installed EN/AR with exact facts, then wording improved: selective executive roles and strategic partnerships, no job-seeker tone.
+- NX Solutions section added in CV pattern. Business Hub replaces the removed logistics project card.
+- Smart assistant and its external worker/key setup removed entirely from site and repo. No secrets in repo.
+- Three classified gateways: partnership / executive role / cooperation. Form opens classified email and stores a local prototype copy only.
+- Admin subset at `/admin/`: overview, commands, blog, social, content calendar, requests (contact submissions), messages. MCP/traffic settings are tabs inside blog/social/calendar. Excluded: opportunities, tenders, landing pages, affiliates.
+- Live vs prototype: public site, gateways and mailto form are live static. Admin is a static prototype shell, clearly labelled, with no fake live data; live visitors/requests/blog/social/calendar/messages require Business Hub backend connection and authentication.
+- Business Hub rename options for owner decision: **NX Presence** (personal/company presence that runs itself), **NX Orbit** (business stays in orbit around market), **HubOS** (operating system for business presence). Site keeps Business Hub until owner chooses.
+- Deploy: push to main, GitHub Pages serves. Verify EN/AR home, gateways, LinkedIn, NX logo, /admin/ panels, mobile layout, no assistant remnants.

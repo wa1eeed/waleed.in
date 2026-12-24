@@ -35,8 +35,8 @@
 <link rel="alternate" hreflang="en" href="https://waleed.in/en/cv/"/><link rel="alternate" hreflang="ar" href="https://waleed.in/ar/cv/"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/css/site-en.css"/><style id="wa-assistant-disabled">/* لإعادة تفعيل المساعد: احذف هذا البلوك بالكامل */ #wa-fab-wrap,#wa-overlay{display:none!important}</style>
-</head><body>
+<link rel="stylesheet" href="/assets/css/site-en.css"/>
+<link rel="stylesheet" href="/assets/css/develop.css"/></head><body>
 <div class="scroll-prog" aria-hidden="true"><i id="sprog"></i></div>
 <nav><div class="wrap"><a class="navback" href="../" aria-label="Back to profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>Home</span></a><a class="brand" href="../">Waleed<em>.</em>in</a><div class="nav-links"><a href="../">Home</a><a href="#about">Profile</a><a href="#experience">Experience</a><a href="#skills">Expertise</a><a href="#platforms">Portfolio</a><a href="#contact">Contact</a></div><div class="nav-r"><a class="pill" href="../../ar/cv/" style="font-weight:700">العربية</a><button class="pill" id="tb"><span id="ti">◐</span></button></div></div></nav>
 <main>
@@ -137,7 +137,7 @@
 <section class="sec" id="platforms"><div class="wrap">
   <div class="sec-hd rv"><span class="sec-num">05</span><span class="sec-title">Enterprise Solutions Portfolio</span><span class="sec-line"></span></div>
   <div class="plats">
-    <div class="plat rv"><span class="pi">01</span><h3>NX-LAM</h3><span class="pt">Logistics Asset &amp; Operations Platform</span><p>An enterprise operating platform that helps logistics organizations manage operational assets, fleets, contracts, leasing, projects, assignments, and executive performance within a unified digital operating environment.</p></div>
+    <div class="plat rv"><span class="pi">01</span><h3>Business Hub</h3><span class="pt">Self-Running Business Website & Operations Platform</span><p>An enterprise operating platform that helps logistics organizations manage operational assets, fleets, contracts, leasing, projects, assignments, and executive performance within a unified digital operating environment.</p></div>
     <div class="plat rv"><span class="pi">02</span><h3>NX-iWork</h3><span class="pt">AI Business Operations Platform</span><p>An AI-native enterprise platform enabling organizations to deploy specialized AI agents for business execution, intelligent coordination, workflow orchestration, decision support, and governed enterprise operations.</p></div>
     <div class="plat rv"><span class="pi">03</span><h3>IBP Insure</h3><span class="pt">Insurance Brokerage Platform</span><p>An integrated operating platform for Saudi insurance brokerages — covering brokerage operations, customer management, financial controls, insurer connectivity, regulatory workflows, and ZATCA-compliant financial operations.</p></div>
     <div class="plat rv"><span class="pi">04</span><h3>NQLAH</h3><span class="pt">Digital Freight Exchange Platform</span><p>A digital freight exchange connecting licensed logistics providers with businesses that need transportation, through structured operational workflows, commercial transactions, and intelligent assignment capabilities.</p></div>
@@ -206,52 +206,16 @@
 <script src="/assets/js/site.js" defer></script>
 
 
-<!-- ============ Waleed.in AI Assistant Widget ============ -->
+
 <!-- ضع رابط الـ Cloudflare Worker هنا بعد نشره -->
 
 
-<script>window.WALEED_ASSISTANT_ENDPOINT = "https://waleed-assistant.w-3e8.workers.dev";</script>
 
-<link rel="stylesheet" href="/assets/css/assistant.css"/>
+
+
 
 <!-- زر عائم + تاق -->
-<div id="wa-fab-wrap">
-  <button id="wa-tag" type="button" aria-label="افتح المساعد">تعرّف على وليد أكثر <b>عبر مساعده الذكي</b> <span class="wa-x">✦</span></button>
-  <button id="wa-fab" type="button" aria-label="المساعد الذكي">
-    <span class="wa-pulse"></span>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/></svg>
-  </button>
-</div>
 
-<!-- نافذة الشات -->
-<div id="wa-overlay" role="dialog" aria-modal="true" aria-label="المساعد الذكي لوليد">
-  <div id="wa-head">
-    <img class="wa-ava" id="wa-head-ava" alt="وليد"/>
-    <div class="wa-meta">
-      <div class="wa-name">مساعد وليد الذكي</div>
-      <div class="wa-sub"><span class="wa-dot"></span> يعرف خبرات وليد ومجالاته</div>
-    </div>
-    <button id="wa-close" type="button" aria-label="إغلاق والعودة للموقع">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-    </button>
-  </div>
-  <div id="wa-msgs"></div>
-  <div id="wa-chips"></div>
-  <div id="wa-input-bar">
-    <div id="wa-input-inner">
-      <button class="wa-iconbtn" id="wa-mic" type="button" aria-label="تحدّث صوتيًا" title="تحدّث صوتيًا">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>
-      </button>
-      <textarea id="wa-text" rows="1" placeholder="اسأل عن خبرات وليد ومجالاته..." aria-label="اكتب رسالتك"></textarea>
-      <button class="wa-iconbtn" id="wa-send" type="button" aria-label="إرسال" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-      </button>
-    </div>
-    <div id="wa-voice-note"></div>
-  </div>
-</div>
-
-<script src="/assets/js/assistant.js" defer></script>
 <!-- ============ /Waleed.in AI Assistant Widget ============ -->
 
 
@@ -269,4 +233,4 @@
 </div>
 
 
-</body></html>
+<script src="/assets/js/develop.js" defer></script></body></html>
