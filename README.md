@@ -129,7 +129,31 @@ by owner decision. Roles across the 2026-12-24 rounds:
 
 Merged rounds: PR #1 (site development), PR #2 (expert polish), PR #3
 (NX Orbit rename), PR #4 (admin API client, contact delivery, analytics),
-PR #5 (expert fixes: CV facts, AA/44px, mobile nav, dark mode, GEO).
+PR #5 (expert fixes), PR #6 (documentation corrected to latest state),
+PR #7 (radical redesign: dock navigation + experience journey).
+
+## Radical redesign (owner feedback, 2026-12-25)
+
+Owner disliked the experience presentation and main menu; UX, design and
+creativity experts radically redesigned both through NX Engineering Core
+(team leader distribution; cybersecurity deferred):
+
+- **Floating glass dock navigation** replacing the top bar: Profile,
+  Projects, Experience, NX Solutions, CV, Contact with scroll-spy active
+  state; on mobile it becomes a bottom dock within thumb reach.
+- **Experience journey** replacing the stacked timeline: company chapters
+  with real company logos and dates as accessible tabs (arrow-key
+  navigation), one large story stage per chapter, prev/next arrows,
+  progress rail and chapter counter. No-JS fallback keeps the full list.
+- Sources chosen from the Core registry (free/license-clear, owner D70),
+  patterns re-implemented natively, no code copied: Radix UI Primitives
+  (MIT, tabs/navigation accessibility), shadcn/ui (MIT, design tokens),
+  Tabler Icons (MIT, one icon family), Vercel web-interface guidelines
+  (MIT, keyboard/forms), Emil Kowalski motion guidance (MIT, duration and
+  interruption), make-interfaces-feel-better (MIT, hierarchy/spacing).
+- Tajawal, light premium, NX blue accent, real NX logo, AA, 44px targets,
+  RTL, reduced motion, dark mode. CV facts, NX Solutions, NX Orbit,
+  gateways and admin subset unchanged.
 
 ## Pending
 
