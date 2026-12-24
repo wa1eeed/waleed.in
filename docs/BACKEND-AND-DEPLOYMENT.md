@@ -1,36 +1,51 @@
 # waleed.in backend connection and deployment truth
 
-## Verified live state (2026-12-24)
-- `https://waleed.in/en/` and `/ar/` still serve the pre-development version
-  (NX-LAM card, "Open to opportunities"), `Server: nginx`, old Last-Modified.
-- `/admin/` is not served live yet.
-- Conclusion: the live domain is **not** currently publishing this repo's
-  `main` through GitHub Pages, despite the CNAME file. Merging to GitHub
-  alone does not update the live site until hosting is pointed at the repo.
+## Deployment truth (owner-corrected 2026-12-25)
 
-Public DNS A record points to the owner's VPS (same IP as nx.sa), and `www`
-has no record. Mail MX (Zoho) is separate and unaffected by A/CNAME changes.
+- waleed.in is hosted on the **owner's own server** — the same server as his
+  other NX properties — and served through **Coolify**.
+- This repo (`wa1eeed/waleed.in`) holds the source. Merging to `main` does
+  not publish by itself.
+- **Publish step:** the owner deploys the waleed.in application in Coolify
+  from repo `main`. Nothing else is required: no DNS change, no external
+  static-hosting setup, no registrar edits.
+- Domain/DNS and mail run on the owner's existing setup, outside this repo.
+  Do not document or perform DNS/mail changes as part of site work.
+- Historical note: earlier documentation wrongly described a third-party
+  static-hosting route. That was an assumption from stale repo docs, never
+  the owner's setup, and it has been removed. Do not reintroduce it.
 
-## Owner deploy step (choose one)
-1. **GitHub Pages:** repo Settings → Pages → Deploy from branch `main` / root,
-   custom domain `waleed.in`, enforce HTTPS; point DNS A records to GitHub
-   Pages (185.199.108.153, .109.153, .110.153, .111.153) and `www` CNAME to
-   `wa1eeed.github.io`. Remove any nginx/hosting record that shadows it.
-2. **Existing nginx host / Coolify:** deploy this repo's `main` as a static
-   site to that host (document root = repo root), then reload. This keeps
-   current DNS and is the smaller change if the host is already his.
+## After each owner deploy — verification checklist
 
-After either: verify `/en/`, `/ar/`, `/admin/`, gateways, LinkedIn, NX logo,
-mobile layout. Owner visual judgment is acceptance.
+1. `/en/` and `/ar/` show NX Orbit, 12+ years, NX Solutions section and the
+   three gateways (partnership / executive role / cooperation).
+2. `/en/cv/`, `/ar/cv/`, `/en/projects/`, `/ar/projects/` load; CV facts
+   match the owner's CV file (dates, 3,000+, 20%, institutions).
+3. LinkedIn link, real NX logo, contact form classified email, mobile
+   layout with no horizontal overflow, `/admin/` opens with its panels.
+4. No assistant, no NX-LAM, no old product name outside the historical
+   rename note.
+5. **Owner visual judgment is acceptance.** Until he sees the deployed
+   surface and approves, status is "merged, awaiting deploy/verdict" —
+   never claimed live or accepted.
 
 ## Admin backend contract (NX Orbit subset)
-Static admin at `/admin/` is complete as a client. It becomes live when a
-backend for the personal site exists. It must be a **separate tenant/instance**
-from nx.sa production; never read or write nx.sa production data from here.
+
+Static admin at `/admin/` is an API-client prototype: overview, commands,
+blog, social media, content calendar, requests (contact-form submissions),
+messages; MCP/traffic settings as tabs inside blog/social/calendar; no
+standalone settings page; opportunities, tenders, landing pages and
+affiliates excluded by design. It becomes live when a backend for the
+personal site exists. It must be a **separate tenant/instance** from nx.sa
+production; never read or write nx.sa production data from here. Until
+then it remains a prototype/API client with honest empty/unconnected
+states and no fake live data; MCP/traffic tabs are descriptive notes,
+commands are read-only, and `mcpEndpoint` is reserved, not yet wired.
 
 Configure public endpoints in `assets/js/config.js` (no secrets in browser):
 ```js
 window.WALEED_CONFIG = {
+  siteId: "waleed-in",
   apiBase: "https://<personal-orbit-host>/api/waleed",
   contactEndpoint: "https://<personal-orbit-host>/api/waleed/requests",
   analyticsEndpoint: "https://<personal-orbit-host>/api/waleed/analytics",
@@ -45,20 +60,28 @@ Expected authenticated GET routes (Bearer token, CORS limited to
 Response: JSON array or `{ "items": [...] }`; items may carry
 `title`/`subject`/`name`. Admin renders text only, never injected HTML.
 Auth: short-lived token issued by the backend after owner login; admin keeps
-it in `sessionStorage` only. MCP/traffic settings live as tabs inside blog,
-social and calendar panels; secrets and account connections stay server-side.
+it in `sessionStorage` only. Secrets and account connections stay
+server-side.
 
 ## Contact delivery and analytics
-- No `contactEndpoint`: classified mailto to w@waleed.in with intent in the
-  subject (partnership / executive role / cooperation). This delivers today
-  once the new static site is deployed.
-- With `contactEndpoint`: POST JSON `{intent,name,organization,message,
-  source,page,at}`; on failure the form falls back to mailto and says so.
-- Analytics: nothing is sent until `analyticsEndpoint` is set; then pageview,
-  gateway and contact-submit events post via sendBeacon, honoring
-  Do Not Track, including UTM parameters for source attribution.
 
-## Remaining owner decisions
-1. Hosting route above (Pages DNS vs existing nginx/Coolify deploy).
-2. Personal NX Orbit backend host + owner login, to fill `apiBase`.
-3. Whether NX Orbit rename generalizes to nx.sa (separate decision).
+- No `contactEndpoint` (current state): classified email to w@waleed.in
+  with intent in the subject (partnership / executive role / cooperation)
+  and the visitor's address for reply. This delivers once the owner has
+  deployed the current `main`.
+- With `contactEndpoint`: POST JSON `{intent,name,organization,message,
+  source,page,at,intentLabel,email,locale}`; on failure the form falls back to email and says so.
+- Analytics: nothing is sent until `analyticsEndpoint` is set; then
+  pageview, gateway and contact-submit events post via sendBeacon,
+  honoring Do Not Track (`navigator.doNotTrack === "1"`), sending path,
+  referrer and query parameters for source attribution. Note: pages that
+  load the analytics script (including `/admin/` and 404) would emit a
+  pageview if an endpoint is set — scope this when configuring one.
+
+## Remaining owner steps/decisions
+
+1. Deploy latest `main` in Coolify on his server; visual verdict.
+2. Personal NX Orbit backend host + owner login, to fill `apiBase` and make
+   `/admin/` live.
+3. Whether the NX Orbit rename generalizes to nx.sa (separate decision;
+   nx.sa untouched by this repo's work).

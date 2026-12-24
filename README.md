@@ -1,55 +1,140 @@
 # waleed.in
 
-Personal CV website for **Waleed Al Harbi**. Static, bilingual (EN/AR), no build step.
-Every image (profile photo + company logos) is embedded as Base64 — no external assets.
-A built-in **Export PDF** button produces an ATS-friendly, text-selectable resume via the browser print dialog.
+Personal executive website for **Waleed Al Harbi** — bilingual (EN/AR, RTL for
+Arabic), static HTML/CSS/JS, no build step. Purpose: network building,
+collaboration relations, selected executive roles, business cooperation and
+strategic partnerships, positioned as an entrepreneur and company founder —
+selective, never job-seeker tone.
+
+## Deployment truth (owner-corrected 2026-12-25)
+
+- The site is hosted on the **owner's own server** (the same server as his
+  other NX properties), served through **Coolify**.
+- This GitHub repo (`wa1eeed/waleed.in`) is the source of truth for code.
+  Merging to `main` does **not** publish by itself.
+- **Owner deploys:** after a merge to `main`, the owner runs the deploy for
+  the waleed.in application in Coolify on his server. That is the whole
+  publish step — no DNS changes, no third-party static hosting.
+- Domain/DNS and mail are the owner's existing setup and are not managed by
+  this repo; nothing here should instruct changing them.
+- After each deploy, verify EN/AR home, CV and projects pages, gateways,
+  LinkedIn link, NX logo, `/admin/` panels and mobile layout.
+  **Owner visual judgment is acceptance** — no visibility claim before his
+  verdict on the deployed surface.
 
 ## Structure
+
 ```
-index.html      # auto-detects browser language → /en or /ar
-en/index.html   # English
-ar/index.html   # Arabic (RTL)
-404.html        # redirects to home
-CNAME           # custom domain (waleed.in)
-.nojekyll       # disable Jekyll on GitHub Pages
+index.html            # language redirect → /en/ or /ar/
+en/index.html         # English home (gateways, NX Solutions, timeline)
+en/cv/index.html      # English CV
+en/projects/index.html# English projects
+ar/index.html         # Arabic home (RTL)
+ar/cv/index.html      # Arabic CV (RTL)
+ar/projects/index.html# Arabic projects (RTL)
+admin/index.html      # NX Orbit subset admin (prototype / API client, below)
+404.html              # not-found page
+assets/css|js|img     # styles, scripts, images (incl. real NX logo file)
+assets/*.vcf, *.pdf   # contact cards and CV PDF
+assets/js/config.js   # public endpoints config (no secrets, browser-visible)
+docs/                 # backend + deployment documentation
+llms.txt              # AI-answer summary (GEO)
+robots.txt, sitemap.xml
+deploy.sh             # helper: commit/push to main, then owner deploys in Coolify
 ```
 
-## Deploy (GitHub Pages)
-```bash
-git clone https://github.com/wa1eeed/waleed.in.git
-cd waleed.in
-# unzip the site files here, then:
-git add .
-git commit -m "Publish CV site"
-git push origin main
-```
-Repo → **Settings → Pages → Source: Deploy from a branch → main / root**.
-GitHub reads `CNAME` and serves https://waleed.in.
+## Current content (latest update, 2026-12-24)
 
-## DNS (at the waleed.in registrar)
-| Type | Name | Value |
-|------|------|-------|
-| A | @ | 185.199.108.153 |
-| A | @ | 185.199.109.153 |
-| A | @ | 185.199.110.153 |
-| A | @ | 185.199.111.153 |
-| CNAME | www | wa1eeed.github.io |
+- **CV installed EN/AR** (CV pages; home timeline is a shortened summary)
+  from the owner's latest CV file with exact facts
+  (12+ years; 3,000+ total-loss backlog cleared in one year; decision latency
+  cut 20%; CARVO CEO from Jan 2026, CARZ Jul 2022–Sep 2025, Sky Innovation,
+  MEDGULF, Al Rajhi Takaful; partnerships ELM, SDAIA, Absher, Nafath,
+  Tawuniya, Bcare, Lean Technologies; MBA in progress at Heriot-Watt;
+  B.Sc. Electrical Engineering, University of New Brunswick, Canada),
+  then wording improved for selective executive/partnership positioning.
+- **NX Solutions section** (EN/AR home) in the same CV pattern: Saudi technology company
+  founded and led by the owner (nx.sa), owned platforms NX Orbit, iSales,
+  Ameen PayOne and an advertiser/creator video marketplace. Real NX logo
+  file used as-is, never redrawn.
+- **NX Orbit** is the product name on this site (owner decision 2026-12-24;
+  historical note: formerly called Business Hub). Self-running business
+  website/platform; compliance alerts and tender opportunities are two
+  independent capabilities, never merged into one claim. The rename applies
+  to waleed.in only; generalizing it to nx.sa is a separate owner decision
+  and nx.sa pages/pricing were not touched.
+- **Deleted entirely:** the smart assistant and its external worker/API-key
+  setup, and the NX-LAM project card. No assistant feature, Gemini
+  integration or NX-LAM card exists in the site; those names appear only
+  in deletion/historical notes like this one. No secrets in repo.
+- **Three classified gateways** (EN/AR home): strategic partnership /
+  executive role / business cooperation, feeding a classified contact form.
+- **Contact form:** delivers, once the owner deploys current `main` in Coolify, as a classified email to w@waleed.in
+  (intent in subject, visitor address for reply). If `contactEndpoint` is
+  configured in `assets/js/config.js`, it POSTs JSON first and falls back
+  to email on failure, saying so.
+- **Analytics:** nothing is sent until `analyticsEndpoint` is configured;
+  then pageview/gateway/contact events post via sendBeacon, honoring
+  Do Not Track (`navigator.doNotTrack === "1"`), sending path, referrer
+  and query parameters for source attribution.
 
-Then enable **Enforce HTTPS** in Pages settings.
+## Admin subset (`/admin/`) — prototype / API client
 
-## Server later
-Upload the whole folder to any web root; keep the structure so `/en` and `/ar` resolve.
+NX Orbit dashboard subset for this personal site only: overview, commands,
+blog, social media, content calendar, requests (contact-form submissions)
+and messages. MCP/traffic settings are tabs inside the blog, social and
+calendar panels — there is no standalone settings page. Excluded by design:
+opportunities, tenders, landing pages, affiliates.
 
-## Development 2026-12-24 (through NX Engineering Core)
-- Project linked in Core as `waleed-in`; service request pipeline distributed by technical-lead to design, frontend, copy/product, landing/SEO, QA and documentation experts. Cybersecurity deferred per owner.
-- CV content installed EN/AR with exact facts, then wording improved: selective executive roles and strategic partnerships, no job-seeker tone.
-- NX Solutions section added in CV pattern. NX Orbit replaces the removed logistics project card.
-- Smart assistant and its external worker/key setup removed entirely from site and repo. No secrets in repo.
-- Three classified gateways: partnership / executive role / cooperation. Form opens classified email and stores a local prototype copy only.
-- Admin subset at `/admin/`: overview, commands, blog, social, content calendar, requests (contact submissions), messages. MCP/traffic settings are tabs inside blog/social/calendar. Excluded: opportunities, tenders, landing pages, affiliates.
-- Live vs prototype: public site, gateways and mailto form are live static. Admin is a static prototype shell, clearly labelled, with no fake live data; live visitors/requests/blog/social/calendar/messages require NX Orbit backend connection and authentication.
-- Rename decision (owner, 2026-12-24): product renamed to **NX Orbit** (business stays in orbit around its market). Applied across waleed.in EN/AR/admin/docs/meta via NX Engineering Core team-leader distribution (copy, design/SEO, frontend, QA, documentation). Historical note: formerly called Business Hub. nx.sa live product pages not renamed in this change; wider rename is a separate owner decision.
-- Deploy: push to main, GitHub Pages serves. Verify EN/AR home, gateways, LinkedIn, NX logo, /admin/ panels, mobile layout, no assistant remnants.
-- Completion pass 2026-12-24 (Core pipeline, team-leader distribution): live verification found waleed.in still serving the old nginx version, not this repo's main; see `docs/BACKEND-AND-DEPLOYMENT.md` for the exact owner deploy step. Admin is now a complete API client with auth gate, functional panels/tabs and honest empty states; contact form delivers classified mailto today and POSTs to a configured endpoint when present, with mailto fallback; analytics hook is opt-in via config and honors Do Not Track. Meta/JSON-LD corrected to 12+ years with LinkedIn/NX sameAs; Arabic NX Orbit card description corrected; project anchor renamed to `#nx-orbit`.
+Honest state: the admin is a static **API client prototype with an auth
+gate**, honest empty/unconnected states and no fake live data. Its
+MCP/traffic tabs are descriptive notes and the commands panel is read-only
+until a backend exists; `mcpEndpoint` is reserved config, not yet wired. Live visitors,
+requests, blog, social, calendar and messages require a personal NX Orbit
+backend (separate tenant/instance, never nx.sa production data) plus owner
+login, then filling `apiBase` in `assets/js/config.js`. Contract details:
+`docs/BACKEND-AND-DEPLOYMENT.md`.
 
-- Expert-fix pass 2026-12-24: site.js null guards (share/nav no longer crash on home/projects), CARZ dates aligned to CV source (Jul 2022–Sep 2025), education institutions restored (Heriot-Watt; University of New Brunswick, Canada), counters 12+ and 3,000+ sourced metrics, selective wording, AA muted colour, 44px targets, mobile nav retained, dark-mode develop sections, llms.txt, x-default hreflang.
+## SEO / AEO / GEO and accessibility
+
+- Meta/Open Graph/Twitter cards and JSON-LD Person (12+ years) on all
+  pages; LinkedIn/NX Solutions `sameAs` on EN/AR home. hreflang with
+  x-default (CV/projects x-default currently points to EN home),
+  sitemap, robots (admin disallowed), `llms.txt` for AI answers.
+- Tajawal applied across the developed surfaces; AA contrast and 44px
+  targets on gateways, form, admin and main navigation (some legacy
+  modal/share controls are smaller — known, not yet resized). RTL layout,
+  mobile navigation retained, dark-mode sections, and
+  `prefers-reduced-motion` respected by counters/gallery/animation.
+
+## How this was built (per-expert, through NX Engineering Core)
+
+Development ran through NX Engineering Core: the project is linked in Core
+as `waleed-in`, the team leader distributed each service request to experts
+by specialty, and evidence was recorded in Core. Cybersecurity was deferred
+by owner decision. Roles across the 2026-12-24 rounds:
+
+- **Team leader:** distribution, evidence gates, documentation continuity.
+- **Design:** light premium identity, Tajawal, real NX logo, stat cards,
+  executive timeline, reveal animation, interactive gateways.
+- **Frontend:** static EN/AR pages, gateways + classified form, admin subset
+  panels/tabs, site.js crash fixes (share/nav null guards).
+- **Copy/content:** CV facts exact EN/AR, selective positioning, NX Solutions
+  and NX Orbit copy, Arabic description corrections.
+- **SEO/AEO/GEO:** meta/JSON-LD/hreflang/sitemap/robots/llms.txt.
+- **QA:** broken-link and remnant checks (no assistant/Gemini/NX-LAM),
+  AA/44px/RTL/reduced-motion verification.
+- **Documentation:** this README and `docs/`, updated in the same change as
+  the work they describe; deferred items documented as deferred, never done.
+
+Merged rounds: PR #1 (site development), PR #2 (expert polish), PR #3
+(NX Orbit rename), PR #4 (admin API client, contact delivery, analytics),
+PR #5 (expert fixes: CV facts, AA/44px, mobile nav, dark mode, GEO).
+
+## Pending
+
+1. **Owner Coolify deploy** of latest `main` on his server, then his visual
+   verdict (acceptance).
+2. Personal NX Orbit backend host + owner login to make `/admin/` live
+   (`apiBase` in `assets/js/config.js`).
+3. Owner decision on generalizing the NX Orbit name to nx.sa (separate).
