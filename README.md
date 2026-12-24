@@ -48,8 +48,9 @@ deploy.sh             # helper: commit/push to main, then owner deploys in Cooli
 - **CV installed EN/AR** (CV pages; home timeline is a shortened summary)
   from the owner's latest CV file with exact facts
   (12+ years; 3,000+ total-loss backlog cleared in one year; decision latency
-  cut 20%; CARVO CEO from Jan 2026, CARZ Jul 2022–Sep 2025, Sky Innovation,
-  MEDGULF, Al Rajhi Takaful; partnerships ELM, SDAIA, Absher, Nafath,
+  cut 20%; CARVO CEO from Jan 2026, CARZ Jul 2022–Sep 2025, Sky Innovation
+  Jan 2019–Jun 2022 (CEO from Jan 2021), MEDGULF Feb 2017–Jan 2019,
+  Al Rajhi Takaful Mar 2012–Jan 2014; partnerships ELM, SDAIA, Absher, Nafath,
   Tawuniya, Bcare, Lean Technologies; MBA in progress at Heriot-Watt;
   B.Sc. Electrical Engineering, University of New Brunswick, Canada),
   then wording improved for selective executive/partnership positioning.
@@ -130,30 +131,81 @@ by owner decision. Roles across the 2026-12-24 rounds:
 Merged rounds: PR #1 (site development), PR #2 (expert polish), PR #3
 (NX Orbit rename), PR #4 (admin API client, contact delivery, analytics),
 PR #5 (expert fixes), PR #6 (documentation corrected to latest state),
-PR #7 (radical redesign: dock navigation + experience journey).
+PR #7 (radical redesign: dock navigation + experience journey),
+then the 2026-12-25 audit-fix round completing it (below).
 
-## Radical redesign (owner feedback, 2026-12-25)
+## Radical redesign (owner feedback, 2026-12-25) — audited & completed
 
 Owner disliked the experience presentation and main menu; UX, design and
-creativity experts radically redesigned both through NX Engineering Core
-(team leader distribution; cybersecurity deferred):
+creativity experts redesigned both through NX Engineering Core (team
+leader distribution; cybersecurity deferred). The first round (PR #7,
+`eb553b1`, 148 insertions) was then audited honestly and completed in a
+second round the same day. Verdict:
 
-- **Floating glass dock navigation** replacing the top bar: Profile,
-  Projects, Experience, NX Solutions, CV, Contact with scroll-spy active
-  state; on mobile it becomes a bottom dock within thumb reach.
-- **Experience journey** replacing the stacked timeline: company chapters
-  with real company logos and dates as accessible tabs (arrow-key
-  navigation), one large story stage per chapter, prev/next arrows,
-  progress rail and chapter counter. No-JS fallback keeps the full list.
-- Sources chosen from the Core registry (free/license-clear, owner D70),
-  patterns re-implemented natively, no code copied: Radix UI Primitives
-  (MIT, tabs/navigation accessibility), shadcn/ui (MIT, design tokens),
-  Tabler Icons (MIT, one icon family), Vercel web-interface guidelines
-  (MIT, keyboard/forms), Emil Kowalski motion guidance (MIT, duration and
-  interruption), make-interfaces-feel-better (MIT, hierarchy/spacing).
-- Tajawal, light premium, NX blue accent, real NX logo, AA, 44px targets,
-  RTL, reduced motion, dark mode. CV facts, NX Solutions, NX Orbit,
-  gateways and admin subset unchanged.
+**What was genuine in PR #7:** the floating glass dock concept with
+scroll-spy, the experience journey chapters with real company logos,
+prev/next + progress + counter, no-JS fallback list, Tajawal/NX-blue
+identity, reduced-motion handling.
+
+**What was rushed/wrong in PR #7:** dock markup only on EN/AR home
+(subpages kept inconsistent old nav, and the bare `nav{position:fixed}`
+rule also captured the `/admin/` nav, making it fixed and
+`pointer-events:none`); Radix/shadcn/Tabler/Vercel/Emil named in
+comments/README with no library, token or icon actually applied;
+journey `show(0)` called `scrollIntoView` on load (page jump risk);
+tabs missing Home/End and sharing one panel for all tabs; mobile dock
+crowded (6 links + language + theme, brand hidden, no safe-area);
+no anchor scroll offset under the fixed dock; dark-mode dock/journey
+contrast gaps (dark-blue headings on dark stage); home experience
+dates truncated vs the CV; hero/projects/gateways barely touched
+despite the "radical" claim. A further latent bug found by DOM tests
+in the audit round: journey `var panels` collided with the admin
+`var panels` in the same IIFE, so tab switches after init would not
+have updated panel visibility.
+
+**What the audit-fix round changed:**
+
+- **UX:** one unified dock (`nav.dock`, icon + label, `aria-current`)
+  on all six public pages (EN/AR home, projects, CV) with the same six
+  destinations; `/admin/` explicitly excluded and its nav restored.
+  Mobile: bottom dock within thumb reach, brand mark kept ("W."),
+  horizontally scrolling snap rail with edge fade, safe-area inset,
+  footer clearance. Anchor offset via `scroll-padding` (104px top on
+  desktop, bottom clearance on mobile).
+- **Design:** a real token system in `assets/css/develop.css`
+  (shadcn/ui naming convention: `--background`, `--foreground`,
+  `--card`, `--primary`, `--muted-foreground`, `--border`, `--ring`,
+  `--radius`, light + dark) consumed by dock, hero, project
+  cards/articles, journey, gateways, NX box, form, CV cards and
+  admin. Icons are the site's own inline stroke SVGs (24px grid, 2px
+  stroke) in nav, project cards and gateways. **No component or icon
+  library is bundled or copied** — Radix/shadcn/Tabler were evaluated
+  as patterns/references only; the tabs implement the WAI-ARIA APG
+  pattern directly. Hero, projects and gateways deepened coherently
+  (glow, icon chips, gradient CTAs, selected-state check, card lift)
+  without changing facts.
+- **Frontend:** journey tabs are full APG tabs — roving tabindex,
+  Arrow (RTL-aware)/Home/End, one `tabpanel` per tab wired with
+  `aria-controls`/`aria-labelledby`; init never scrolls, rail
+  scrolling is confined to the rail (`scrollBy`), prev/next use SVG
+  chevrons. Duplicate dock scroll-spy removed (site.js owns it).
+  Admin panel nav uses `aria-current` (landmark, not a tablist);
+  admin inner tabs got full tab semantics + keyboard. Stray `</div>`
+  in both CV pages removed.
+- **Content:** home experience dates corrected to the CV, EN + AR —
+  CARZ Jul 2022–Sep 2025; Sky Innovation Jan 2019–Jun 2022, CEO from
+  Jan 2021; MEDGULF Feb 2017–Jan 2019; Al Rajhi Takaful
+  Mar 2012–Jan 2014.
+- **QA evidence:** `node --check` on both scripts; DOM-level tests of
+  journey + admin tabs (keyboard, wiring, no init scroll, wrap-around)
+  — these caught the `panels` collision above; local link/fragment
+  checker across all 9 pages (none broken); placeholder grep (none);
+  HTML tag-balance/duplicate-id check; contrast ratios computed for
+  dock/muted/active/focus pairs in both themes (all ≥ 6.57:1, focus
+  ring ≥ 6.57:1 light / 8.94:1 dark); 44px targets retained.
+  No headless browser was available in the execution environment, so
+  no screenshot claim is made — owner visual judgment after the
+  Coolify deploy remains acceptance.
 
 ## Pending
 
