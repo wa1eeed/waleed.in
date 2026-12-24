@@ -42,3 +42,63 @@ body{font-family:Tajawal,system-ui,sans-serif!important;color:var(--ink)}
 [data-theme=dark] .gate p,[data-theme=dark] .role p,[data-theme=dark] .role li,[data-theme=dark] .stat span{color:#b8c4d0}
 [data-theme=dark] .nxbox{background:linear-gradient(150deg,#16222e,#101a24);color:#e9edf1;border-color:#2a3a4a}
 [data-theme=dark] .contact-form input,[data-theme=dark] .contact-form select,[data-theme=dark] .contact-form textarea{background:#16222e;color:#e9edf1;border-color:#2a3a4a}
+
+/* === Radical redesign 2026-12-25 (Core: UX/design/creativity experts) ===
+   Sources evaluated in Core registry (free/license-clear, D70): Radix UI
+   Primitives (MIT, tabs/nav accessibility patterns), shadcn/ui (MIT, token
+   system), Tabler Icons (MIT, one icon family), Vercel web-interface
+   guidelines (MIT, keyboard/forms), Emil Kowalski motion guidance (MIT,
+   duration/interruption), make-interfaces-feel-better (MIT, hierarchy).
+   Patterns re-implemented natively for this static site; no code copied. */
+/* Floating glass dock navigation */
+nav{position:fixed!important;inset-inline:0;top:14px;z-index:200;border:0!important;background:transparent!important;backdrop-filter:none!important;pointer-events:none}
+nav .wrap{pointer-events:auto;display:flex;align-items:center;gap:6px;width:fit-content;max-width:calc(100vw - 24px);margin:0 auto;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(11,95,165,.18);box-shadow:0 18px 50px rgba(8,59,102,.16)}
+nav .brand{font-family:Tajawal,sans-serif;font-weight:900;font-size:1.02rem;color:var(--nx2);padding:0 10px;white-space:nowrap}
+nav .brand em{color:var(--nx)}
+.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{min-height:44px;display:inline-flex;align-items:center;padding:8px 15px;border-radius:999px;font-weight:700;font-size:.92rem;color:var(--mut);white-space:nowrap;transition:background .22s,color .22s,transform .22s}
+.nav-links a:hover{color:var(--nx2);background:#eaf4fc;transform:translateY(-1px)}
+.nav-links a[aria-current="page"],.nav-links a.active{background:var(--nx);color:#fff;box-shadow:0 8px 22px rgba(11,95,165,.35)}
+.nav-r{display:flex;gap:6px}
+nav .pill{min-height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:800;padding:8px 14px}
+main{padding-top:86px}
+@media(max-width:760px){nav{top:auto;bottom:14px}main{padding-top:18px;padding-bottom:96px}nav .brand{display:none}nav .wrap{padding:6px}.nav-links a{padding:8px 11px;font-size:.86rem}}
+/* Hero: editorial split glow */
+.hero{position:relative}
+.hero h1{font-family:Tajawal,sans-serif;font-weight:900;letter-spacing:-.01em}
+.av{box-shadow:0 0 0 6px #fff,0 0 0 8px rgba(11,95,165,.35),0 30px 70px rgba(8,59,102,.25)}
+/* Experience journey: chapters */
+.journey{margin:8px 0 34px}
+.j-rail{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 16px;scrollbar-width:none}
+.j-rail::-webkit-scrollbar{display:none}
+.j-chapter{flex:0 0 auto;min-height:64px;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:inherit;text-align:start;transition:transform .25s,box-shadow .25s,border-color .25s,background .25s}
+[dir=rtl] .j-chapter{padding:10px 12px 10px 18px}
+.j-chapter img{width:44px;height:44px;border-radius:14px;object-fit:cover;border:1px solid var(--line)}
+.j-chapter b{display:block;color:var(--nx2);font-size:.98rem;line-height:1.25}
+.j-chapter span{color:var(--mut);font-size:.8rem;font-weight:700}
+.j-chapter:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(8,59,102,.14)}
+.j-chapter[aria-selected="true"]{background:linear-gradient(140deg,var(--nx),var(--nx2));border-color:transparent;box-shadow:0 20px 44px rgba(11,95,165,.38)}
+.j-chapter[aria-selected="true"] b,.j-chapter[aria-selected="true"] span{color:#fff}
+.j-stage{position:relative;border-radius:30px;padding:clamp(24px,4vw,44px);background:linear-gradient(150deg,#fff 55%,#eaf4fc);border:1px solid var(--line);box-shadow:0 34px 80px rgba(8,59,102,.13);overflow:hidden}
+.j-stage::before{content:"";position:absolute;inset-inline-end:-70px;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(11,95,165,.20),transparent 68%)}
+.j-stage .role{border:0;background:transparent;padding:0;position:relative;animation:jIn .45s cubic-bezier(.22,1,.36,1)}
+.j-stage .role .when{display:inline-block;background:#eaf4fc;color:var(--nx2);border-radius:999px;padding:5px 14px;font-weight:800}
+.j-stage .role h3{font-size:clamp(1.45rem,3.4vw,2.15rem);font-weight:900;line-height:1.3;margin:14px 0 10px}
+.j-stage .role p{font-size:1.06rem;line-height:1.95;max-width:68ch}
+@keyframes jIn{from{opacity:0;transform:translateY(16px) scale(.995)}to{opacity:1;transform:none}}
+.j-nav{display:flex;align-items:center;gap:14px;margin-top:22px;position:relative}
+.j-arrow{min-width:48px;min-height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--nx2);font-size:1.15rem;cursor:pointer;font-family:inherit;transition:transform .2s,background .2s,color .2s}
+.j-arrow:hover{background:var(--nx);color:#fff;transform:translateY(-2px)}
+.j-progress{flex:1;height:6px;border-radius:99px;background:#dcebf7;overflow:hidden}
+.j-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--nx),#39a0e8);border-radius:99px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+.j-count{font-weight:900;color:var(--nx2);min-width:52px;text-align:center}
+/* Cards lift */
+.pcard{border-radius:26px!important;transition:transform .3s,box-shadow .3s}
+.pcard:hover{transform:translateY(-6px);box-shadow:0 30px 64px rgba(8,59,102,.17)}
+.gate{border-radius:26px}
+.stat{border-radius:24px}
+[data-theme=dark] nav .wrap{background:rgba(18,32,47,.86);border-color:#2a3a4a}
+[data-theme=dark] .j-chapter,[data-theme=dark] .j-arrow{background:#16222e;color:#e9edf1;border-color:#2a3a4a}
+[data-theme=dark] .j-stage{background:linear-gradient(150deg,#16222e,#101a24)}
+@media(prefers-reduced-motion:reduce){.j-stage .role{animation:none}.j-progress i{transition:none}}
