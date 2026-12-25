@@ -102,7 +102,8 @@ login, then filling `apiBase` in `assets/js/config.js`. Contract details:
   pages; LinkedIn/NX Solutions `sameAs` on EN/AR home. hreflang with
   x-default (CV/projects x-default currently points to EN home),
   sitemap, robots (admin disallowed), `llms.txt` for AI answers.
-- Tajawal applied across the developed surfaces; AA contrast and 44px
+- Independent personal identity (D80, below): Newsreader/Amiri/IBM Plex
+  Sans Arabic; AA contrast and 44px
   targets on gateways, form, admin and main navigation (some legacy
   modal/share controls are smaller — known, not yet resized). RTL layout,
   mobile navigation retained, dark-mode sections, and
@@ -116,7 +117,8 @@ by specialty, and evidence was recorded in Core. Cybersecurity was deferred
 by owner decision. Roles across the 2026-12-24 rounds:
 
 - **Team leader:** distribution, evidence gates, documentation continuity.
-- **Design:** light premium identity, Tajawal, real NX logo, stat cards,
+- **Design:** independent editorial identity (D80 below); NX logo only in
+  the NX Solutions section; stat ledger,
   executive timeline, reveal animation, interactive gateways.
 - **Frontend:** static EN/AR pages, gateways + classified form, admin subset
   panels/tabs, site.js crash fixes (share/nav null guards).
@@ -144,8 +146,9 @@ second round the same day. Verdict:
 
 **What was genuine in PR #7:** the floating glass dock concept with
 scroll-spy, the experience journey chapters with real company logos,
-prev/next + progress + counter, no-JS fallback list, Tajawal/NX-blue
-identity, reduced-motion handling.
+prev/next + progress + counter, no-JS fallback list, reduced-motion
+ handling. (Its Tajawal/NX-blue identity was later rejected by the
+owner and replaced under D80 — see below.)
 
 **What was rushed/wrong in PR #7:** dock markup only on EN/AR home
 (subpages kept inconsistent old nav, and the bare `nav{position:fixed}`
@@ -214,3 +217,17 @@ have updated panel visibility.
 2. Personal NX Orbit backend host + owner login to make `/admin/` live
    (`apiBase` in `assets/js/config.js`).
 3. Owner decision on generalizing the NX Orbit name to nx.sa (separate).
+
+
+## D80 independent identity (owner test, 2026-12-25)
+
+Owner rejected the NX-blue/Admin-like theme ("trapped in NX orbit").
+Under the new D80 expert constitution: project classified as an
+independent personal executive site; two creative directions considered
+(Executive Ledger vs Night Boardroom); Executive Ledger chosen with the
+dark masthead/proof discipline merged. Paper/ink/heritage-gold identity,
+Newsreader + Amiri + IBM Plex Sans Arabic (OFL), no Tajawal, NX blue
+scoped to the NX Solutions section only, consolidated token layer
+(previous stacked blue layers deleted). Full record, independence gate,
+sources with license evidence, per-expert work and anti-partial audit:
+`docs/D80-DESIGN.md`. Owner Coolify deploy + visual verdict pending.
