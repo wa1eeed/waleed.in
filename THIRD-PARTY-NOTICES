@@ -1,10 +1,10 @@
 Third-party notices
 
-Design techniques in assets/css/fiqtor.css and assets/js/motion.js were
-adapted from FIQTOR/personal-website-customize-your-own
-(https://github.com/FIQTOR/personal-website-customize-your-own),
-used as the owner-chosen quality reference. Identity, content, palette
-and copy are original to waleed.in.
+The design system in assets/css/fiqtor.css and assets/js/motion.js
+applies the design of FIQTOR/personal-website-customize-your-own
+(https://github.com/FIQTOR/personal-website-customize-your-own) itself,
+at the site owner's explicit direction, re-implemented in this site's
+static stack. Content, facts and copy are Waleed Al Harbi's own.
 
 MIT License
 
@@ -28,5 +28,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Fonts: Newsreader, Amiri, IBM Plex Sans Arabic — SIL Open Font License 1.1
+Fonts: Unbounded, IBM Plex Sans Arabic — SIL Open Font License 1.1
 via Google Fonts.
