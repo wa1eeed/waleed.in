@@ -4,7 +4,7 @@
 var root=document.documentElement,ti=document.getElementById('ti');
 function st(t){root.setAttribute('data-theme',t);ti.textContent=t==='dark'?'\u25d1':'\u25d0';try{localStorage.setItem('wt',t);}catch(e){}}
 var s;try{s=localStorage.getItem('wt');}catch(e){}
-st(s||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+st(s||'dark');
 document.getElementById('tb').onclick=function(){st(root.getAttribute('data-theme')==='dark'?'light':'dark');};
 document.getElementById('yr').textContent=new Date().getFullYear();
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.1});

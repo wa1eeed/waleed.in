@@ -231,3 +231,12 @@ scoped to the NX Solutions section only, consolidated token layer
 (previous stacked blue layers deleted). Full record, independence gate,
 sources with license evidence, per-expert work and anti-partial audit:
 `docs/D80-DESIGN.md`. Owner Coolify deploy + visual verdict pending.
+
+## FIQTOR reference redesign (2026-12-25)
+Owner chose FIQTOR/personal-website-customize-your-own (MIT) as quality
+bar after rejecting Executive Ledger as too safe. Dark-first ink+gold
+identity, interactive dot portrait from the owner's own photo, motion
+system (spotlight, magnetic, tilt, marquee, curtain), Key-facts block.
+Techniques adapted, identity/content original; MIT notice in
+`THIRD-PARTY-NOTICES`; record in `docs/D80-DESIGN.md`.
+Owner Coolify deploy + visual verdict = acceptance.
