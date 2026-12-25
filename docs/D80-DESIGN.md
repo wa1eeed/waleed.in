@@ -89,7 +89,7 @@ Studied in detail; adapted techniques, not identity/content:
   query-param i18n (kept real /ar/ + /en/ URLs with hreflang).
 - License: MIT notice in THIRD-PARTY-NOTICES.
 - Files: assets/css/fiqtor.css, assets/js/motion.js,
-  assets/js/portrait.js; loaded on all 6 public pages + admin.
+  assets/js/portrait.js (homes only); fiqtor.css/motion.js on all 6 public pages + admin.
 - Contrast (computed): parchment/ink 16.83, muted/ink 7.93,
   gold/ink 8.42, ink/gold button 8.02, light gold/paper 5.55.
 - Deferred: higher-res portrait source, OG image refresh,

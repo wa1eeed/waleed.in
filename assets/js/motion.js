@@ -75,7 +75,7 @@ if(!reduce){
  document.addEventListener('click',function(e){
   var a=e.target.closest('a');if(!a)return;
   var href=a.getAttribute('href')||'';
-  if(e.metaKey||e.ctrlKey||e.shiftKey||a.target==='_blank'||a.hasAttribute('download')||
+  if(e.button!==0||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||a.target==='_blank'||a.hasAttribute('download')||
      href.charAt(0)==='#'||href.indexOf('mailto:')===0||href.indexOf('tel:')===0)return;
   var url;try{url=new URL(href,location.href);}catch(_){return;}
   if(url.origin!==location.origin||url.pathname===location.pathname)return;
@@ -84,13 +84,14 @@ if(!reduce){
   label.animate([{opacity:0},{opacity:1}],{duration:300,delay:220,fill:'forwards'});
   cols.forEach(function(c,i){c.style.transformOrigin='top';
    c.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:480,delay:i*45,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});});
-  sessionStorage.setItem('curtain-arrive','1');
+  try{sessionStorage.setItem('curtain-arrive','1');}catch(_){}
   setTimeout(function(){location.href=url.href;},760);
-  setTimeout(function(){sessionStorage.removeItem('curtain-arrive');},4000);
+  setTimeout(function(){try{sessionStorage.removeItem('curtain-arrive');}catch(_){}},4000);
  },true);
 }
 /* dot portrait — his face, generated from his photo */
 var canvas=document.getElementById('dot-portrait');
+if(canvas&&!window.WALEED_PORTRAIT)document.body.classList.add('no-canvas');
 if(canvas&&window.WALEED_PORTRAIT){
  var P=window.WALEED_PORTRAIT,ctx=canvas.getContext('2d');
  if(!ctx){document.body.classList.add('no-canvas');return;}

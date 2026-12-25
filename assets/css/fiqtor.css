@@ -57,7 +57,8 @@ html[lang=ar] .hero-eyebrow{letter-spacing:0;text-transform:none;font-size:.95re
 .hero h1{font-size:clamp(3rem,8.5vw,7.2rem);font-weight:700;margin:18px 0 8px}
 .hero h1 .outline{display:block;color:transparent;-webkit-text-stroke:1.5px var(--ac)}
 .line-mask{display:block;overflow:hidden}
-.line-mask>span{display:block;transform:translateY(115%) rotate(2deg);transition:transform 1s var(--ease)}
+html.js .line-mask>span{display:block;transform:translateY(115%) rotate(2deg);transition:transform 1s var(--ease)}
+.line-mask>span{display:block}
 body.ready .line-mask>span{transform:none}
 .line-mask:nth-child(2)>span{transition-delay:.09s}
 .hero-role{font-size:clamp(1.05rem,2vw,1.3rem);color:var(--ink2);max-width:56ch;margin:14px 0}
@@ -84,7 +85,7 @@ html[data-theme=light] .ctas .btn-p{color:#fff}
 .contact-card{display:inline-flex;gap:18px;align-items:center;border:1px solid var(--bdr);background:var(--card);border-radius:20px;padding:16px 20px;color:var(--ink)}
 .qr-big img{width:84px;height:84px;background:#fff;border-radius:10px;padding:4px}
 /* marquee */
-.marquee{overflow:hidden;border-block:1px solid var(--bdr);padding:16px 0;margin:30px 0 10px;position:relative;z-index:1;
+.marquee{direction:ltr;overflow:hidden;border-block:1px solid var(--bdr);padding:16px 0;margin:30px 0 10px;position:relative;z-index:1;
  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .marquee-track{display:flex;gap:48px;width:max-content;will-change:transform}
@@ -213,4 +214,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
  .rv{opacity:1;transform:none}
  .line-mask>span{transform:none}
  .spot,.curtain{display:none!important}
+}
+
+.toast{transform:translateY(16px)}
+.toast.on{transform:none}
+.social{justify-content:flex-start}
+.sb{width:44px;height:44px;min-width:44px;min-height:44px}
+.xp-tab{min-height:44px}
+.mdl-x{width:44px;height:44px}
+@media(max-width:900px){
+ .ctas{display:flex;flex-wrap:wrap}
+ .ctas .btn{padding:13px 20px}
+ .nav-links a{flex-direction:column;gap:2px;padding:7px 10px;min-width:48px}
+ .nav-links a span{display:block;font-size:.62rem;line-height:1}
+ html{scroll-padding-top:20px;scroll-padding-bottom:110px}
 }
