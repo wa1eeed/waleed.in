@@ -102,12 +102,10 @@ login, then filling `apiBase` in `assets/js/config.js`. Contract details:
   pages; LinkedIn/NX Solutions `sameAs` on EN/AR home. hreflang with
   x-default (CV/projects x-default currently points to EN home),
   sitemap, robots (admin disallowed), `llms.txt` for AI answers.
-- Independent personal identity (D80, below): Newsreader/Amiri/IBM Plex
-  Sans Arabic; AA contrast and 44px
-  targets on gateways, form, admin and main navigation (some legacy
-  modal/share controls are smaller — known, not yet resized). RTL layout,
-  mobile navigation retained, dark-mode sections, and
-  `prefers-reduced-motion` respected by counters/gallery/animation.
+- Design: FIQTOR design applied itself (below) — monochrome dark
+  canvas + light toggle, system-ui/Unbounded, IBM Plex Sans Arabic for
+  Arabic; AA contrast, 44px targets, RTL layout, mobile circle menu,
+  and `prefers-reduced-motion` respected throughout.
 
 ## How this was built (per-expert, through NX Engineering Core)
 
@@ -230,13 +228,27 @@ Newsreader + Amiri + IBM Plex Sans Arabic (OFL), no Tajawal, NX blue
 scoped to the NX Solutions section only, consolidated token layer
 (previous stacked blue layers deleted). Full record, independence gate,
 sources with license evidence, per-expert work and anti-partial audit:
-`docs/D80-DESIGN.md`. Owner Coolify deploy + visual verdict pending.
+`docs/D80-DESIGN.md`. Superseded by the FIQTOR-itself design below.
 
-## FIQTOR reference redesign (2026-12-25)
+## FIQTOR reference redesign (2026-12-25) — superseded same day
 Owner chose FIQTOR/personal-website-customize-your-own (MIT) as quality
-bar after rejecting Executive Ledger as too safe. Dark-first ink+gold
-identity, interactive dot portrait from the owner's own photo, motion
-system (spotlight, magnetic, tilt, marquee, curtain), Key-facts block.
-Techniques adapted, identity/content original; MIT notice in
-`THIRD-PARTY-NOTICES`; record in `docs/D80-DESIGN.md`.
-Owner Coolify deploy + visual verdict = acceptance.
+bar after rejecting Executive Ledger as too safe. PR #10 adapted its
+techniques to an ink+gold identity and rejected loader/glitch/
+typewriter/cursor — owner rejected that result.
+
+## FIQTOR design applied itself (2026-12-25, owner-explicit)
+The FIQTOR design itself, as closely as possible, no identity
+adaptation: monochrome dark canvas `#08080a/#0e1015` + monochrome
+light theme, dot grid + spotlight, custom cursor, Unbounded glitch
+loader with %/bar, column-curtain transitions, 3-column hero (left
+title/lead/typewriter/stats, centre interactive dot portrait, right
+outline title/tags/CTAs/social), top nav with sliding pill + burger
+circle menu, marquee, per-letter interactive titles, magnetic/tilt,
+alternating career timeline, big outline closing CTA. Re-implemented
+in the existing static stack (no build; Coolify deploy unchanged);
+reference read as text only, MIT notice in `THIRD-PARTY-NOTICES`.
+Content/facts, NX Solutions/NX Orbit/IBP, gateways + classified form
+and admin subset preserved; EN/AR RTL with word-level Arabic motion.
+Full side-by-side audit, per-expert record, Core claim blockage and
+omissions needing owner approval: `docs/FIQTOR-DESIGN.md`.
+Owner deploys waleed.in in Coolify from `main`; visual verdict pending.

@@ -70,7 +70,8 @@ if(form){ form.addEventListener("submit",function(e){
    one tabpanel per tab). Init never scrolls the page; tab-rail scrolling
    is confined to the rail itself so the page cannot jump. */
 var tl=document.querySelector(".timeline");
-if(tl){
+/* FIQTOR alternating career timeline replaces the journey tabs on home */
+if(tl&&!tl.hasAttribute("data-fiqtor-timeline")){
   var roles=[].slice.call(tl.querySelectorAll(".role"));
   var logos=[["CARVO","logo-carvo.jpg"],["CARZ","logo-carz.jpg"],["Sky","logo-sky.jpg"],["MEDGULF","logo-medgulf.jpg"],["ميدغلف","logo-medgulf.jpg"],["Rajhi","logo-alrajhi.jpg"],["الراجحي","logo-alrajhi.jpg"]];
   var ar=document.documentElement.lang==="ar";

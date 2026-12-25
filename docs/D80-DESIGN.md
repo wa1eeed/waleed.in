@@ -94,3 +94,8 @@ Studied in detail; adapted techniques, not identity/content:
   gold/ink 8.42, ink/gold button 8.02, light gold/paper 5.55.
 - Deferred: higher-res portrait source, OG image refresh,
   owner deploy + visual verdict (acceptance).
+
+## Superseded (2026-12-25)
+Owner rejected the ink+gold adaptation above (PR #10) and directed the
+FIQTOR design be applied itself with no identity adaptation. Current
+design record: `docs/FIQTOR-DESIGN.md`. This file remains as history.
