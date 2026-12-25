@@ -1,51 +1,41 @@
 # waleed.in
 
-Personal executive site for **Waleed Al Harbi** — network building, strategic
-partnerships, selected executive roles and business cooperation. Bilingual
-EN/AR (RTL), static, no build step.
-
-## Design
-
-FIQTOR design itself (owner-chosen reference:
-FIQTOR/personal-website-customize-your-own, MIT — see `THIRD-PARTY-NOTICES`),
-re-implemented cleanly in vanilla HTML/CSS/JS: monochrome dark canvas + light
-theme, dot grid + spotlight, glitch loader, column-curtain transitions,
-3-column hero with interactive dot portrait, typewriter, marquee, magnetic
-buttons, tilt cards, alternating career timeline, count-up proof, gateways
-with classified contact form, huge outline CTA. Arabic uses IBM Plex Sans
-Arabic with word-level animation (letter joining preserved).
-
-Clean rebuild 2026-12-25, directly on GitHub files (not via Core):
-one stylesheet `assets/main.css`, one script `assets/main.js`, generated
-portrait point data `assets/portrait-data.js`. All layered legacy CSS/JS
-from earlier rounds was deleted.
+Personal CV website for **Waleed Al Harbi**. Static, bilingual (EN/AR), no build step.
+Every image (profile photo + company logos) is embedded as Base64 — no external assets.
+A built-in **Export PDF** button produces an ATS-friendly, text-selectable resume via the browser print dialog.
 
 ## Structure
-
 ```
-index.html        language redirect
-en/ ar/           home, cv/, projects/
-admin/            NX Orbit subset prototype (overview, commands, blog,
-                  social, content calendar, requests, messages;
-                  MCP/traffic settings as tabs inside blog/social/calendar)
-assets/main.css   single design system
-assets/main.js    single motion/interaction file
-assets/img/       avatar, company logos, NX logo, QR
-docs/             design audit + backend/deployment notes
+index.html      # auto-detects browser language → /en or /ar
+en/index.html   # English
+ar/index.html   # Arabic (RTL)
+404.html        # redirects to home
+CNAME           # custom domain (waleed.in)
+.nojekyll       # disable Jekyll on GitHub Pages
 ```
 
-## Content
+## Deploy (GitHub Pages)
+```bash
+git clone https://github.com/wa1eeed/waleed.in.git
+cd waleed.in
+# unzip the site files here, then:
+git add .
+git commit -m "Publish CV site"
+git push origin main
+```
+Repo → **Settings → Pages → Source: Deploy from a branch → main / root**.
+GitHub reads `CNAME` and serves https://waleed.in.
 
-CV facts exact (12+ years, 3,000+ total-loss backlog, 20% latency cut,
-CARVO/CARZ/Sky Innovation/MEDGULF/Al Rajhi, ELM/SDAIA/Absher/Nafath/
-Tawuniya/Bcare/Lean partnerships, Heriot-Watt MBA in progress, UNB B.Sc.
-Electrical Engineering 3.7/4.0 2011, IFCE). NX Solutions section with
-NX Orbit, iSales, Ameen PayOne. Contact form delivers a classified email
-to w@waleed.in until the personal NX Orbit backend is connected; admin is a
-clearly-labelled static prototype with no fake live data.
+## DNS (at the waleed.in registrar)
+| Type | Name | Value |
+|------|------|-------|
+| A | @ | 185.199.108.153 |
+| A | @ | 185.199.109.153 |
+| A | @ | 185.199.110.153 |
+| A | @ | 185.199.111.153 |
+| CNAME | www | wa1eeed.github.io |
 
-## Deploy
+Then enable **Enforce HTTPS** in Pages settings.
 
-Hosted on the owner's own server. Owner deploys in Coolify from `main`;
-merging alone does not publish. Owner visual judgment after deploy is
-acceptance.
+## Server later
+Upload the whole folder to any web root; keep the structure so `/en` and `/ar` resolve.
