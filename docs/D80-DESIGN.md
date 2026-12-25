@@ -69,3 +69,28 @@ Fraunces grep (none in code), local link/fragment check all pages,
 JS syntax check, contrast computation for text pairs, 44px targets,
 RTL/mobile CSS review, admin panels preserved. No screenshot claim:
 owner visual verdict after Coolify deploy is acceptance.
+
+## FIQTOR reference round (2026-12-25, owner-chosen quality bar)
+Owner rejected Executive Ledger as safe/conventional and chose
+FIQTOR/personal-website-customize-your-own (MIT) as reference.
+Studied in detail; adapted techniques, not identity/content:
+- Taken: token discipline + one easing curve, dark-first canvas,
+  dot-grid + cursor spotlight, dot portrait physics (spring/damping/
+  pointer repulsion/click burst, light-theme size inversion),
+  line-mask hero rise (no Arabic letter splitting), outline display
+  type, marquee with scroll velocity + off-screen parking, magnetic
+  buttons, card tilt/glow, hide-on-scroll glass pill nav, shortened
+  column-curtain page transition, Key-facts AEO block.
+- Original: warm ink + heritage gold identity (not FIQTOR monochrome),
+  portrait point cloud generated from Waleed's own avatar.jpg,
+  Arabic-first typography, executive copy/facts unchanged.
+- Rejected from reference: 2s loader, glitch wordmark, typewriter,
+  fleeing skill pills, dev telemetry widgets, custom cursor,
+  query-param i18n (kept real /ar/ + /en/ URLs with hreflang).
+- License: MIT notice in THIRD-PARTY-NOTICES.
+- Files: assets/css/fiqtor.css, assets/js/motion.js,
+  assets/js/portrait.js; loaded on all 6 public pages + admin.
+- Contrast (computed): parchment/ink 16.83, muted/ink 7.93,
+  gold/ink 8.42, ink/gold button 8.02, light gold/paper 5.55.
+- Deferred: higher-res portrait source, OG image refresh,
+  owner deploy + visual verdict (acceptance).
