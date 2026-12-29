@@ -1,5 +1,26 @@
 # Changelog
 
+## Phase 1 — smart agent, fit evaluator, living presence, discoverability — 2026-12-30
+
+- Provider-agnostic LLM agent behind admin AI settings (provider,
+  model, base URL, monthly token cap, answer length, per-visitor
+  hourly rate). Key from environment only, never stored or shown.
+  Answers only from approved knowledge; refuses salary/price/
+  acceptance commitments. Without a key, or at the cap, the agent
+  falls back to the labelled deterministic preview. Usage tracked
+  monthly in settings; cap is a hard cost ceiling.
+- Fit evaluator: match points with reasons, opportunity
+  classification, open questions, tailored one-page profile points,
+  then introduction into admin requests with intent context.
+- X handle @wwharbi set (confirmed by Waleed); LinkedIn still
+  unknown and not invented. Blog-to-social variants stay behind
+  the approval gate, labelled simulation until accounts link.
+- Privacy and terms pages (en/ar) for directory listings;
+  docs/MCP-DIRECTORY-PACKAGE.md ready to submit, submissions wait
+  for Waleed because each directory needs an account.
+- Migration fixes stored og.png share image to the photo share
+  images and fills the X handle on the production database.
+
 ## Photo favicon/share, SEO settings, AI-era direction — 2026-12-30
 
 - Waleed's photo (frame and BUSINESS DEVELOPER text cropped out)

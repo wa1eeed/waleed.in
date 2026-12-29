@@ -181,7 +181,7 @@ async function main() {
   const stats = await aget('/statistics');
   check('statistics demo marked + counts match', stats.json.demo === true && stats.json.requestsTotal === (await aget('/requests')).json.length);
   const settings = await aget('/settings');
-  check('settings social placeholders', settings.json.social.instagram === 'ww.o' && settings.json.social.x === '');
+  check('settings social placeholders', settings.json.social.instagram === 'ww.o' && settings.json.social.x === 'wwharbi' && settings.json.social.linkedin === '');
   const setFocus = await aput('/settings', { ...settings.json, focus: 'building' });
   check('focus toggle saves', setFocus.status === 200 && setFocus.json.focus === 'building');
 
@@ -337,8 +337,23 @@ async function main() {
     check('base64 assets decode byte-exact (sha256 + magic)', assetsOk);
   }
 
-  server.close();
+  /* Phase 1 */
+  const fitRes = await post('/api/fit', { text: 'We run a logistics marketplace and need escrow payments plus carrier verification before launch.', lang: 'en' });
+  check('fit evaluator: matches + classification + open questions',
+    fitRes.status === 200 && fitRes.json.matches.length > 0 && !!fitRes.json.classification &&
+    Array.isArray(fitRes.json.openQuestions) && fitRes.json.profile.points.length > 0);
+  const agentRes = await post('/api/agent', { message: 'What does NX Trust verify?', lang: 'en' });
+  check('agent answers with honest mode label', agentRes.status === 200 &&
+    ['preview', 'llm'].includes(agentRes.json.mode) && agentRes.json.answer.length > 20);
+  const priv = await get('/en/privacy/'); const terms = await get('/ar/terms/');
+  check('privacy + terms pages live en/ar', priv.status === 200 && terms.status === 200 &&
+    priv.text.includes('Privacy') && terms.text.includes('الشروط'));
+  const llm = require('../lib/llm');
+  check('llm config: no key means preview fallback', llm.config({ ai: {} }).hasKey === false ||
+    !!process.env.AI_API_KEY);
   console.log(`\n${passed} passed, ${failed} failed`);
+  server.close();
+
   process.exit(failed ? 1 : 0);
 }
 main().catch(e => { console.error(e); process.exit(1); });

@@ -1094,8 +1094,13 @@ function settingsAi(body, s, sys) {
     <section class="card"><h2>المزوّد والنموذج</h2>
       <div class="form-2">
         <label class="f">المزوّد<input name="provider" value="${esc(a.provider || '')}" dir="ltr" placeholder="placeholder — يُربط لاحقاً"></label>
-        <label class="f">النموذج<input name="model" value="${esc(a.model || '')}" dir="ltr" placeholder="placeholder"></label>
+        <label class="f">النموذج<input name="model" value="${esc(a.model || '')}" dir="ltr" placeholder="gpt-5-mini"></label>
+        <label class="f">عنوان الخدمة (اختياري)<input name="baseUrl" value="${esc(a.baseUrl || '')}" dir="ltr" placeholder="https://api.openai.com/v1"></label>
+        <label class="f">حد التوكنز الشهري<input name="monthlyTokenCap" type="number" min="1000" value="${esc(a.monthlyTokenCap || 200000)}" dir="ltr"></label>
+        <label class="f">أقصى طول للجواب (توكن)<input name="maxOutputTokens" type="number" min="100" max="1500" value="${esc(a.maxOutputTokens || 600)}" dir="ltr"></label>
+        <label class="f">حد الأسئلة بالساعة لكل زائر<input name="ratePerHour" type="number" min="1" value="${esc(a.ratePerHour || 30)}" dir="ltr"></label>
       </div>
+      <p class="small muted">عند بلوغ الحد الشهري يرجع الوكيل تلقائيًا لوضع المعاينة الموسوم، فلا تتجاوز التكلفة الحد أبدًا. الاستخدام هذا الشهر: ${esc((s.aiUsage && s.aiUsage.tokens) || 0)} توكن.</p>
       <p class="small muted">حالة المفتاح: ${sys.ai.apiKeyConfigured
         ? '<span class="tag ok">مضبوط في بيئة الاستضافة</span>'
         : '<span class="tag warn">غير مضبوط — الوكيل يعمل بالمعاينة الحتمية</span>'}
@@ -1116,7 +1121,9 @@ function settingsAi(body, s, sys) {
     ev.preventDefault();
     const f = Object.fromEntries(new FormData(ev.target).entries());
     try {
-      await api('PUT', '/settings', { ai: { provider: f.provider, model: f.model, knowledge: f.knowledge,
+      await api('PUT', '/settings', { ai: { provider: f.provider, model: f.model, baseUrl: f.baseUrl,
+        monthlyTokenCap: Number(f.monthlyTokenCap) || 200000, maxOutputTokens: Number(f.maxOutputTokens) || 600,
+        ratePerHour: Number(f.ratePerHour) || 30, knowledge: f.knowledge,
         guardrails: { handoffToContact: !!f.handoffToContact } } });
       toast('حُفظت إعدادات الذكاء الاصطناعي');
     } catch (e) { showMsg($('.msg', body), e.message, false); }

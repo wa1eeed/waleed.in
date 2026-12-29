@@ -14,6 +14,8 @@ const store = require('./lib/store');
 const views = require('./lib/views');
 const agent = require('./lib/agent');
 const mcp = require('./lib/mcp');
+const llm = require('./lib/llm');
+const agentRate = new Map(); // ip -> [timestamps], 1h window
 const { qrSvg } = require('./lib/qr');
 
 const PORT = process.env.PORT || 4173;
@@ -680,8 +682,34 @@ async function handle(req, res) {
       if (!body.message || String(body.message).trim().length < 2) {
         return sendJson(res, 400, { errors: ['اكتب سؤالًا / Write a question.'] });
       }
-      return sendJson(res, 200, agent.answer({ message: body.message, lang: body.lang,
-        articles: d.articles, settings }));
+      const ip = req.socket.remoteAddress || 'local';
+      const now = Date.now();
+      const hits = (agentRate.get(ip) || []).filter(t => now - t < 3600000);
+      if (hits.length >= llm.config(settings).ratePerHour) {
+        return sendJson(res, 429, { errors: ['وصلت للحد المؤقت، جرّب بعد قليل / Temporary limit reached, try again shortly.'] });
+      }
+      hits.push(now); agentRate.set(ip, hits);
+      const fallback = agent.answer({ message: body.message, lang: body.lang,
+        articles: d.articles, settings });
+      const knowledge = [
+        agent.profile().positioning.en,
+        ...agent.capabilities().map(c => `${c.name.en}: ${c.answer.en} (${SITE_URL}/en/capabilities/${c.id}/)`),
+        ...agent.projects().map(p => `${p.name.en}: ${p.body.en}`),
+        ...agent.doors().map(dr => `Opportunity considered: ${dr.name.en}. ${dr.body.en}`),
+        ...agent.nowItems(settings, 'en').map(n => `Now: ${n}`),
+        settings.ai?.knowledge || ''
+      ].join('\n');
+      const smart = await llm.ask({ settings,
+        system: `You are Waleed Al Harbi's site agent on waleed.in. Answer ONLY from the approved knowledge below; if it does not cover the question, say so and point to introducing the opportunity through the contact page. Never commit Waleed to salary, price, acceptance, availability or terms; decisions are his after an introduction. Never invent employers, job titles or employment achievements. He considers select opportunities; he is not searching for partnerships or a job. Reply in the visitor's language (Arabic or English), plain and human, short. End with the most relevant page URL from the knowledge when one fits.\n\nAPPROVED KNOWLEDGE:\n${knowledge}`,
+        user: String(body.message).slice(0, 2000) });
+      if (smart) {
+        const u = llm.usage(settings);
+        settings.aiUsage = { month: u.month, tokens: u.tokens + smart.tokens, requests: u.requests + 1 };
+        store.save();
+        return sendJson(res, 200, { answer: smart.text, intent: fallback.intent,
+          suggestions: fallback.suggestions, mode: 'llm' });
+      }
+      return sendJson(res, 200, { ...fallback, mode: 'preview' });
     }
     if (pathname === '/api/fit' && req.method === 'POST') {
       const body = await readBody(req);
@@ -775,6 +803,8 @@ async function handle(req, res) {
         return render(res, ['partnerPage', 'workPage'], lang, settings, intent ? mapIntent(intent) : null);
       }
       if (rest === '/agent/') return render(res, ['agentPage'], lang, settings);
+      if (rest === '/privacy/') return render(res, ['legalPage'], lang, settings, 'privacy');
+      if (rest === '/terms/') return render(res, ['legalPage'], lang, settings, 'terms');
       if (rest === '/contact/') {
         const intent = url.searchParams.get('intent');
         return render(res, ['contactPage'], lang, settings, intent ? mapIntent(intent) : null);

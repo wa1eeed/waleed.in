@@ -665,9 +665,17 @@
             }).join('') + '</ul>';
         }
         if (profile) {
-          html += '<h4 style="margin-top:26px">' + escHtml(fitBox.getAttribute('data-profile')) + '</h4>' +
-            '<p class="fit-profile">' + escHtml(profile) + '</p>';
+          html += '<h4 style="margin-top:26px">' + escHtml(fitBox.getAttribute('data-profile')) + '</h4>';
+          if (typeof profile === 'object') {
+            html += '<div class="fit-profile"><p><b>' + escHtml(profile.headline || '') + '</b></p><ul>' +
+              (profile.points || []).map(function (p) { return '<li>' + escHtml(p) + '</li>'; }).join('') + '</ul></div>';
+          } else html += '<p class="fit-profile">' + escHtml(profile) + '</p>';
         }
+        if (Array.isArray(data.openQuestions) && data.openQuestions.length) {
+          html += '<h4 style="margin-top:26px">' + escHtml(fitBox.getAttribute('data-questions') || '') + '</h4><ul class="match-list">' +
+            data.openQuestions.map(function (q) { return '<li><span>' + escHtml(q) + '</span></li>'; }).join('') + '</ul>';
+        }
+        if (data.summary) html += '<p class="fit-profile">' + escHtml(data.summary) + '</p>';
         if (!html) html = '<p class="fit-profile">' + escHtml(fitBox.getAttribute('data-error')) + '</p>';
         html += '<a class="btn btn-tint magnetic" href="/' + lang + '/contact/?intent=' +
           encodeURIComponent(intent) + '">' + escHtml(fitBox.getAttribute('data-cta')) + '</a>';
