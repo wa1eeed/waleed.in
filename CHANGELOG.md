@@ -1,0 +1,305 @@
+# Changelog
+
+## Database + publish package — 2026-12-29 (local only, not published)
+
+- **Embedded SQLite database** replaces the JSON file store: Node
+  built-in `node:sqlite` (`DatabaseSync`, zero dependencies, Node
+  >= 22.13), file `DATA_DIR/waleed.db` — production `/app/data` on a
+  Coolify persistent volume, surviving redeploys. Schema: `meta`,
+  `settings`, `documents` (articles/calendar/social/requests/
+  pageEvents with typed status/slug/lang/intent columns + indexes),
+  `singletons`; WAL + `synchronous=FULL`, one transaction per save,
+  same synchronous `load()`/`save()` API (no call-site changes).
+  Legacy `db.json` imports once on first boot, then renames to
+  `db.json.imported`. Honest decision record in
+  `docs/ARCHITECTURE.md`: Coolify PostgreSQL provisioning does not
+  return a verifiable connection URL and the app has no pg driver, so
+  embedded SQLite on the volume is the real, verifiable database.
+- **Base64 binary assets**: the 10 binary files (9 woff2 fonts +
+  `public/img/og.png`) now travel as `*.b64` text for the text-only
+  GitHub publish path; Dockerfile decodes at image build,
+  `scripts/decode-assets.js` after a fresh clone, originals
+  gitignored, sha256 byte-exactness asserted in tests.
+- `/health` reports `preview: false` in production (plus version +
+  `database: "sqlite"`); `package.json` version is now truly `2.0.0`,
+  engines `node >=22.13`.
+- Tests: `node test/run.js` 136/136 (incl. persistence across process
+  restart, legacy import, schema, base64 hashes);
+  `node test/browser-check.js` 73/73. Production-mode boot simulated
+  on the exact publish package with dummy env (see runbook).
+- Still local only: nothing pushed, no Coolify change yet.
+
+## NX Admin Hub copy — 2026-12-29 (local only, not published)
+
+- Waleed authorised copying the NX Admin Hub pages exactly into the
+  waleed.in admin (as done for Orbit), then expanded the inventory:
+  overview, analytics, content calendar, blog with full control and
+  publishing, social, statistics, requests, media library,
+  «الذكاء الاصطناعي والربط», and the settings hub (MCP settings, AI
+  settings, social/blog publishing settings). Source: local NX checkout
+  admin source; layout/tabs/order/workflow copied, data adapted to the
+  personal site, G2 colours. No NX secrets or live data copied; public
+  site untouched; nothing published.
+- Calendar: week/month, channel filter, add-menu, drag-to-move,
+  مواضيع بلا موعد. Blog: NX tabs (المقالات/النشر في السوشال/الإعدادات),
+  review cards اعتماد/إعادة بملاحظة, readiness checklist, share queue.
+  Social: NX tabs (الجدول/الإعدادات), topic plan, day groups, post
+  dialog; approval gate and labelled simulated publish unchanged.
+- Analytics is now real local measurement (path/lang/referrer-host page
+  events recorded server-side, no IP/UA) with the seeded figures kept
+  in a flagged demo block; Statistics shows real content/requests
+  breakdowns. NX has one التحليلات page — the split is documented in
+  `docs/ADMIN.md`.
+- Settings hub with NX side menu: general/profile, MCP (endpoints,
+  token status boolean only, per-surface/per-tool enable enforced in
+  the MCP handler), AI (approved knowledge, provider/model placeholders,
+  keys via env only, no-commitments guardrail cannot be switched off),
+  publishing (per-stream schedules, approval gate fixed, distribution
+  rules). Media library: built-in images + image uploads.
+- Tests: `node test/run.js` 129/129; `node test/browser-check.js`
+  73/73 with a screenshot of every admin page at 1440 and key pages at
+  390 (`screenshots/admin-*-1440.png`).
+
+## Publish preparation — 2026-12-29 (not executed)
+
+- Waleed approved the site («اعتمد الموقع، جهز دفعة النشر»); batch
+  prepared, nothing external executed (no push/tag/Coolify change).
+- Re-verified read-only: repo head `cb3499b` (old static site);
+  Coolify app `waleed.in` running static/nginx on https://waleed.in,
+  zero env vars — build pack/port/health changes are part of deploy.
+- Package = 50 files ~1.4 MB; preview/screenshots/local data excluded;
+  CV PDF + portrait moved out of `public/` to `../private-assets/`.
+- Production fail-closed without `ADMIN_PASSWORD`/`SESSION_SECRET`;
+  secrets scan clean; tests on exact package 103/103 + browser 36/36.
+- Runbook: `docs/PUBLISH-RUNBOOK.md` (archive tag, one replacement
+  commit, approval-card warning, Coolify steps, live checklist,
+  rollback, Waleed's env/volume steps).
+
+## 2.0.0 — 2026-12-29 (local preview, approved concept — full build)
+
+- Waleed approved the full concept («اعتمد الفكرة كاملة، ابدأ البناء»):
+  capabilities showcase on Concept G2. NO public CV page, NO employer
+  names, NO job titles, NO employment achievements anywhere public
+  (asserted in tests). `/en/cv/` and `/ar/cv/` 301 to `/partner/`
+  (tailored pack via partner/agent); the CV PDF is no longer served.
+- Four capability engines with living 3D simulations: Trust &
+  Compliance (NX Trust KYC/KYB/CR+IBAN verification against official
+  sources, AML, governance, privacy), Money Movement (FinTech, open
+  banking, split/hold/capture/escrow, blockchain + encryption),
+  Regulated-Sector Platforms (InsurTech, PropTech, logistics,
+  automotive), Agentic AI (agent operations, content/social
+  automation, MCP). Live projects: NX, Orbit, Business Hub, NX Trust
+  plus capability-proof platforms. «Now» log on home/projects.
+- Blog is the authority engine: categorised by engine, publish-first
+  on site, distribution variants via admin social with approval gate
+  (approve → schedule → publish; simulated publish labelled until
+  real linking). Seed decision: six DRAFT demo explainers (4 EN, 2 AR)
+  in admin, zero published seeds — public blog shows a designed
+  empty state; no invented opinions are published in his name.
+- Ask Waleed's Agent (`/en/agent/`, `POST /api/agent`): deterministic
+  retrieval over approved capabilities/projects/doors/blog, EN+AR,
+  partnership intent handoff, refuses salary/price/acceptance
+  commitments; labelled agent preview, architecture LLM/MCP-ready.
+- Partnership doors (venture, market-entry, transform, collaboration,
+  media) + fit-checker (`POST /api/fit`) generating a tailored
+  one-page capability profile. Contact: QR card (Apple/Android save,
+  .vcf, expert line not job title) + classified form into admin inbox.
+- MCP two faces: public `/mcp/public` (capabilities, projects, blog
+  search, partnership paths, submit_request with confirm gate) and
+  private `/mcp/private` (Bearer `MCP_PRIVATE_TOKEN` env; article
+  drafts/publish gate, social into review, requests, now-log, status).
+- SEO/AEO/GEO regenerated without employment framing: JSON-LD Person
+  (capability description, no jobTitle), sitemap, llms.txt,
+  llms-full.txt, resume.json = structured capability profile.
+- Tests: `node test/run.js` 103/103; browser check 36/36 (1440+390,
+  zero console errors, contrast body 17.37:1, secondary 9.20:1).
+  Screenshots + `screenshots/site-motion.mp4`; self-contained web
+  previews `preview/web/waleed-{home,blog,contact}.html`.
+- Local only: live site, repo and Coolify untouched.
+
+## 1.2.3 — 2026-12-29 (local preview, concept G2 — colour identity + 3D simulations)
+
+- Waleed approved concept G's page and style overall («عجبني التصميم
+  هذا... الصفحة بشكل عام والstyle بشكل عام عاجبني و okay») with two
+  upgrades: illustrative examples/simulations must be highly
+  professional, near-realistic, animated and 3D; and colours refined
+  into a proposed colour identity (he was unsure whether the accent
+  read orange or olive).
+- Concept G2 (`preview/concepts/concept-g2.html`) keeps everything
+  approved — Apple-concept scroll experience, structure, typography,
+  Liquid Glass nav/island, bento, stacking ventures, English-first,
+  no portrait — and upgrades every illustrative element into a living
+  product simulation in 3D perspective (tilt on hover/scroll, layered
+  depth, tabular numerals, labelled "Illustrative simulation"):
+  insurance total-loss adjudication console (claims advancing,
+  3,000 backlog draining, −20% decision time), logistics live fleet
+  map (truck moving, ETA counting), automotive purchase journey
+  (3D-shaded car, reserve → escrow → insurance → transfer lighting in
+  sequence), financial verification flow (IBAN/KYC/KYB/AML ticking
+  green, API line), AI agent task board (queued/running/done),
+  a realistic product panel on each of the seven venture cards, and
+  a typed agent/MCP terminal conversation.
+- Hero globe is now real 3D (Three.js 0.188.0, MIT, vendored
+  tree-shaken bundle in `public/js/vendor/three.module.min.js`):
+  dotted sphere with depth, champagne arcs Riyadh → 7 cities with
+  travelling pulses, slow rotation accelerating subtly on scroll,
+  pointer parallax tilt, pauses offscreen, 2D canvas fallback for
+  reduced-motion/no-WebGL.
+- Colour identity proposed and implemented: "Riyadh Midnight &
+  Champagne" — Midnight `#0A0F1E`, Porcelain `#F6F4EF`, Champagne
+  `#B98A2F` (deep `#7C5816` for text/action on light, light
+  `#D9A94A` on dark), Signal Emerald `#0E9F7A` for live/verified
+  states only. Swatches with rationale in the page footer; usage
+  rules and contrast ratios in `docs/DESIGN-MOTION.md`.
+- Simulations loop only as product demos, pause offscreen, and show
+  the finished static state under reduced motion. Screenshots
+  1440/390 (hero, bento ×2, ventures, agent, palette) + motion
+  MP4/GIF; self-contained web copy
+  `preview/web/waleed-concept-g2.html` (Three.js inlined, verified
+  standalone). Zero console errors, no overflow; tests 80/80 +
+  browser 25/25. Still local preview only: nothing pushed or
+  deployed. Next step: Waleed's verdict on colours + simulations,
+  then the full design build on G.
+
+## 1.2.2 — 2026-12-29 (local preview, concept G — Apple-concept direction)
+
+- Waleed's verdict on D/E/F: D and E disliked outright, F (globe)
+  had a point but still not liked. New direction from him:
+  exceptional and modern, Apple design approach/concept and better,
+  motion/animations with the latest libraries, useful elements from
+  the design repos he shared before, and scroll-interactive
+  animation throughout the page.
+- Concept G (`preview/concepts/concept-g.html`) is a full homepage
+  scroll experience, English primary, no portrait: Liquid Glass
+  floating capsule nav + action island (glass on controls only),
+  one idea per screen, alternating light/dark sections, huge fluid
+  headlines, refined dotted globe with Riyadh arcs (F's good idea,
+  Apple restraint), word-by-word scroll-fill statement, sectors
+  bento grid, scroll count-up evidence, sticky stacking venture
+  cards, selectable opportunity paths (View Transitions where
+  available), agent/MCP section, footer CTA. Scroll choreography
+  everywhere: pinned-feel hero transformation, scrubbed reveals,
+  progress indicator, magnetic buttons, press feedback.
+- Libraries upgraded to latest and vendored: GSAP 3.15.1 (now
+  100% free incl. SplitText/Flip), Lenis 1.3.30 (MIT), Inter
+  variable (latin, OFL) for SF-like type; native CSS scroll-driven
+  progress + View Transitions as progressive enhancement. One RAF
+  loop (Lenis on the GSAP ticker), transform/opacity only,
+  reduced-motion static-complete.
+- Screenshots 1440/390 at multiple scroll depths + scroll motion
+  MP4/GIF; self-contained web copy
+  `preview/web/waleed-concept-g.html`. Documentation updated in
+  the same work. Still local preview only: nothing pushed or
+  deployed.
+
+## 1.2.1 — 2026-12-29 (local preview, additional concepts D/E/F)
+
+- Waleed asked for additional concepts with the creativity level
+  raised («عطني تصورات اضافية وزيد مستوى الابداعية»). Three more
+  standalone hero concepts in `preview/concepts/`, English primary,
+  no portrait, each with one signature interaction, not reskins of
+  A/B/C: D kinetic name playground (letters react to cursor/touch
+  proximity, scatter/reassemble on click and scroll, magnetic CTA),
+  E cinematic scroll film (letterbox HUD, four pinned chapters
+  scrubbed by scroll, evidence as film credits), F interactive
+  globe (drag-to-rotate dotted Earth centred on Riyadh, arcs to
+  seven cities, sector selector rotates/highlights routes, live
+  Riyadh clock). Screenshots at 1440/390 and a motion GIF per
+  concept; self-contained web copies (vendored JS and fonts
+  inlined) in `preview/web/waleed-concept-{d,e,f}.html`.
+- Site tests stay green (80 local checks); documentation updated
+  in the same work. Still local preview only: nothing pushed or
+  deployed.
+
+## 1.2.0 — 2026-12-29 (local preview, direction reset)
+
+- Waleed rejected the design as a whole («فاشل التصميم») and ordered
+  the portrait postponed until the full design is finished — it will
+  not appear in the front/interface. Portrait removed from every
+  public surface: hero, agent page, CV, contact QR card, avatars,
+  Person schema image (now the share image), and the share image
+  itself (regenerated typographic, English, no face). Processed
+  portrait files stay on disk unused for later; no placeholder or
+  monogram stands in for him. Hero composes on typography + orbit.
+- Default interface is English («لابد تكون الواجهه الافتراضيه
+  انجليزيه»): root `/` redirects to `/en/` regardless of browser
+  language, `x-default` hreflang is English, share/OG defaults are
+  English. The Arabic mirror stays complete at `/ar/`.
+- Three standalone hero concepts prepared for direction choice
+  before any full rebuild, in `preview/concepts/` (A light editorial
+  paper, B agent operating system, C data atlas) — English primary,
+  no portrait in any of them.
+- Tests updated and green (80 local checks); documentation updated
+  in the same work. Still local preview only: nothing pushed or
+  deployed.
+
+## 1.1.1 — 2026-12-29 (local preview, portrait treatment fix)
+
+- Waleed rejected the portrait's appearance in the redesigned hero
+  (arch frame, caption rule, drifting ring — dated template moves).
+  Portrait redone in a modern editorial treatment: sharp-edged panel
+  bleeding to the hero edge (full-height side panel on desktop,
+  full-bleed band on mobile), no arch, no border, no shadow, no
+  caption, no ring. Depth from name typography layered around the
+  panel edge (first line behind, second line in front, offset toward
+  the panel) and a solid brass colour field on the panel's inner edge.
+- Portrait motion, restrained: clip-path inset reveal with the image
+  settling 1.15→1 and an ink duotone settling into natural colour,
+  scroll-scrubbed parallax/scale in the pinned transformation,
+  low-amplitude pointer tilt/parallax on desktop, duotone→colour on
+  hover. No floating, pulsing, or decorative loops.
+- Orbit city labels no longer overlap the nav, headline, or portrait:
+  labels are suppressed inside those zones (dots and arcs remain).
+- Same sharp treatment on the agent page portrait and the square
+  CV/contact avatars (no rounded frames anywhere); share image
+  regenerated with the sharp panel treatment.
+- Tests and motion proof re-run; documentation updated in the same
+  work. Still local preview only: nothing pushed or deployed.
+
+## 1.1.0 — 2026-12-29 (local preview, design/motion redesign)
+
+- Public visual and motion layer redone after Waleed rejected the
+  first preview hero: dark ink "Riyadh → the world" stage, enormous
+  bilingual kinetic typography with masked line reveals and an
+  outlined second line, rotating sector word in the claim,
+  interactive orbit canvas (Riyadh node to world cities, pointer
+  parallax, pauses offscreen), architectural arch-masked portrait,
+  live status line, scroll cue, coordinates, "Now" marquee.
+- Motion system on vendored GSAP 3.13 + ScrollTrigger + Lenis 1.3.4
+  (self-hosted, licences in docs/DESIGN-MOTION.md): skippable
+  preloader handing into the hero intro, Lenis smooth scroll, pinned
+  scrubbed hero transformation on desktop (lighter parallax on
+  mobile), masked word reveals for headings (Arabic by words only),
+  staggered section reveals, count-up evidence numbers, sticky
+  stacking venture cards, ink-sweep sector rows, editorial idea rows,
+  animated intent switcher, magnetic buttons, cursor follower,
+  page-transition wipe, giant footer marquee CTA.
+- Portrait integrated from Waleed's supplied photo with the frame and
+  "BUSINESS DEVELOPER" caption cropped out: hero, CV, contact, agent
+  page, Person schema image, and a new 1200×630 share image.
+  Monogram placeholder removed.
+- prefers-reduced-motion fully respected; content readable with no JS.
+  Rendered contrast: body 16.52:1, hero secondary 12.23:1, primary
+  button 4.66:1. Tests stay green: 75 local + 25 browser checks.
+- Motion proof captured to screenshots/hero-motion.mp4/.gif plus a
+  reduced-motion still (test/motion-capture.js).
+- Documentation completed to the standing continuous rule:
+  docs/DESIGN-MOTION.md, DATA-MODEL.md, ADMIN.md, SEO-AEO-GEO.md,
+  DECISIONS.md added; ARCHITECTURE, README, CHANGELOG updated.
+- Still local preview only: nothing pushed or deployed.
+
+## 1.0.0 — 2026-12-29 (local preview)
+
+- Built from zero: bilingual public site (home with visitor-intent paths,
+  ventures, sector expertise, ideas/blog, work-with-me, CV, contact with
+  QR business card, agent page), content from the general CV only.
+- Admin panel mirroring the NX workflow: content calendar (month/week),
+  blog with SEO/AEO publish gate, social with approval gate and simulated
+  publishing, demo statistics clearly flagged, requests/inquiries inbox,
+  settings hub with focus toggle.
+- SEO/AEO/GEO: canonical, hreflang, Open Graph/Twitter, Schema.org
+  JSON-LD, sitemap, robots, humans, llms.txt, llms-full.txt, resume.json.
+- Permanent redirects from old static-site URLs.
+- Tests: 75 local checks + 25 headless-Chrome checks, screenshots at
+  1440 and 390, QR payload independently decoded and verified.
+- Not pushed, not deployed: awaiting Waleed's preview approval.

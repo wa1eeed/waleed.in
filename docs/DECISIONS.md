@@ -1,0 +1,170 @@
+# Decisions log
+
+Waleed's decisions for this project, with dates. Newest last. Every
+addition or change is documented in the same work — README, CHANGELOG,
+and the relevant doc under `docs/` are updated before a batch is
+reported. This continuous-documentation rule is itself a standing
+instruction from Waleed (2026-12-29), the same rule as NX Orbit.
+
+## 2026-12-29 — Reinvent waleed.in for the AI/MCP era
+The personal site (CV, collaboration profile, projects) is to become an
+unconventional, agent-era global headquarters: maximum social and
+financial benefit, visibility as an entrepreneur and expert, open to
+employment, partnerships, and collaborations while running NX — both
+tracks held at once, publicly selective, never desperate.
+
+## 2026-12-29 — Build directives
+- General CV (`Waleed_Al_Harbi_CV_EN_Final_v5_2.pdf`) is the content
+  source of truth, replacing the old site content entirely. The old
+  site's CEO framing and USA degree are not used.
+- Brand-new design from scratch to modern design-library standards:
+  beautiful, creative, professional, visually enjoyable, with real
+  motion/animation.
+- Keep exactly one element from the old site: the QR business card on
+  the contact page (scan/tap to save the contact on Apple/Android).
+- Copy the NX admin panel pages and workflow: content calendar, blog,
+  social, statistics, requests/inquiries from the contact form —
+  because article and social publishing will be automated and social
+  platforms linked (approval gate stays).
+- Full professional SEO, AEO, GEO, plus the AI file (`llms.txt`) so
+  AI search engines surface the site properly.
+
+## 2026-12-29 — Hosting and replacement
+Repo `github.com/wa1eeed/waleed.in`, running on the same Coolify.
+Delete all repo files and rebuild from zero, with safeguards: archive
+tag/branch of the old version first, replacement in one commit only
+after local-preview approval, permanent redirects from old URLs,
+rollback by reverting that commit and redeploying. Push and deploy
+only on explicit approval for that batch. See `docs/REPLACEMENT.md`.
+
+## 2026-12-29 — First preview hero rejected
+The static warm-paper hero with a monogram card was rejected outright
+for lacking creativity and motion. Direction: truly creative,
+award-site-level visual and motion layer, inspecting the most
+beautiful interactive sites for inspiration. Content, admin, and
+SEO/AEO/GEO from the first build are kept. See `docs/DESIGN-MOTION.md`.
+
+## 2026-12-29 — Portrait supplied
+Waleed supplied his portrait (circular frame, "BUSINESS DEVELOPER"
+caption). Frame and caption are cropped out — the title is below his
+positioning and must not appear. The portrait replaces the monogram
+placeholder across hero, CV, contact, agent page, Person schema, and
+the share image.
+
+## 2026-12-29 — Portrait treatment rejected and redone
+Waleed rejected how his portrait appeared in the redesigned hero —
+«ما اعجبني ظهور صورتي احس انه ستايل قديم و حركه قديمه غير عصريه و
+غير احترافيه» (old style, old movement, not modern, not
+professional). The arch mask, caption rule, and drifting ring are
+removed everywhere. Direction: modern editorial treatment —
+sharp-edged full-bleed panel, typography layered around it, depth
+from overlap and colour fields, one restrained kinetic reveal.
+Orbit city labels must also stay clear of nav, headline, and face.
+See `docs/DESIGN-MOTION.md`.
+
+## 2026-12-29 — Design rejected as a whole; portrait postponed
+Waleed rejected the design as a whole — «فاشل التصميم و اجل صورتي لين
+ننهي كامل التصميم ما راح احطها في الواجهه» (the design is a failure;
+postpone my portrait until we finish the whole design; I will not put
+it in the front/interface). The portrait comes out of every public
+surface now (hero, agent page, CV, contact, share image, Person
+schema) and is only reconsidered after the design is finished. The
+design direction is re-chosen from three hero concepts
+(`preview/concepts/`) before another full rebuild.
+
+## 2026-12-29 — Default interface is English
+«التصميم ما اعجبني ولابد تكون الواجهه الافتراضيه انجليزيه» — the
+default interface must be English. Root `/` defaults to `/en/`,
+`x-default` hreflang and share/OG defaults are English; Arabic
+remains the complete alternate mirror at `/ar/`, equal quality.
+
+## 2026-12-29 — Additional concepts D/E/F, creativity raised
+After seeing concepts A/B/C on web and mobile, Waleed asked for
+more: «عطني تصورات اضافية وزيد مستوى الابداعية» (additional
+concepts, raise the creativity level). Three further standalone
+hero concepts were prepared in `preview/concepts/` — D kinetic
+name playground, E cinematic scroll film, F interactive globe —
+each English-first, no portrait, one signature interaction he can
+play with, screenshots 1440/390 plus motion GIFs, self-contained
+web copies in `preview/web/`. Direction choice is now among A–F
+or a mix, before the full design rebuild.
+
+## 2026-12-29 — D/E rejected, F partial; Apple-concept direction G
+Waleed's verdict: D (kinetic name) and E (cinematic film) disliked
+outright; F (interactive globe) «فيه وجهة نظر» but still not liked.
+His direction: something exceptional and modern — Apple design
+approach/concept and better («اسلوب ونهج Apple في التصميم... modern
+عصرية اكثر مثل حداثة Apple concept يعني وافضل») — with motion and
+animations, the latest libraries, useful elements from the design
+libraries/repos he shared before, and animation interacting with
+scroll throughout the page («اثناء تمرير الصفحة لابد يكون في
+animation بعض العناصر تتفاعل مع التمرير»). Concept G was prepared
+as a full homepage scroll experience on those principles (Liquid
+Glass controls only, one idea per screen, light/dark alternation,
+bento, sticky stack, scroll-fill type, refined globe), English
+primary, no portrait, latest vendored libraries (GSAP 3.15.1,
+Lenis 1.3.30, Inter variable). His verdict on G is the next step;
+no direction is approved yet.
+
+## 2026-12-29 — Concept G style approved; G2 colour identity + 3D simulations
+Waleed approved concept G's page and style overall («عجبني التصميم
+هذا... الصفحة بشكل عام والstyle بشكل عام عاجبني و okay»). Two
+upgrades before the full build: (1) illustrative
+examples/simulations must be highly professional, near-realistic,
+animated and 3D; (2) colours refined into a colour identity فارس
+proposes (he was unsure whether the accent read orange or olive).
+Concept G2 implements both without changing the approved structure:
+every illustrative element is a living, labelled product simulation
+in 3D perspective, the hero globe is real 3D (Three.js 0.188.0),
+and the proposed identity is "Riyadh Midnight & Champagne"
+(`#0A0F1E` / `#F6F4EF` / `#B98A2F` / signal emerald `#0E9F7A`).
+His verdict on the colours and simulations is the next step; then
+the full design build on G. Portrait still postponed; English
+default; local only.
+
+## Open items
+- Real X and LinkedIn handles (Instagram `@ww.o` is set).
+- Production admin credentials, entered in Coolify env vars only.
+- Verdict on concept G2 colours + 3D simulations, then the full
+  design build on G; portrait reconsidered only after the design
+  is finished.
+- The replacement batch (archive → delete-all → push → deploy →
+  verify), only on explicit approval after preview approval.
+- Later phases, each its own approval: real social platform linking,
+  real statistics measurement, public MCP connector.
+
+## 2026-12-29 — Concept approved; capabilities, not CV (full build)
+Waleed stopped the CV-led build («لا اصبر لا تخالف نقاشنا في بدايه
+المحادثه»): displaying the full CV repeats the old approach. Even
+employer achievements read functional/employment-like. The site
+showcases capabilities in line with his direction — expert/venture
+builder; a visitor must know he is an expert and aspire to collaborate
+or partner. Capabilities named by him: logistics, open banking,
+InsurTech, FinTech, PropTech, compliance and digital governance incl.
+data protection/privacy, AI and agentic AI, blockchain and encryption,
+payment infrastructure incl. via blockchain; NX Trust (KYC/KYB) among
+his projects. Blog carries his articles, opinions and
+knowledge-sharing, automated for article + social publishing, MCP for
+publishing, exceptional AI-era visitor interaction. He then approved
+the full concept («اعتمد الفكرة كاملة، ابدأ البناء») and the build
+was completed locally as 2.0.0: four capability engines, live projects,
+blog authority engine (draft-only seeds), agent chat, partnership
+doors + fit-checker, MCP two faces, QR contact. No portrait, English
+default, G2 style. Publish batch still requires his explicit approval.
+
+## 2026-12-29 — Admin is an NX Admin Hub copy
+Waleed directed copying the NX Admin Hub pages exactly into waleed.in
+admin (blog, content calendar, statistics, MCP settings, AI settings,
+social/blog publishing settings, requests, settings hub), then added
+overview and analytics and full blog control/publishing, «exactly like
+what was done with Orbit». Copied from the local NX checkout source:
+grouped sidebar/order, tabs, button placement, workflows and gates.
+Adapted only where data differs (personal site: no CRM/finance/
+affiliates/landing/team pages; engine categories instead of NX
+categories; G2 colours). Analytics vs statistics: NX has one
+التحليلات page; waleed.in keeps التحليلات for visits (now real local
+page events, demo figures flagged) and الإحصائيات for content/requests
+performance, documented in `docs/ADMIN.md`. Guardrails that NX treats
+as rules stay rules: approval before publishing, no agent commitments,
+secrets in environment variables only. Local only; publish batch still
+requires his explicit approval.

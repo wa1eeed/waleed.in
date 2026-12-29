@@ -1,0 +1,16 @@
+{
+  "name": "waleed-in",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Waleed Al Harbi — bilingual personal platform with admin panel and AI-readable layer",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/run.js",
+    "test:browser": "node test/browser-check.js",
+    "decode-assets": "node scripts/decode-assets.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

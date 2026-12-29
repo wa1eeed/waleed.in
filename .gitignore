@@ -1,0 +1,17 @@
+data/db.json
+data/db.json.imported
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/*.tmp
+node_modules/
+*.log
+.env
+preview/
+screenshots/
+public/*.pdf
+public/img/waleed-portrait*.jpg
+# Binary assets: repo carries .b64 text only (see scripts/decode-assets.js)
+public/fonts/*.woff2
+public/img/og.png

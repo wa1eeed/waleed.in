@@ -1,41 +1,116 @@
-# waleed.in
+# waleed.in — Waleed Al Harbi's global headquarters
 
-Personal CV website for **Waleed Al Harbi**. Static, bilingual (EN/AR), no build step.
-Every image (profile photo + company logos) is embedded as Base64 — no external assets.
-A built-in **Export PDF** button produces an ATS-friendly, text-selectable resume via the browser print dialog.
+A bilingual (Arabic/English) personal platform built from zero: public site,
+admin panel (content calendar, blog, social, statistics, requests/inquiries,
+settings), and a machine-readable layer for AI search engines
+(`llms.txt`, `llms-full.txt`, `resume.json`, Schema.org JSON-LD).
+
+Approved concept (2026-12-29, v2.0.0): a capabilities showcase on
+Concept G2 — four capability engines (Trust & Compliance, Money
+Movement, Regulated-Sector Platforms, Agentic AI) with living 3D
+simulations, live projects (NX, Orbit, Business Hub, NX Trust), a blog
+authority engine with automated distribution behind an approval gate,
+Ask Waleed's Agent, partnership doors + fit-checker, MCP public/private
+faces, and a QR contact card. No public CV, employer names, job titles
+or employment achievements; English default, Arabic mirror, no portrait.
+Preview: `node server.js` → http://localhost:4173/en/ (admin /admin/,
+preview credentials in .env.example defaults). Tests:
+`node test/run.js` (103) and `node test/browser-check.js` (36).
+
+**Status: local preview only.** Nothing here is pushed to
+`github.com/wa1eeed/waleed.in` or deployed to Coolify until Waleed approves
+the preview and that batch explicitly. See `docs/REPLACEMENT.md` for the
+exact replacement procedure.
+
+## Run locally
+
+Requires Node.js 18+ (no dependencies to install).
+
+```bash
+cd site
+node server.js
+# Public site:  http://localhost:4173/en/   and   http://localhost:4173/ar/
+# Admin panel:  http://localhost:4173/admin/
+```
+
+Preview admin login (change via environment variables, see below):
+
+- User: `admin`
+- Password: `waleed-preview`
+
+## Tests (local only, never touch live systems)
+
+```bash
+node test/run.js            # 75 checks: pages, SEO files, form→inbox,
+                            # admin workflows, publish gate, QR decode
+node test/browser-check.js  # headless Chrome: screenshots 1440+390,
+                            # console errors, overflow, contrast, clicks
+node test/motion-capture.js # hero motion proof video/GIF + reduced-
+                            # motion still, into screenshots/
+```
+
+The browser check expects the preview server running on port 4173.
+
+## Environment variables
+
+| Variable | Default (preview) | Purpose |
+| --- | --- | --- |
+| `PORT` | `4173` | Port the server listens on (Coolify sets this) |
+| `SITE_URL` | `https://waleed.in` | Canonical base URL for SEO files |
+| `ADMIN_USER` | `admin` | Admin login user |
+| `ADMIN_PASSWORD` | `waleed-preview` | Admin login password — **must change in production** |
+| `SESSION_SECRET` | local preview value | Signs the admin session cookie — **must change in production** |
+| `DATA_DIR` | `./data` | Where the JSON data store lives (mount a volume in production) |
+
+No secrets are stored in this repository. Production values belong in
+Coolify environment variables.
+
+## What is stubbed or simulated in preview
+
+- **Social publishing**: approval → schedule → publish flow works, but the
+  final step is labelled "published (preview simulation)". No platform is
+  linked, no token exists, nothing leaves the machine.
+- **Statistics**: seeded demo numbers, clearly flagged in the admin UI.
+- **Email**: the contact form writes to the admin Requests inbox only.
+  No email is sent.
+- **MCP connector / agent chat**: the `/agent/` page and machine-readable
+  files are live in the build; the public MCP connector itself is a later
+  phase after launch approval.
+- **Social handles**: Instagram `@ww.o` is set; X and LinkedIn are empty
+  settings shown as "handle to be added" — never invented.
+- **Portrait**: postponed by Waleed (2026-12-29) until the design is
+  finished — removed from every public surface, files kept unused.
+  Default interface is English; Arabic mirror at `/ar/`. Three hero
+  concepts for direction choice live in `preview/concepts/`.
 
 ## Structure
+
 ```
-index.html      # auto-detects browser language → /en or /ar
-en/index.html   # English
-ar/index.html   # Arabic (RTL)
-404.html        # redirects to home
-CNAME           # custom domain (waleed.in)
-.nojekyll       # disable Jekyll on GitHub Pages
+server.js            HTTP server, routing, admin API, SEO/AEO/GEO files
+lib/content.js       Single source of truth (from the general CV), ar+en
+lib/views.js         Server-rendered public pages
+lib/i18n.js          UI strings
+lib/store.js         JSON data store + seed (demo data clearly marked)
+lib/qr.js            Dependency-free QR encoder for the contact card
+public/              CSS, JS (vendored GSAP/ScrollTrigger/Lenis),
+                     self-hosted Tajawal fonts, share image, CV PDF
+test/                Local test suites + motion-proof capture
+docs/                Architecture, API, data model, admin workflows,
+                     design/motion, SEO/AEO/GEO, replacement, decisions
+Dockerfile           Coolify-ready image (port from env, data volume)
 ```
 
-## Deploy (GitHub Pages)
-```bash
-git clone https://github.com/wa1eeed/waleed.in.git
-cd waleed.in
-# unzip the site files here, then:
-git add .
-git commit -m "Publish CV site"
-git push origin main
-```
-Repo → **Settings → Pages → Source: Deploy from a branch → main / root**.
-GitHub reads `CNAME` and serves https://waleed.in.
+## Deploy shape (when approved)
 
-## DNS (at the waleed.in registrar)
-| Type | Name | Value |
-|------|------|-------|
-| A | @ | 185.199.108.153 |
-| A | @ | 185.199.109.153 |
-| A | @ | 185.199.110.153 |
-| A | @ | 185.199.111.153 |
-| CNAME | www | wa1eeed.github.io |
+This folder is designed to become the entire contents of the
+`wa1eeed/waleed.in` repository and deploy as the existing Coolify
+application named `waleed.in`. No `CNAME` or `.nojekyll` is needed:
+Coolify routes the domain to the container; those files only matter for
+GitHub Pages. See `docs/REPLACEMENT.md`.
 
-Then enable **Enforce HTTPS** in Pages settings.
+## Documentation rule
 
-## Server later
-Upload the whole folder to any web root; keep the structure so `/en` and `/ar` resolve.
+Documentation is continuous and first-class: every addition or change
+is documented in the same work — README, CHANGELOG, and the relevant
+doc under `docs/` — before a batch is reported. Standing instruction
+from Waleed, 2026-12-29; see `docs/DECISIONS.md`.

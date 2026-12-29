@@ -1,0 +1,205 @@
+'use strict';
+/* Headless-Chrome verification: screenshots 1440+390, console errors,
+   horizontal overflow, contrast samples, QR decode, real clicks.
+   Local preview only. Usage: node test/browser-check.js [baseUrl] */
+const fs = require('fs');
+const path = require('path');
+const { spawn } = require('child_process');
+const BASE = process.argv[2] || 'http://localhost:4173';
+const SHOTS = path.join(__dirname, '..', 'screenshots');
+fs.mkdirSync(SHOTS, { recursive: true });
+
+async function main() {
+  const fs2 = require('fs');
+  fs2.mkdirSync('/tmp/waleed-chrome-profile-g2', { recursive: true });
+  const chrome = spawn('/opt/hatch/bin/hatch-chromium-sandbox', [
+    '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
+    '--remote-debugging-pipe', '--user-data-dir=/tmp/waleed-chrome-profile-g2', 'about:blank'
+  ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  let seq = 0; const pending = new Map(); const consoleErrors = [];
+  let buf = '';
+  chrome.stdio[4].on('data', chunk => {
+    buf += chunk.toString('utf8');
+    let i;
+    while ((i = buf.indexOf('\0')) >= 0) {
+      const raw = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (!raw) continue;
+      const msg = JSON.parse(raw);
+      if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+      if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error')
+        consoleErrors.push(msg.params.args.map(a => a.value || a.description || '').join(' '));
+      if (msg.method === 'Runtime.exceptionThrown')
+        consoleErrors.push('exception: ' + (msg.params.exceptionDetails?.exception?.description || ''));
+      if (msg.method === 'Fetch.requestPaused' && global.__fulfill) global.__fulfill(msg.params);
+      if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error')
+        consoleErrors.push('log: ' + msg.params.entry.text);
+    }
+  });
+  let cdp = (method, params = {}) => new Promise(resolve => {
+    const id = ++seq; pending.set(id, resolve);
+    chrome.stdio[3].write(JSON.stringify({ id, method, params }) + '\0');
+  });
+  const targets = await cdp('Target.getTargets');
+  const pageTarget = targets.result.targetInfos.find(t => t.type === 'page');
+  const attached = await cdp('Target.attachToTarget', { targetId: pageTarget.targetId, flatten: true });
+  const sessionId = attached.result.sessionId;
+  cdp = (method, params = {}) => new Promise(resolve => {
+    const id = ++seq; pending.set(id, resolve);
+    chrome.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+  });
+  await cdp('Page.enable'); await cdp('Runtime.enable'); await cdp('Log.enable');
+  // Sandboxed Chrome has no network: fulfil every request from the real
+  // local server, fetched here in Node. Cookies are passed through manually.
+  let cookieJar = '';
+  global.__fulfill = async (p) => {
+    try {
+      const headers = { ...p.request.headers };
+      if (cookieJar) headers.Cookie = cookieJar;
+      const r = await fetch(p.request.url, { method: p.request.method, headers,
+        body: ['GET', 'HEAD'].includes(p.request.method) ? undefined : p.request.postData,
+        redirect: 'manual' });
+      const setCookie = r.headers.get('set-cookie');
+      if (setCookie) cookieJar = setCookie.split(';')[0];
+      const body = Buffer.from(await r.arrayBuffer()).toString('base64');
+      const responseHeaders = [];
+      r.headers.forEach((v, k) => { if (!['content-length', 'transfer-encoding', 'connection'].includes(k)) responseHeaders.push({ name: k, value: v }); });
+      await cdp('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: r.status, responseHeaders, body });
+    } catch (e) {
+      await cdp('Fetch.failRequest', { requestId: p.requestId, errorReason: 'Failed' }).catch(() => {});
+    }
+  };
+  await cdp('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+  const evaluate = async expr => {
+    const r = await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+    if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'eval error');
+    return r.result?.result?.value;
+  };
+  async function goto(url, width, height = 1000) {
+    await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+    await cdp('Page.navigate', { url });
+    await wait(url.includes('/contact/') || url.includes('/ventures/') ? 1400 : 4300);
+  }
+  async function shot(name) {
+    const r = await cdp('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(SHOTS, name), Buffer.from(r.result.data, 'base64'));
+    console.log('  shot', name);
+  }
+  const results = [];
+  const check = (name, cond, extra = '') => { results.push([name, cond]); console.log((cond ? '  ok  ' : 'FAIL  ') + name + (extra ? ' — ' + extra : '')); };
+
+  for (const [name, url] of [['home-en', '/en/'], ['home-ar', '/ar/'], ['capabilities-en','/en/capabilities/'], ['capability-trust-en','/en/capabilities/trust/'], ['projects-en','/en/projects/'], ['blog-en','/en/blog/'], ['partner-en','/en/partner/'], ['agent-en','/en/agent/'], ['contact-en', '/en/contact/']]) {
+    await goto(BASE + url, 1440); await shot(`${name}-1440.png`);
+    check(`${name} no horizontal overflow @1440`, await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'));
+    await goto(BASE + url, 390, 844); await shot(`${name}-390.png`);
+    check(`${name} no horizontal overflow @390`, await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'));
+  }
+
+  await goto(BASE + '/en/', 1440);
+  await evaluate(`document.querySelector('[data-door="market-entry"]').click()`);
+  await wait(300);
+  check('door tab switches panel', await evaluate(`document.querySelector('[data-door-panel="market-entry"]').classList.contains('active')`));
+  const contrast = await evaluate(`(() => {
+    const lum = rgb => { const [r,g,b] = rgb.match(/\\d+/g).slice(0,3).map(Number).map(v => { v/=255; return v<=0.03928? v/12.92 : Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*r+0.7152*g+0.0722*b; };
+    const ratio = (a,b) => { const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m); return (x+0.05)/(y+0.05); };
+    const body = getComputedStyle(document.body);
+    const sub = getComputedStyle(document.querySelector('.hero-meta') || document.querySelector('.hero-sub')); const heroBg = getComputedStyle(document.querySelector('.hero')).backgroundColor;
+    const btn = getComputedStyle(document.querySelector('.btn-tint') || document.querySelector('.btn'));
+    return { body: ratio(body.color, body.backgroundColor), sub: ratio(sub.color, heroBg), btn: ratio(btn.color, btn.backgroundColor) };
+  })()`);
+  console.log('  contrast', JSON.stringify(Object.fromEntries(Object.entries(contrast).map(([k, v]) => [k, v.toFixed(2)]))));
+  check('body contrast >= 7:1', contrast.body >= 7);
+  check('secondary text contrast >= 7:1', contrast.sub >= 7);
+  check('button contrast >= 4.5:1', contrast.btn >= 4.5);
+
+  await goto(BASE + '/en/contact/', 1440);
+  const qrDecode = await evaluate(`(async () => {
+    if (!('BarcodeDetector' in window)) return 'unavailable';
+    try {
+      const img = document.querySelector('.qr-img-wrap img');
+      const bmp = await createImageBitmap(await (await fetch(img.src)).blob());
+      const codes = await new BarcodeDetector({ formats: ['qr_code'] }).detect(bmp);
+      return codes.length ? codes[0].rawValue : 'none-detected';
+    } catch (e) { return 'error: ' + e.message; }
+  })()`);
+  console.log('  QR decode:', String(qrDecode).slice(0, 200).replace(/\r/g, ' '));
+  check('QR decodes to vCard (or BarcodeDetector unavailable; unit decode covers it)', qrDecode === 'unavailable' || (String(qrDecode).includes('BEGIN:VCARD') && String(qrDecode).includes('Waleed Al Harbi')));
+
+  // submit the real form (marked test) and confirm success state
+  await evaluate(`(() => {
+    const f = document.getElementById('contactForm');
+    f.querySelector('[name=intent]').value = 'media';
+    f.querySelector('[name=name]').value = 'Browser Check (test)';
+    f.querySelector('[name=org]').value = 'Preview verification';
+    f.querySelector('[name=email]').value = 'browser-check@example.com';
+    f.querySelector('[name=message]').value = 'TEST submission from browser verification.';
+    f.requestSubmit();
+  })()`);
+  await wait(800);
+  check('contact form success state', await evaluate(`/W-\\d+/.test(document.getElementById('contactStatus').textContent)`),
+    await evaluate(`document.getElementById('contactStatus').textContent`));
+
+  await goto(BASE + '/en/agent/', 1440);
+  await evaluate(`(() => { const i=document.getElementById('agentInput'); i.value='I want to partner on KYC verification in Saudi Arabia'; document.getElementById('agentForm').requestSubmit(); })()`);
+  await wait(1500);
+  check('agent chat answers in browser', await evaluate(`document.getElementById('chatLog').textContent.length > 80`));
+  await shot('agent-chat-1440.png');
+
+  // admin: login and walk modules
+  await goto(BASE + '/admin/login', 1440);
+  await evaluate(`(() => {
+    document.querySelector('[name=user]').value = 'admin';
+    document.querySelector('[name=password]').value = 'waleed-preview';
+    document.querySelector('form').requestSubmit();
+  })()`);
+  await wait(1200);
+  check('admin login lands in panel', await evaluate(`location.pathname.startsWith('/admin') && document.body.textContent.includes('نظرة عامة')`));
+  /* NX-copy admin inventory: every page renders + screenshot @1440 */
+  const adminPages = [
+    ['overview', 'نظرة عامة'], ['calendar', 'تقويم المحتوى'], ['blog', 'المدونة'],
+    ['blog?tab=social', 'النشر في السوشال'], ['blog?tab=settings', 'إعدادات كتابة المقالات'],
+    ['social', 'السوشال ميديا'], ['social?tab=settings', 'ربط المنصات'],
+    ['media', 'مكتبة الصور والمقاطع'], ['requests', 'الطلبات والاستفسارات'],
+    ['analytics', 'التحليلات'], ['statistics', 'الإحصائيات'],
+    ['ai', 'الذكاء الاصطناعي والربط'], ['settings', 'عام والملف'],
+    ['settings/mcp', 'إعدادات MCP'], ['settings/ai', 'قاعدة المعرفة المعتمدة'],
+    ['settings/publishing', 'قواعد التوزيع']];
+  for (const [hash, label] of adminPages) {
+    await evaluate(`location.hash = '#/${hash}'`);
+    await wait(650);
+    check(`admin ${hash} renders`, await evaluate(`document.body.textContent.includes('${label}')`));
+    check(`admin ${hash} no horizontal overflow @1440`, await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'));
+    await shot('admin-' + hash.replace(/[^a-z]+/g, '-') + '-1440.png');
+    if (hash === 'analytics') {
+      check('analytics demo flag visible', await evaluate(`document.body.textContent.includes('بيانات تجريبية')`));
+      check('analytics exact seeded visits shown', await evaluate(`document.querySelector('[data-kpi=visits]').textContent === '4,820'`));
+      check('analytics real pageviews wired', await evaluate(`Number(document.querySelector('[data-kpi=pageviews-real]').textContent.replace(/,/g,'')) > 0`));
+    }
+    if (hash === 'requests') check('browser-check submission in inbox', await evaluate(`document.body.textContent.includes('Browser Check (test)')`));
+    if (hash === 'settings/mcp') check('mcp token value never shown', await evaluate(`!document.body.textContent.includes('waleed-preview') && document.body.textContent.includes('/mcp/public')`));
+  }
+  /* real flows: calendar add-menu, blog review card, settings save */
+  await evaluate(`location.hash = '#/calendar'`); await wait(600);
+  await evaluate(`document.getElementById('cal-new').click()`); await wait(300);
+  check('calendar add-menu opens (NX)', await evaluate(`document.querySelector('dialog').open && document.body.textContent.includes('موضوع مقال')`));
+  await evaluate(`document.querySelector('[data-add="topic"]').click()`); await wait(300);
+  check('calendar topic form opens', await evaluate(`!!document.getElementById('cal-form')`));
+  await evaluate(`document.getElementById('cal-close').click()`);
+  await evaluate(`location.hash = '#/settings/ai'`); await wait(600);
+  await evaluate(`(() => { const t = document.querySelector('[name=knowledge]'); t.value = 'Browser-check approved knowledge.'; document.getElementById('ai-form').requestSubmit(); })()`);
+  await wait(700);
+  check('ai settings save toast', await evaluate(`document.body.textContent.includes('حُفظت إعدادات الذكاء الاصطناعي')`));
+  for (const hash of ['overview', 'calendar', 'blog', 'social', 'requests', 'settings']) {
+    await goto(BASE + '/admin/#/' + hash, 390, 844);
+    await wait(600);
+    check(`admin ${hash} no horizontal overflow @390`, await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'));
+    await shot(`admin-${hash}-390.png`);
+  }
+
+  check('zero console errors', consoleErrors.length === 0, consoleErrors.join(' | ').slice(0, 300));
+  const failed = results.filter(([, ok]) => !ok).length;
+  console.log(`\n${results.length - failed} passed, ${failed} failed`);
+  chrome.kill();
+  process.exit(failed ? 1 : 0);
+}
+main().catch(e => { console.error(e); process.exit(1); });

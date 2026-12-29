@@ -1,0 +1,97 @@
+# Admin panel — NX Admin Hub copy
+
+The panel at `/admin/` is a copy of the NX Admin Hub, authorised by
+Waleed on 2026-12-29 («انسخ صفحات NX Admin Hub بالضبط»), the same way
+Orbit was copied: same grouped sidebar, page order, tabs, button
+placement and workflow; data adapted only where a personal site differs
+from NX (no CRM, finance, affiliates, landing pages or team roles).
+Colours are the waleed.in G2 identity — Riyadh Midnight `#0A0F1E`,
+Porcelain `#F6F4EF`, Champagne `#B98A2F`, Signal Emerald `#0E9F7A`
+(text-safe derivatives for contrast). Arabic UI, login-gated
+(HMAC-signed HttpOnly cookie; credentials from environment variables).
+Every module is backed by `/api/admin/*` — see `docs/API.md` and
+`docs/DATA-MODEL.md`.
+
+Source of the copy: the local NX checkout
+`~/workspace/projects/nx-website/backend/src/admin/public/admin.js`
+(NAV, SETTINGS, `viewCalendar`, `viewContentBlog`, `viewContentSocial`,
+`viewAnalytics`, `viewRequests`, `viewAi`, `ctTabs`, `ctStream`).
+No NX secrets, client data or live CRM data were copied; nothing was
+written to live NX.
+
+## Page inventory (NX → waleed.in)
+
+| NX hub page | waleed.in page | Route | Notes |
+| --- | --- | --- | --- |
+| نظرة عامة | نظرة عامة | `#/overview` | KPI cards, review queue, connection status, latest requests |
+| تقويم المحتوى | تقويم المحتوى | `#/calendar` | week (default, as NX) / month, channel filter, add-menu, drag-to-move, مواضيع بلا موعد |
+| المدونة (المقالات / النشر في السوشال / الإعدادات) | المدونة, same tabs | `#/blog?tab=` | review cards اعتماد/إعادة بملاحظة, الخطة والمجدول, المنشور; share tab queues approval posts; settings tab = stream schedule + link to الربط |
+| السوشال ميديا (الجدول / الإعدادات) | السوشال ميديا, same tabs | `#/social?tab=` | خطة مواضيع السوشال, القادم/آخر 14 يوماً, channel filter, day groups, post dialog with gate actions |
+| مكتبة الوسائط | مكتبة الصور والمقاطع | `#/media` | built-in site images + uploads (image only, ≤3 MB), copy URL, delete uploads |
+| الطلبات | الطلبات والاستفسارات | `#/requests` | status chips with counts, stale alert, intent filter, search, detail with notes/archive/mailto |
+| التحليلات | التحليلات | `#/analytics` | real local page events (see below) + flagged demo block |
+| — (waleed.in addition) | الإحصائيات | `#/statistics` | NX has one التحليلات page; waleed.in splits visits (التحليلات) from content/requests performance (الإحصائيات) so both inventories are explicit |
+| الذكاء الاصطناعي والربط | الذكاء الاصطناعي والربط | `#/ai` | connection status cards: يعمل / يحتاج انتباهك / لم يُربط بعد |
+| الإعدادات (side menu) | الإعدادات, same side-menu pattern | `#/settings/{general,mcp,ai,publishing}` | see below |
+| العملاء/المالية/شركاء التسويق/صفحات الهبوط/المستخدمون | — not copied | — | company operations with no personal-site equivalent; deliberately excluded |
+
+Sidebar groups follow NX order: المحتوى → الطلبات → التسويق → النظام.
+
+## Workflows (gates enforced in server code, not only UI)
+
+- **Calendar**: `idea → drafting → review → scheduled → published`;
+  add-menu (موضوع مقال / مقال أكتبه بنفسي / موضوع سوشال في الخطة /
+  منشور الآن), per-day `+`, drag a card to another day (same hour,
+  past days refused), topics without a date collect in مواضيع بلا موعد.
+- **Blog**: draft → review → اعتماد (publishes now, or schedules when a
+  future time is set) or إعادة بملاحظة (back to draft with the note).
+  Publish gate: SEO title, SEO description, answer-first summary, ≥2
+  FAQs, substantive body; editor shows a live readiness checklist
+  (الجاهزية %). Published articles render under `/{en,ar}/blog/{slug}/`.
+  النشر في السوشال queues share posts into the approval queue — never
+  direct publishing.
+- **Social**: composer with X/LinkedIn/Instagram variants;
+  `review → approved → scheduled → published_simulated`, return with
+  note from review/approved/scheduled. Simulated publish is labelled;
+  platform linking is a later approved phase and the gate stays.
+- **Analytics**: real measurement recorded server-side on public page
+  views — path, language, referrer host, timestamp only (no IP, no
+  user agent, capped at 5,000 events). Cards, 14-day chart, top pages
+  and sources are real; the seeded visits/visitors/session figures
+  remain in a clearly flagged demo block (exact numbers asserted in
+  browser checks) until launch measurement replaces them.
+- **Statistics**: real counts from the store — requests by
+  intent/status, articles/social/calendar by status, published count,
+  real 30-day page views; demo content-performance table flagged.
+- **Requests**: classified by door intent (venture, market-entry,
+  transform, collaboration, media); `new → reviewing → replied →
+  closed / archived`, internal notes, new-request badge.
+
+## Settings hub (one place, side menu — as NX)
+
+- **عام والملف**: focus status (changes the public hero line
+  immediately), profile fields feeding QR card/vCard/schema, now-log,
+  social handles, SEO defaults.
+- **إعدادات MCP والربط**: public/private endpoints, token status as a
+  boolean only (the value never leaves the environment), enable/disable
+  per surface and per tool — enforced in `lib/mcp.js` (disabled tools
+  disappear from `tools/list` and calls are refused; a disabled surface
+  returns 503).
+- **إعدادات الذكاء الاصطناعي**: approved knowledge text, provider/model
+  placeholders (keys only via `AI_API_KEY` env, status boolean),
+  guardrails — no commitments and the approval gate are fixed rules the
+  server refuses to switch off; handoff-to-contact toggle.
+- **النشر والسوشال والمدونة**: per-stream automation (blog /
+  blog_social / social: enabled, days, Riyadh start time), approval
+  gate fixed on, distribution rules (share channels, share delay).
+
+Settings persist in the embedded SQLite database (`DATA_DIR/waleed.db` via
+`lib/store.js`); partial saves per tab change only their section.
+Secrets are never accepted or stored by the panel.
+
+## Honest stubs
+
+Social platform linking (publish = labelled simulation), AI provider
+(agent = deterministic preview until a key is set in env), demo
+visits/session figures in التحليلات, executor automation (schedules are
+stored and shown; no background executor runs in preview).
