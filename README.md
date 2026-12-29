@@ -82,8 +82,8 @@ Coolify environment variables.
   settings shown as "handle to be added" — never invented.
 - **Photo**: postponed out of the interface by Waleed (2026-12-29)
   until the design is finished. Exception granted 2026-12-30: the
-  photo (circular frame and BUSINESS DEVELOPER text cropped out,
-  original untouched) is used only as the site favicon and the
+  photo is used only as the site favicon — as supplied, inside
+  its circular frame exactly as-is — and the
   1200x630 social share image — not in hero or pages, and not
   displayed in documentation files.
   Default interface is English; Arabic mirror at `/ar/`. Three hero

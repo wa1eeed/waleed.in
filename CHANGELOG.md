@@ -1,5 +1,15 @@
 # Changelog
 
+## Favicon as supplied, circular frame — 2026-12-30
+
+- Waleed clarified the favicon must appear as-is inside its
+  circular frame. Favicon assets (16/32/180/192/512 + ico +
+  manifest icons) regenerated from the original photo with the
+  whole frame preserved, no crop, transparent outside the circle,
+  sharpened at small sizes. Social share images unchanged
+  (cropped-face composition); photo still not in the interface
+  or displayed in documentation.
+
 ## Documentation photo cleanup — 2026-12-30
 
 - Waleed ordered his photo removed from documentation files:

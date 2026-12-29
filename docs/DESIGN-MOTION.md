@@ -29,10 +29,12 @@ layer is the replacement; content, admin, and SEO/AEO/GEO were kept.
 Waleed ordered his portrait out of the interface until the full
 design is finished (2026-12-29): no photo in the hero, agent page,
 contact card, or any page, and none displayed in documentation.
-Exception granted 2026-12-30: his supplied photo, with the circular
-frame and "BUSINESS DEVELOPER" text cropped out and the original
-untouched, is used only as the site favicon (all sizes) and the
-1200x630 social share image (`og-en.jpg` / `og-ar.jpg`). No
+Exception granted 2026-12-30: his supplied photo, original
+untouched, is used only as the site favicon (all sizes, exactly
+as supplied inside its circular frame with no crop of the frame,
+transparent outside the circle — Waleed's clarification the same
+day) and the 1200x630 social share image (`og-en.jpg` /
+`og-ar.jpg`, cropped-face composition). No
 placeholder or monogram stands in for him in the interface.
 Reconsider interface placement only when Waleed reopens it.
 

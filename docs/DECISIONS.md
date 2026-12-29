@@ -232,6 +232,9 @@ lives as one quiet line inside the chat window.
   cropped out, face clear, original untouched) is the site favicon
   at all sizes and the 1200x630 social share image (ar/en). This is
   an explicit exception to portrait-out-of-interface: favicon and
+  (clarified later 2026-12-30: the favicon shows the photo exactly
+  as supplied inside its circular frame, no crop of the frame;
+  only the share image uses the cropped-face composition)
   share image only, not hero or pages.
 
 ## Standing direction — AI-era evolution (2026-12-30)
