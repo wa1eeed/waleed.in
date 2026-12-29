@@ -115,8 +115,9 @@ archive tag is the second net. Data volume is untouched by rollback.
 
 Blog has zero published articles (six drafts in admin); social
 publishing simulated until platforms linked; statistics demo-marked;
-agent is deterministic retrieval labelled preview; X/LinkedIn handles
-pending from Waleed; portrait postponed by his decision.
+agent is deterministic retrieval labelled preview; LinkedIn handle
+pending from Waleed; photo out of the interface, favicon/share
+only by his 2026-12-30 exception, not displayed in docs.
 
 ## Executed record — 2026-12-29 (live)
 

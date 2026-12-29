@@ -24,16 +24,17 @@ The first preview hero (pale paper, monogram card, static) was rejected
 by Waleed on 2026-12-29 for having no creativity and no motion. This
 layer is the replacement; content, admin, and SEO/AEO/GEO were kept.
 
-## Portrait — postponed (2026-12-29)
+## Photo — out of the interface; favicon/share exception (2026-12-30)
 
-Waleed ordered the portrait out of the interface until the full
-design is finished. It is removed from the hero, agent page, CV,
-contact card, avatars, Person schema image, and the share image
-(share images `og-en.jpg`/`og-ar.jpg` carry his photo by his 2026-12-30 exception; favicon too). The processed
-derivatives (`waleed-portrait.jpg`, `waleed-portrait-square.jpg`,
-frame and "BUSINESS DEVELOPER" caption cropped out) stay on disk
-unused; no placeholder or monogram stands in for him. Reconsider
-only after the design direction is chosen and finished.
+Waleed ordered his portrait out of the interface until the full
+design is finished (2026-12-29): no photo in the hero, agent page,
+contact card, or any page, and none displayed in documentation.
+Exception granted 2026-12-30: his supplied photo, with the circular
+frame and "BUSINESS DEVELOPER" text cropped out and the original
+untouched, is used only as the site favicon (all sizes) and the
+1200x630 social share image (`og-en.jpg` / `og-ar.jpg`). No
+placeholder or monogram stands in for him in the interface.
+Reconsider interface placement only when Waleed reopens it.
 
 ## Motion system
 
@@ -106,7 +107,8 @@ Choreography (`public/js/site.js`), transform/opacity only:
   site.js ~19KB (uncompressed). No other client dependencies.
 - Animations use transform/opacity;
   canvas is the only per-frame painter and pauses offscreen.
-- No portrait is served on public surfaces (postponed 2026-12-29);
+- No photo is shown in the interface or docs; favicon/share only
+  (2026-12-30 exception);
   fonts are subset woff2 with `font-display: swap`.
 
 ## Verification

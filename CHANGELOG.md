@@ -1,5 +1,17 @@
 # Changelog
 
+## Documentation photo cleanup — 2026-12-30
+
+- Waleed ordered his photo removed from documentation files:
+  verified no photo image, embed, or image link exists in
+  README/CHANGELOG/docs, and updated outdated wording (README,
+  SEO-AEO-GEO, DESIGN-MOTION, PUBLISH-RUNBOOK) so the record is
+  exact: photo used only as favicon + social share image by his
+  2026-12-30 exception, frame/title cropped, original untouched,
+  never in the interface and never displayed in docs. Decision
+  history (portrait postponed 2026-12-29) kept as text only.
+  Site favicon/OG assets untouched.
+
 ## Phase 1 — smart agent, fit evaluator, living presence, discoverability — 2026-12-30
 
 - Provider-agnostic LLM agent behind admin AI settings (provider,

@@ -9,8 +9,10 @@ engines, and AI systems can never read a different Waleed than people.
   2026-12-29) and Arabic (complete mirror at `/ar/`); root `/`
   redirects to `/en/`; canonical URLs; `hreflang` en/ar with
   `x-default` = English on every page and in the sitemap.
-- Open Graph and Twitter cards with a 1200×630 typographic share
-  image (`public/img/og.png`, English, no portrait — postponed).
+- Open Graph and Twitter cards with a 1200x630 share image per
+  language (`public/img/og-en.jpg` / `og-ar.jpg`) carrying Waleed's
+  photo by his 2026-12-30 exception; the photo is also the favicon.
+  It does not appear in the interface or in documentation.
 - `/sitemap.xml` with language alternates, `/robots.txt` (admin and
   API disallowed; AI files advertised), `/humans.txt`.
 - Permanent redirects from every old static-site URL (see

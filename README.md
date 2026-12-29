@@ -12,7 +12,9 @@ simulations, live projects (NX, Orbit, Business Hub, NX Trust), a blog
 authority engine with automated distribution behind an approval gate,
 Ask Waleed's Agent, partnership doors + fit-checker, MCP public/private
 faces, and a QR contact card. No public CV, employer names, job titles
-or employment achievements; English default, Arabic mirror, no portrait.
+or employment achievements; English default, Arabic mirror. His photo
+appears only as the favicon and social share image (2026-12-30
+exception), never in the interface; it is not displayed in these docs.
 Preview: `node server.js` → http://localhost:4173/en/ (admin /admin/,
 preview credentials in .env.example defaults). Tests:
 `node test/run.js` (103) and `node test/browser-check.js` (36).
@@ -78,8 +80,12 @@ Coolify environment variables.
   phase after launch approval.
 - **Social handles**: Instagram `@ww.o` is set; X and LinkedIn are empty
   settings shown as "handle to be added" — never invented.
-- **Portrait**: postponed by Waleed (2026-12-29) until the design is
-  finished — removed from every public surface, files kept unused.
+- **Photo**: postponed out of the interface by Waleed (2026-12-29)
+  until the design is finished. Exception granted 2026-12-30: the
+  photo (circular frame and BUSINESS DEVELOPER text cropped out,
+  original untouched) is used only as the site favicon and the
+  1200x630 social share image — not in hero or pages, and not
+  displayed in documentation files.
   Default interface is English; Arabic mirror at `/ar/`. Three hero
   concepts for direction choice live in `preview/concepts/`.
 
