@@ -48,3 +48,22 @@ paths only; llms.txt/llms-full.txt capabilities/projects/doors/blog;
 resume.json is a structured capability profile, deliberately not
 employment history. No employer names or job titles in any
 machine-readable file (test-asserted).
+
+## 2026-12-30 — Photo identity, pull copy, admin SEO settings
+- Favicon is Waleed's photo at 16/32/180/192/512 + ico, with
+  `site.webmanifest`; share image is a composed 1200x630 photo card
+  per language (`og-en.jpg` / `og-ar.jpg`), Person schema image is
+  the portrait. Portrait stays out of hero/pages by his decision.
+- Every page: title, description, keywords, robots, canonical,
+  hreflang en/ar/x-default, OG/Twitter with image dimensions and
+  alt, JSON-LD Person/WebSite (+ FAQ/Breadcrumb/Article where
+  fitting), answer-first headings, internal linking.
+- Admin settings (general tab, SEO/AEO/GEO card) actually drive the
+  frontend and persist in the database: site name ar/en, meta
+  defaults, keywords, OG images, favicon upload, logo upload
+  (header), robots default, llms/llms-full toggles, knowsAbout
+  structured-data field, per-page overrides JSON (title/description
+  ar/en, robots, canonical, ogImage), social handles. Blog articles
+  carry per-article SEO title/description/OG image/robots/canonical.
+- Naming and positioning in llms/structured data follow the pull
+  copy strategy and "Areas of Expertise" / «مجالات الخبرة».

@@ -213,3 +213,46 @@ above the composer, chosen suggestion disappears, typing indicator,
 safe-area and keyboard-aware sizing. llms.txt is infrastructure for
 AI engines, not a visible marketing card; the no-commitment point
 lives as one quiet line inside the chat window.
+
+## 2026-12-30 — Hero hierarchy, pull copy, Areas of Expertise, photo favicon/share
+- Name is a refined one-line signature, never a billboard; the
+  headline "Turning complex operations into systems that run
+  themselves." is the dominant element and page h1. Globe scaled
+  and pushed to the far edge so it never fights the text.
+- Copy strategy is pull, not push: Waleed never sounds like he is
+  searching for partnerships. Opportunities are introduced to him;
+  he reviews personally and replies with a clear view on fit.
+  Closing line: "Some opportunities are worth a conversation." /
+  «بعض الفرص تستحق محادثة.» Senior leadership mandates are a
+  dignified door, considered selectively; never "looking for a
+  job", no salary or urgency.
+- Section renamed «القدرات» / "Capabilities" to «مجالات الخبرة» /
+  "Areas of Expertise" in all copy; URLs stay /capabilities/.
+- His supplied photo (circular frame and BUSINESS DEVELOPER text
+  cropped out, face clear, original untouched) is the site favicon
+  at all sizes and the 1200x630 social share image (ar/en). This is
+  an explicit exception to portrait-out-of-interface: favicon and
+  share image only, not hero or pages.
+
+## Standing direction — AI-era evolution (2026-12-30)
+From this moment, waleed.in is always developed in sync with the
+current and expected future of personal sites: human and agent
+visitors as first-class audiences, conversational interaction,
+living and updated presence (Now log, blog authority), trust and
+proof before any ask, calm premium design. Agent chat, public and
+private MCP, llms/structured data, Now log and blog must stay
+coherent with the copy and naming of the day.
+
+Future roadmap, each phase separately approved before building:
+1. LLM-backed agent answers with cost caps and the same approval
+   boundaries (today: deterministic preview from approved facts).
+2. Real social linking and automated distribution behind the
+   approval gate (today: labelled simulation).
+3. Public MCP directory listings (ChatGPT/Claude connectors) after
+   privacy/terms review.
+4. Real analytics depth: referrer and agent-traffic attribution,
+   search-console and AI-citation monitoring.
+5. Tailored opportunity packs generated per introduced opportunity,
+   reviewed by Waleed before sending.
+6. Portrait placement decision for the interface, only when Waleed
+   reopens it; favicon/share exception already granted.

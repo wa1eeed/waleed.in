@@ -483,6 +483,11 @@ function articleForm(a) {
       <label class="f">عنوان SEO<input name="seoTitle" value="${esc(a?.seoTitle || '')}"></label>
       <label class="f">وصف SEO<textarea name="seoDescription" rows="2">${esc(a?.seoDescription || '')}</textarea></label>
       <label class="f">ملخص يجيب عن السؤال الرئيسي<textarea name="answerSummary" rows="2">${esc(a?.answerSummary || '')}</textarea></label>
+      <div class="form-2">
+        <label class="f">صورة المشاركة OG (رابط)<input name="seoOgImage" value="${esc(a?.seoOgImage || '')}" dir="ltr" placeholder="/img/og-ar.jpg"></label>
+        <label class="f">Robots<select name="seoRobots">${options({'': 'افتراضي الموقع', 'index,follow': 'index,follow', 'noindex,follow': 'noindex,follow', 'noindex,nofollow': 'noindex,nofollow'}, a?.seoRobots || '')}</select></label>
+      </div>
+      <label class="f">Canonical (اختياري)<input name="seoCanonical" value="${esc(a?.seoCanonical || '')}" dir="ltr" placeholder="https://waleed.in/..."></label>
       <label class="f">أسئلة شائعة — سطر لكل سؤال: السؤال || الإجابة<textarea name="faq" rows="4">${esc(faqText)}</textarea>
       <small>يلزم سؤالان على الأقل قبل النشر.</small></label>
       <div class="readiness" id="readiness"></div>
@@ -966,11 +971,36 @@ function settingsGeneral(body, s) {
       </div>
       <p class="muted small">الحساب الفارغ يظهر في الموقع «سيُضاف الحساب» ولا يُخترع له اسم.</p>
     </div>
-    <div class="card"><h2>SEO الافتراضي</h2>
+    <div class="card"><h2>SEO / AEO / GEO — الهوية والبيانات الوصفية</h2>
+      <p class="muted small">تطبق فور الحفظ على كل الصفحات والمدونة وملفات llms والبيانات المنظمة. الأيقونة الحالية صورة وليد الشخصية بكل المقاسات، وصورة المشاركة 1200×630 عربي وإنجليزي.</p>
+      <div class="form-2">
+        <label class="f">اسم الموقع (إنجليزي)<input name="siteNameEn" value="${esc(s.seo.siteNameEn || '')}" dir="ltr"></label>
+        <label class="f">اسم الموقع (عربي)<input name="siteNameAr" value="${esc(s.seo.siteNameAr || '')}"></label>
+      </div>
       <label class="f">عنوان الصفحة الرئيسية (إنجليزي)<input name="titleSuffixEn" value="${esc(s.seo.titleSuffixEn)}" dir="ltr"></label>
       <label class="f">عنوان الصفحة الرئيسية (عربي)<input name="titleSuffixAr" value="${esc(s.seo.titleSuffixAr)}"></label>
       <label class="f">الوصف (إنجليزي)<textarea name="descriptionEn" rows="2" dir="ltr">${esc(s.seo.descriptionEn)}</textarea></label>
       <label class="f">الوصف (عربي)<textarea name="descriptionAr" rows="2">${esc(s.seo.descriptionAr)}</textarea></label>
+      <label class="f">الكلمات المفتاحية (إنجليزي)<textarea name="keywordsEn" rows="2" dir="ltr">${esc(s.seo.keywordsEn || '')}</textarea></label>
+      <label class="f">الكلمات المفتاحية (عربي)<textarea name="keywordsAr" rows="2">${esc(s.seo.keywordsAr || '')}</textarea></label>
+      <div class="form-2">
+        <label class="f">صورة المشاركة OG (إنجليزي)<input name="ogImageEn" value="${esc(s.seo.ogImageEn || '/img/og-en.jpg')}" dir="ltr"></label>
+        <label class="f">صورة المشاركة OG (عربي)<input name="ogImageAr" value="${esc(s.seo.ogImageAr || '/img/og-ar.jpg')}" dir="ltr"></label>
+      </div>
+      <div class="form-2">
+        <label class="f">أيقونة الموقع Favicon — رفع صورة<input type="file" id="favicon-file" accept="image/*"></label>
+        <label class="f">شعار الموقع — رفع صورة<input type="file" id="logo-file" accept="image/*"></label>
+      </div>
+      <p class="muted small">${s.seo.favicon ? 'أيقونة مخصصة مرفوعة ومفعّلة.' : 'الأيقونة الافتراضية: صورة وليد (16/32/180/192/512 + ico).'} ${s.seo.logo ? 'شعار مخصص مرفوع ويظهر في الترويسة.' : 'بدون شعار مرفوع يظهر الاسم نصًا في الترويسة.'} الرفع حتى 300KB ويحفظ في قاعدة البيانات.</p>
+      <div class="form-2">
+        <label class="f">Robots الافتراضي<select name="robotsDefault">${options({'index,follow': 'index,follow', 'noindex,follow': 'noindex,follow', 'noindex,nofollow': 'noindex,nofollow'}, s.seo.robotsDefault || 'index,follow')}</select></label>
+        <label class="f">مجالات الخبرة للبيانات المنظمة knowsAbout (فواصل)<input name="knowsAbout" value="${esc(s.seo.knowsAbout || '')}" dir="ltr"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="llmsEnabled" ${s.seo.llmsEnabled !== false ? 'checked' : ''}><span>ملف llms.txt مفعّل لمحركات ووكلاء الذكاء</span></label>
+      <label class="check"><input type="checkbox" name="llmsFullEnabled" ${s.seo.llmsFullEnabled !== false ? 'checked' : ''}><span>ملف llms-full.txt مفعّل</span></label>
+      <label class="f">تجاوزات صفحات محددة (JSON) — مثال: {"/partner/": {"titleAr": "...", "robots": "noindex,follow", "canonical": "https://..."}}
+        <textarea name="seoPages" rows="4" dir="ltr">${esc(JSON.stringify(s.seo.pages || {}, null, 2))}</textarea></label>
+      <p class="muted small">تجاوزات المقالات (عنوان ووصف وصورة OG وrobots وcanonical) من محرر كل مقال في المدونة.</p>
     </div>
     <p class="msg" id="set-msg"></p>
     <button class="btn brass" type="submit">حفظ الإعدادات</button>
@@ -980,6 +1010,12 @@ function settingsGeneral(body, s) {
     b.classList.add('active');
     $('input[name=focus]', body).value = b.dataset.focus;
   });
+  const readUpload = (id, key) => { const el = $(id, body); if (el) el.onchange = () => {
+    const file = el.files[0]; if (!file) return;
+    if (file.size > 300 * 1024) { toast('الصورة أكبر من 300KB'); el.value = ''; return; }
+    const r = new FileReader(); r.onload = () => { window[key] = r.result; toast('جاهزة، اضغط حفظ الإعدادات'); }; r.readAsDataURL(file);
+  }; };
+  readUpload('#favicon-file', '__seoFavicon'); readUpload('#logo-file', '__seoLogo');
   $('#settings-form', body).onsubmit = async ev => {
     ev.preventDefault();
     const f = Object.fromEntries(new FormData(ev.target).entries());
@@ -987,7 +1023,12 @@ function settingsGeneral(body, s) {
       focus: f.focus,
       profile: { nameEn: f.nameEn, nameAr: f.nameAr, titleEn: f.titleEn, titleAr: f.titleAr, org: f.org, email: f.email, phone: f.phone, cityEn: f.cityEn, cityAr: p.cityAr },
       social: { x: f.socialX.replace(/^@/, ''), instagram: f.socialInstagram.replace(/^@/, ''), linkedin: f.socialLinkedin.replace(/^@/, '') },
-      seo: { titleSuffixEn: f.titleSuffixEn, titleSuffixAr: f.titleSuffixAr, descriptionEn: f.descriptionEn, descriptionAr: f.descriptionAr }
+      seo: { titleSuffixEn: f.titleSuffixEn, titleSuffixAr: f.titleSuffixAr, descriptionEn: f.descriptionEn, descriptionAr: f.descriptionAr,
+        siteNameEn: f.siteNameEn, siteNameAr: f.siteNameAr, keywordsEn: f.keywordsEn, keywordsAr: f.keywordsAr,
+        ogImageEn: f.ogImageEn, ogImageAr: f.ogImageAr, robotsDefault: f.robotsDefault, knowsAbout: f.knowsAbout,
+        llmsEnabled: !!ev.target.llmsEnabled.checked, llmsFullEnabled: !!ev.target.llmsFullEnabled.checked,
+        favicon: window.__seoFavicon || s.seo.favicon || '', logo: window.__seoLogo || s.seo.logo || '',
+        pages: (() => { try { return JSON.parse(f.seoPages || '{}'); } catch { throw new Error('JSON تجاوزات الصفحات غير صالح'); } })() }
     };
     if (f.nowAr.trim() && f.nowEn.trim()) {
       data.nowLog = [{ id: 'now-' + Date.now(), textAr: f.nowAr.trim(), textEn: f.nowEn.trim(), at: new Date().toISOString() },

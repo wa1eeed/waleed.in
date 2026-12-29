@@ -63,7 +63,7 @@ documented as such. If multi-instance hosting is ever needed, replace
 `lib/store.js` behind the same synchronous `load()` / `save()` shape;
 the schema in `docs/DATA-MODEL.md` maps to tables directly.
 
-Binary assets (9 woff2 fonts + `public/img/og.png`) travel in the repo
+Binary assets (9 woff2 fonts + photo favicon/OG images in `public/img/`) travel in the repo
 as base64 text (`*.b64`) because the GitHub publish path is text-only;
 the Dockerfile decodes them at image build, and
 `node scripts/decode-assets.js` does the same after a fresh clone.

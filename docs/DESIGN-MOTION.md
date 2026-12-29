@@ -29,7 +29,7 @@ layer is the replacement; content, admin, and SEO/AEO/GEO were kept.
 Waleed ordered the portrait out of the interface until the full
 design is finished. It is removed from the hero, agent page, CV,
 contact card, avatars, Person schema image, and the share image
-(`og.png` is now typographic, English, no face). The processed
+(share images `og-en.jpg`/`og-ar.jpg` carry his photo by his 2026-12-30 exception; favicon too). The processed
 derivatives (`waleed-portrait.jpg`, `waleed-portrait-square.jpg`,
 frame and "BUSINESS DEVELOPER" caption cropped out) stay on disk
 unused; no placeholder or monogram stands in for him. Reconsider

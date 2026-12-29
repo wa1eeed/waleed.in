@@ -163,7 +163,15 @@ async function main() {
     await evaluate(`document.getElementById('contactStatus').textContent`));
 
   await goto(BASE + '/en/', 1440); await wait(900); await shot('hero-en-1440.png');
+  check('hero name refined, headline dominant', await evaluate(`(() => { const n=document.querySelector('.hero-name'), h=document.querySelector('.hero-headline'); return parseFloat(getComputedStyle(n).fontSize) <= 38 && parseFloat(getComputedStyle(h).fontSize) >= 60 && h.tagName === 'H1'; })()`));
+  await evaluate(`document.querySelector('.footer').scrollIntoView()`); await wait(900); await shot('closing-en-1440.png');
+  await goto(BASE + '/ar/', 1440); await wait(900); await shot('hero-ar-1440.png');
+  await evaluate(`document.querySelector('.footer').scrollIntoView()`); await wait(900); await shot('closing-ar-1440.png');
+  await goto(BASE + '/en/', 390); await wait(900); await shot('hero-en-390.png');
   await goto(BASE + '/ar/', 390); await wait(900); await shot('hero-ar-390.png');
+  await goto(BASE + '/en/partner/', 1440); await wait(900); await shot('partner-en-1440.png');
+  await goto(BASE + '/ar/partner/', 390); await wait(900); await shot('partner-ar-390.png');
+  check('pull copy live in DOM', await evaluate(`document.body.textContent.includes('بعض الفرص') && !document.body.textContent.includes('ناقش فرصة شراكة')`));
   await goto(BASE + '/en/projects/', 1440); await wait(900); await shot('nx-card-1440.png');
   await goto(BASE + '/en/projects/', 390); await wait(900); await shot('nx-card-390.png');
   check('NX logo rendered on card', await evaluate(`(() => { const i=document.querySelector('.card h3 .nx-logo'); return !!i && i.complete && i.naturalWidth === 480 && i.getBoundingClientRect().height >= 40; })()`));

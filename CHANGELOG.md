@@ -1,5 +1,61 @@
 # Changelog
 
+## Photo favicon/share, SEO settings, AI-era direction — 2026-12-30
+
+- Waleed's photo (frame and BUSINESS DEVELOPER text cropped out)
+  is now the favicon (16/32/180/192/512 + ico + web manifest) and
+  the 1200x630 social share image in Arabic and English. Favicon
+  and share only; portrait stays out of hero and pages.
+- SEO/AEO/GEO on every page and article: titles, descriptions,
+  keywords, robots, canonical, hreflang, OG/Twitter with image
+  size/alt, JSON-LD Person/WebSite/FAQ/Breadcrumb/Article,
+  answer-first headings, llms/llms-full with the new positioning.
+- Admin SEO/AEO/GEO settings card: site name, meta defaults,
+  keywords, OG images, favicon upload, logo upload, robots,
+  llms toggles, knowsAbout, per-page overrides; per-article OG/
+  robots/canonical in the blog editor. All persist and take effect.
+- Standing AI-era evolution direction and phased roadmap recorded
+  in docs/DECISIONS.md; each future phase needs separate approval.
+
+## Copy strategy: pull, not push + Areas of Expertise — 2026-12-30
+
+- Waleed does not sound like he is searching for partnerships.
+  Site-wide copy reframed to selectivity and quiet confidence:
+  opportunities are introduced to him, he reviews personally and
+  replies with a clear view on fit. Proof (live ventures, areas of
+  expertise, writing) comes before any ask.
+- Direct CTAs replaced: "Start a partnership" / «ابدأ شراكة» and
+  "Discuss a partnership" / «ناقش فرصة شراكة» became "Introduce
+  your opportunity" / «عرّفني بفرصتك»; closing headline is now
+  "Some opportunities are worth a conversation." / «بعض الفرص
+  تستحق محادثة.» Nav "Partner" became "Opportunities" / «الفرص»
+  (URL /partner/ unchanged).
+- New door: Senior leadership mandates / «مهام قيادية عليا»,
+  considered selectively, exact fit on scope and timing. Never
+  "looking for a job", no salary or urgency language anywhere.
+- Partner page now explains fit and what happens after an
+  introduction (introduction, personal review, conversation or a
+  straight answer). Agent answers, FAQ, llms.txt, MCP tool
+  descriptions and contact page swept for direct-seeking remnants.
+- Section renamed: «القدرات» / "Capabilities" became «مجالات
+  الخبرة» / "Areas of Expertise" in nav, headings, buttons,
+  breadcrumbs, titles/meta, llms and agent answers. URLs stay
+  /capabilities/ for link stability; rename is copy-only.
+
+## Hero typography hierarchy — 2026-12-30
+
+- Waleed's name is no longer a billboard: one refined line
+  (26–36px EN / 28–38px AR, balanced weight) above the headline.
+- The headline "Turning complex operations into systems that run
+  themselves." (Arabic mirror equivalent) is now the dominant
+  element and the page `h1` (46–84px EN / 40–72px AR, generous
+  Arabic line-height 1.38 so dots/diacritics never clip), full ink
+  contrast with the champagne-deep accent phrase.
+- Globe scaled down (max 640px), pushed to the far inline-end edge
+  (mirrored in RTL), opacity .55 desktop / .32 mobile anchored
+  below the fold edge, so it never overlaps or fights the text.
+- Regression test asserts the name/headline hierarchy in EN and AR.
+
 ## Hero hybrid, formal presence, NX logo, agent chat overlay — 2026-12-30
 
 - **Hero (Waleed approved option 3, merged):** headline "Turning

@@ -150,28 +150,28 @@ This file is a plain summary for AI search engines and agents. The site itself h
 ## Key facts
 - Name: Waleed Al Harbi (وليد الحربي)
 - Expertise: ${EXPERT_TITLE}
-- Based in: Riyadh, Saudi Arabia. Works across Saudi Arabia and the Gulf, and is open to work from elsewhere
+- Based in: Riyadh, Saudi Arabia. Works across Saudi Arabia and the Gulf, and considers select opportunities introduced through this site
 - Languages: Arabic (native), English (fluent)
 - Contact: ${p.email}. You can also use the classified contact form at ${SITE_URL}/en/contact/
 
-## Capabilities
+## Areas of expertise
 ${caps.map(c => `- ${c.name.en}: ${c.tagline.en.replace(/\.$/, '')}. ${SITE_URL}/en/capabilities/${c.id}/`).join('\n')}
 
 ## Projects
 ${agent.projects().map(pr => `- ${pr.name.en}: ${pr.tagline.en}`).join('\n')}
 
-## Partnership paths
-${agent.doors().map(d => `- ${d.name.en}: ${d.headline.en.replace(/\.$/, '')}. Start at ${SITE_URL}/en/contact/?intent=${d.id}`).join('\n')}
+## Opportunities he considers
+${agent.doors().map(d => `- ${d.name.en}: ${d.headline.en.replace(/\.$/, '')}. Introduce at ${SITE_URL}/en/contact/?intent=${d.id}`).join('\n')}
 
 ## Now
 ${agent.nowItems(db().settings, 'en').map(n => `- ${n}`).join('\n')}
 
 ## Pages
 - Home (EN): ${SITE_URL}/en/ · Home (AR): ${SITE_URL}/ar/
-- Capabilities: ${SITE_URL}/en/capabilities/
+- Areas of expertise: ${SITE_URL}/en/capabilities/
 - Projects: ${SITE_URL}/en/projects/
 - Blog: ${SITE_URL}/en/blog/
-- Partner: ${SITE_URL}/en/partner/
+- Opportunities: ${SITE_URL}/en/partner/
 - Agent: ${SITE_URL}/en/agent/
 - Contact (QR business card + classified form): ${SITE_URL}/en/contact/
 - Machine-readable profile: ${SITE_URL}/resume.json
@@ -179,7 +179,7 @@ ${agent.nowItems(db().settings, 'en').map(n => `- ${n}`).join('\n')}
 `;
   if (!full) return head;
   return head + `
-## Capability detail
+## Areas of expertise in detail
 ${caps.map(c => `### ${c.name.en}\n${c.answer.en}\n${c.points.en.map(pt => `- ${pt}`).join('\n')}` +
     (c.proofProject ? `\nProject: ${c.proofProject}` : '') +
     (c.faq.length ? '\n' + c.faq.map(f => `Q: ${f.q.en}\nA: ${f.a.en}`).join('\n') : '')).join('\n\n')}
@@ -187,7 +187,7 @@ ${caps.map(c => `### ${c.name.en}\n${c.answer.en}\n${c.points.en.map(pt => `- ${
 ## Project detail
 ${agent.projects().map(pr => `### ${pr.name.en}\n${pr.tagline.en.replace(/\.$/, '')}. ${pr.body.en}`).join('\n\n')}
 
-## Partnership detail
+## Opportunities in detail
 ${agent.doors().map(d => `### ${d.name.en}\n${d.headline.en.replace(/\.$/, '')}. ${d.body.en}`).join('\n\n')}
 
 ## Published articles
@@ -197,13 +197,13 @@ ${published.length
 
 ## Agent layer
 People read this site. AI search engines index it. Agents can also call it directly through
-the public MCP tools at ${SITE_URL}/mcp/public. Those tools cover his capabilities, projects,
-published articles and partnership paths. A request can be sent through them, but only after
+the public MCP tools at ${SITE_URL}/mcp/public. Those tools cover his areas of expertise, projects,
+published articles and the opportunities he considers. A request can be sent through them, but only after
 the visitor sees a summary and confirms it.
 
 The agent answers questions and helps sort out whether there is a fit. It does not commit
-Waleed Al Harbi to a salary, a price, acceptance or availability. If you want a capability
-summary written for a specific opportunity, ask through the partner path or the agent.
+Waleed Al Harbi to a salary, a price, acceptance or availability. If you want a summary
+written for a specific opportunity, introduce it through the site or ask the agent.
 `;
 }
 /* Structured capability profile — deliberately NOT an employment history:
@@ -556,7 +556,7 @@ async function adminApi(req, res, url) {
 function loginPage(error = '') {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css"></head>
+<title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="stylesheet" href="/css/admin.css"></head>
 <body><div class="login-wrap"><form class="login-card" method="post" action="/admin/login">
 <div class="mark">W</div>
 <h1>لوحة إدارة waleed.in</h1>
@@ -571,7 +571,7 @@ function adminShell() {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إدارة waleed.in | وليد الحربي</title>
-<meta name="robots" content="noindex,nofollow"><link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png">
 <link rel="stylesheet" href="/css/admin.css"></head>
 <body><div id="app"><p style="padding:24px">جارٍ التحميل…</p></div>
 <script src="/js/admin.js" defer></script></body></html>`;
@@ -588,7 +588,7 @@ function render(res, names, lang, settings, ...args) {
   return send(res, 200, `<!DOCTYPE html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
 <title>Waleed Al Harbi | ${esc(EXPERT_TITLE)}</title></head><body>
 <h1>${ar ? 'وليد الحربي' : 'Waleed Al Harbi'}</h1><p>${esc(agent.profile().positioning[lang])}</p>
-<p><a href="/${lang}/partner/">${ar ? 'مسارات الشراكة' : 'Partnership paths'}</a> ·
+<p><a href="/${lang}/partner/">${ar ? 'الفرص' : 'Opportunities'}</a> ·
 <a href="/${lang}/contact/">${ar ? 'تواصل' : 'Contact'}</a></p></body></html>`);
 }
 function renderNotFound(res, lang, settings) {
@@ -643,13 +643,22 @@ async function handle(req, res) {
     if (pathname === '/sitemap.xml') return send(res, 200, sitemap(), MIME['.xml']);
     if (pathname === '/robots.txt') return send(res, 200, robots(), MIME['.txt']);
     if (pathname === '/humans.txt') return send(res, 200, humans(), MIME['.txt']);
-    if (pathname === '/llms.txt') return send(res, 200, llms(false), MIME['.txt']);
-    if (pathname === '/llms-full.txt') return send(res, 200, llms(true), MIME['.txt']);
+    if (pathname === '/llms.txt') { if (settings.seo && settings.seo.llmsEnabled === false) return send(res, 404, 'Not found', MIME['.txt']); return send(res, 200, llms(false), MIME['.txt']); }
+    if (pathname === '/llms-full.txt') { if (settings.seo && settings.seo.llmsFullEnabled === false) return send(res, 404, 'Not found', MIME['.txt']); return send(res, 200, llms(true), MIME['.txt']); }
     if (pathname === '/resume.json') return sendJson(res, 200, resumeJson());
     if (pathname === '/waleed-al-harbi.vcf') return send(res, 200, vCard(true), 'text/vcard; charset=utf-8',
       { 'Content-Disposition': 'attachment; filename="Waleed-Al-Harbi.vcf"' });
     if (pathname === '/contact-qr.svg') return send(res, 200, qrSvg(qrPayload()), MIME['.svg'],
       { 'Cache-Control': 'no-store' });
+    if (pathname === '/site.webmanifest') return sendJson(res, 200, {
+      name: (settings.seo && settings.seo.siteNameEn) || 'Waleed Al Harbi', short_name: 'Waleed Al Harbi',
+      start_url: '/en/', display: 'standalone', background_color: '#F6F4EF', theme_color: '#0A0F1E',
+      icons: [192, 512].map(n => ({ src: `/img/favicon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' }))
+    });
+    if (pathname === '/favicon.ico') {
+      const f = path.join(PUBLIC, 'img', 'favicon.ico');
+      if (fs.existsSync(f)) return send(res, 200, fs.readFileSync(f), 'image/x-icon', { 'Cache-Control': 'public, max-age=86400' });
+    }
     if (pathname === '/health') return sendJson(res, 200, { ok: true, preview: process.env.NODE_ENV !== 'production', version: '2.0.0', database: store.dbInfo().engine });
 
     /* MCP: public agent face + private publishing/management surface */
