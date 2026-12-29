@@ -194,3 +194,22 @@ Arabic without tanween stiffness. Home section order fixed to the
 visitor journey (who, capabilities, projects, blog, now, partner,
 agent, FAQ, contact). Mobile is a first-class surface: content above
 the fold, 44px tap targets, no sticky element covering forms or chat.
+
+## 2026-12-30 — Hero hybrid, formal presence, NX logo, chat overlay
+Waleed rejected a hero narrowed to banking/payments/verification and
+light button wording («شاركني البناء», «شاهد ماذا أبني»); the site
+must carry more formal presence. He leaned to option 3 and approved
+it merged: headline "Turning complex operations into systems that
+run themselves." (his signature line, same as his Reddit banner)
+with the formal subline "I build platforms and AI systems that
+businesses run on, from small establishments to regulated sectors."
+Buttons: "Start a partnership" / "Explore capabilities" (Arabic:
+«ابدأ شراكة» / «استعرض القدرات»). Formal CTA wording is now the
+site-wide standard. The NX project card carries the official NX
+logo (white, transparent, composited from the original asset, never
+redrawn) instead of the text word. Agent chat is a full-window
+overlay like real chat apps: suggestions outside the transcript
+above the composer, chosen suggestion disappears, typing indicator,
+safe-area and keyboard-aware sizing. llms.txt is infrastructure for
+AI engines, not a visible marketing card; the no-commitment point
+lives as one quiet line inside the chat window.

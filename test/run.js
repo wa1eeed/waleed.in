@@ -50,6 +50,11 @@ async function main() {
   check('home: partnership doors', home.includes('data-door="venture"') && home.includes('data-door="media"'));
   check('home JSON-LD Person without jobTitle', home.includes('"@type":"Person"') && !home.includes('jobTitle'));
   check('hreflang + x-default English', home.includes('hreflang="ar"') && home.includes('hreflang="x-default" href="https://waleed.in/en/"'));
+  check('hero hybrid approved copy en', home.includes('Turning complex operations into') && home.includes('systems that run themselves') && home.includes('I build platforms and AI systems that businesses run on, from small establishments to regulated sectors.') && home.includes('Start a partnership') && home.includes('Explore capabilities'));
+  check('hero not narrowed to banking/payments/verification', !/identity checks, payments/.test(home.split('id="statement"')[0]));
+  check('hero hybrid approved copy ar', bodies['/ar/'].includes('أنظمة تعمل بنفسها') && bodies['/ar/'].includes('أبني المنصات وأنظمة الذكاء الاصطناعي التي تدير الأعمال، من المنشآت الصغيرة إلى القطاعات المنظمة.') && bodies['/ar/'].includes('ابدأ شراكة') && bodies['/ar/'].includes('استعرض القدرات'));
+  check('formal CTA wording, no casual remnants', !/Work with me|See what I build|Partner with me|Talk to me|اعمل معي|شاهد ماذا أبني|شاركني البناء/.test(home + bodies['/ar/'] + bodies['/en/partner/'] + bodies['/ar/partner/']));
+  check('NX card uses official white logo, not text word', home.includes('/img/nx-logo-white.png') && bodies['/en/projects/'].includes('/img/nx-logo-white.png'));
   check('arabic home RTL', bodies['/ar/'].includes('dir="rtl"') && bodies['/ar/'].includes('وليد الحربي'));
   const root = await get('/', { headers: { 'Accept-Language': 'ar-SA,ar;q=0.9' } });
   check('root defaults English', root.status === 302 && root.headers.get('location') === '/en/');
@@ -312,8 +317,8 @@ async function main() {
     const hash = b => crypto.createHash('sha256').update(b).digest('hex');
     const assetDir = path.join(__dirname, '..', 'public');
     const b64Files = [...fs.readdirSync(path.join(assetDir, 'fonts')).filter(f => f.endsWith('.b64'))
-      .map(f => path.join(assetDir, 'fonts', f)), path.join(assetDir, 'img', 'og.png.b64')];
-    let assetsOk = b64Files.length === 10;
+      .map(f => path.join(assetDir, 'fonts', f)), path.join(assetDir, 'img', 'og.png.b64'), path.join(assetDir, 'img', 'nx-logo-white.png.b64')];
+    let assetsOk = b64Files.length === 11;
     for (const f of b64Files) {
       const decoded = Buffer.from(fs.readFileSync(f, 'utf8'), 'base64');
       const original = f.replace(/\.b64$/, '');
@@ -322,7 +327,7 @@ async function main() {
         : decoded.subarray(0, 4).toString() === 'wOF2';
       if (!magic) assetsOk = false;
     }
-    check('10 base64 assets decode byte-exact (sha256 + magic)', assetsOk);
+    check('11 base64 assets decode byte-exact (sha256 + magic)', assetsOk);
   }
 
   server.close();

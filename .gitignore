@@ -15,3 +15,4 @@ public/img/waleed-portrait*.jpg
 # Binary assets: repo carries .b64 text only (see scripts/decode-assets.js)
 public/fonts/*.woff2
 public/img/og.png
+public/img/nx-logo-white.png

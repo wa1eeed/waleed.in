@@ -1,5 +1,43 @@
 # Changelog
 
+## Hero hybrid, formal presence, NX logo, agent chat overlay — 2026-12-30
+
+- **Hero (Waleed approved option 3, merged):** headline "Turning
+  complex operations into systems that run themselves." with subline
+  "I build platforms and AI systems that businesses run on, from
+  small establishments to regulated sectors." Buttons "Start a
+  partnership" / "Explore capabilities". Arabic mirror equivalent.
+  Hero no longer narrows him to banking/payments/verification.
+- **Formal presence site-wide:** casual CTAs ("Work with me", "See
+  what I build", «اعمل معي», «شاهد ماذا أبني», "Partner with me",
+  "Talk to me", "Let's build what's next", «لنبنِ ما هو قادم» and
+  equivalents) replaced with formal professional wording (Start a
+  partnership, Explore capabilities, View projects, Read articles,
+  Discuss an opportunity, Assess fit, Send request; Arabic
+  equivalents). Headings given heavier formal presence without
+  redesign. Repo swept for remnants incl. llms/structured/agent
+  answers.
+- **NX project card:** the text word "NX" replaced with the official
+  NX logo, white on transparent background, composited from the
+  original asset (never redrawn), on home projects stack and the
+  projects page. Asset travels as base64 text
+  (`public/img/nx-logo-white.png.b64`, decoded at image build like
+  og.png; 11 base64 assets hash-verified in tests).
+- **Agent chat redesigned:** opens as a full-window overlay with
+  smooth open/close (reduced-motion respected), close button and
+  Escape, body scroll lock, safe-area insets, visual-viewport sizing
+  above the mobile keyboard. Suggested questions sit above the
+  composer, outside the transcript; tapping one removes it from the
+  options and the question/answer appear in the transcript, smoothly
+  scrolled into view. Typing indicator dots, message bubbles,
+  composer pinned at the bottom. Same experience desktop and mobile.
+- **Agent page cleanup:** llms.txt and "no commitment without me"
+  marketing cards removed from public pages. llms.txt/llms-full stay
+  live for AI engines (robots/sitemap references unchanged); only a
+  discreet "For AI agents and systems" line remains. The commitment
+  point is now one quiet line inside the chat window: answers are
+  informational, final decisions are Waleed's.
+
 ## Polish pass: human copy, mobile UX, page order — 2026-12-30
 
 - **Copy rewritten to sound human** (Waleed: it read obviously

@@ -10,7 +10,8 @@ const root = path.join(__dirname, '..');
 const targets = [
   ...fs.readdirSync(path.join(root, 'public/fonts')).filter(f => f.endsWith('.b64'))
     .map(f => path.join(root, 'public/fonts', f)),
-  path.join(root, 'public/img/og.png.b64')
+  path.join(root, 'public/img/og.png.b64'),
+  path.join(root, 'public/img/nx-logo-white.png.b64')
 ];
 for (const src of targets) {
   const dest = src.replace(/\.b64$/, '');

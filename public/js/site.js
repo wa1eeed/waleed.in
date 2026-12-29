@@ -680,22 +680,74 @@
     });
   }
 
-  /* ---------- agent chat ---------- */
+  /* ---------- agent chat: full-window overlay ---------- */
   var agentForm = $('#agentForm');
   if (agentForm) {
     var chatShell = $('#chatShell'), chatLog = $('#chatLog'), agentInput = $('#agentInput');
     var agentBtn = $('#agentBtn'), suggestRow = $('#suggestRow');
     var handoffRow = $('#handoffRow'), handoffBtn = $('#handoffBtn');
+    var openBtn = $('#openChatBtn'), closeBtn = $('#closeChatBtn');
+    var asked = {};
+    var scrollChat = function () {
+      requestAnimationFrame(function () {
+        chatLog.scrollTo({ top: chatLog.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
+      });
+    };
+    var openChat = function () {
+      chatShell.hidden = false;
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        chatShell.classList.add('open');
+        document.body.classList.add('chat-open');
+        scrollChat();
+        if (matchMedia('(min-width: 761px)').matches) agentInput.focus();
+        else closeBtn.focus();
+      }); });
+    };
+    var closeChat = function () {
+      chatShell.classList.remove('open');
+      document.body.classList.remove('chat-open');
+      setTimeout(function () { chatShell.hidden = true; }, reduced ? 0 : 340);
+      if (openBtn) openBtn.focus();
+    };
+    if (openBtn) openBtn.addEventListener('click', openChat);
+    if (closeBtn) closeBtn.addEventListener('click', closeChat);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !chatShell.hidden) closeChat();
+    });
+    if (window.visualViewport) {
+      var fitViewport = function () {
+        if (chatShell.hidden) return;
+        var vv = window.visualViewport;
+        if (vv.height < window.innerHeight * 0.85) {
+          chatShell.style.height = vv.height + 'px';
+          chatShell.style.top = vv.offsetTop + 'px';
+        } else { chatShell.style.height = ''; chatShell.style.top = ''; }
+      };
+      window.visualViewport.addEventListener('resize', fitViewport);
+      window.visualViewport.addEventListener('scroll', fitViewport);
+    }
     var addMsg = function (kind, text) {
       var div = document.createElement('div');
       div.className = 'msg ' + kind;
-      div.textContent = text;
+      if (kind.indexOf('thinking') > -1) {
+        div.setAttribute('aria-label', text);
+        div.innerHTML = '<span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>';
+      } else div.textContent = text;
       chatLog.appendChild(div);
-      chatLog.scrollTop = chatLog.scrollHeight;
+      scrollChat();
       return div;
+    };
+    var bindChip = function (b) {
+      b.addEventListener('click', function () {
+        var q = b.getAttribute('data-suggest');
+        b.classList.add('leaving');
+        setTimeout(function () { b.remove(); }, reduced ? 0 : 260);
+        ask(q);
+      });
     };
     var ask = function (message) {
       if (!message) return;
+      asked[message] = true;
       addMsg('user-msg', message);
       agentInput.value = '';
       agentBtn.disabled = true;
@@ -704,13 +756,13 @@
         thinking.remove();
         agentBtn.disabled = false;
         addMsg('agent-msg', data.answer || data.reply || data.message || chatShell.getAttribute('data-error'));
-        if (Array.isArray(data.suggestions) && data.suggestions.length && suggestRow) {
+        if (Array.isArray(data.suggestions) && suggestRow) {
           suggestRow.innerHTML = '';
-          data.suggestions.slice(0, 4).forEach(function (q) {
+          data.suggestions.filter(function (q) { return !asked[q]; }).slice(0, 4).forEach(function (q) {
             var b = document.createElement('button');
             b.type = 'button'; b.className = 'suggest-chip';
             b.setAttribute('data-suggest', q); b.textContent = q;
-            b.addEventListener('click', function () { ask(q); });
+            bindChip(b);
             suggestRow.appendChild(b);
           });
         }
@@ -718,7 +770,7 @@
           handoffBtn.href = '/' + lang + '/contact/?intent=' + encodeURIComponent(data.intent);
           handoffRow.classList.add('show');
         }
-        agentInput.focus();
+        scrollChat();
       }).catch(function () {
         thinking.remove();
         agentBtn.disabled = false;
@@ -729,9 +781,7 @@
       e.preventDefault();
       ask((agentInput.value || '').trim());
     });
-    if (suggestRow) $$('[data-suggest]', suggestRow).forEach(function (b) {
-      b.addEventListener('click', function () { ask(b.getAttribute('data-suggest')); });
-    });
+    if (suggestRow) $$('[data-suggest]', suggestRow).forEach(bindChip);
   }
 
   /* ---------- classified contact form ---------- */
