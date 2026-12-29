@@ -168,3 +168,16 @@ performance, documented in `docs/ADMIN.md`. Guardrails that NX treats
 as rules stay rules: approval before publishing, no agent commitments,
 secrets in environment variables only. Local only; publish batch still
 requires his explicit approval.
+
+## 2026-12-29 — Published live; approval-card lesson
+Waleed authorised full execution himself («نفذ بنفسك كل شيء»): empty
+the repo, publish with the database, set the password in Coolify env
+vars, verify. Done the same night (see `docs/PUBLISH-RUNBOOK.md`
+executed record): archive branch, 52-file replacement, volume +
+bulk env + Dockerfile build, deployment finished, live verification
+including restart persistence. The GitHub connector forced per-file
+deletes, each triggering a system approval card; Waleed was angry at
+the repetition despite his standing approval. Standing lesson: batch
+to the fewest possible approval-triggering calls, prefer one
+tree/commit replacement route, and never make him press allow
+repeatedly for one approved batch.

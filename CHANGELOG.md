@@ -1,5 +1,18 @@
 # Changelog
 
+## Published live — 2026-12-29
+
+- waleed.in 2.0.0 is live at https://waleed.in: old static site
+  archived on branch `archive/old-static-site`, repo replaced with the
+  52-file package, Coolify switched to Dockerfile build on port 4173
+  with a persistent `/app/data` volume (SQLite), health check on
+  `/health`, secrets set in Coolify environment variables only.
+- Live-verified: health `preview:false, database:"sqlite"`, en/ar
+  pages, agent chat, public MCP tools, contact form into admin
+  requests, persistence across an application restart, headless
+  browser 19/19 with zero console errors. Full record in
+  `docs/PUBLISH-RUNBOOK.md`.
+
 ## Database + publish package — 2026-12-29 (local only, not published)
 
 - **Embedded SQLite database** replaces the JSON file store: Node

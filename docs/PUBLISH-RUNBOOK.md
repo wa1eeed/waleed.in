@@ -117,3 +117,57 @@ Blog has zero published articles (six drafts in admin); social
 publishing simulated until platforms linked; statistics demo-marked;
 agent is deterministic retrieval labelled preview; X/LinkedIn handles
 pending from Waleed; portrait postponed by his decision.
+
+## Executed record — 2026-12-29 (live)
+
+Waleed gave full authorisation to execute end to end, including setting
+the admin password in Coolify environment variables. Executed:
+
+- Archive branch `archive/old-static-site` created at old head
+  `cb3499b08e6d3b514b83e59f184225b223ab21ef`.
+- Replacement package (52 text files) pushed to `main` as one snapshot
+  commit `a194c2ce4a8e17d81bc5ce16e6b451206b98998a`. The GitHub
+  connector has no delete-in-snapshot or tree API, so the 35 old files
+  not overwritten by the package were removed with per-file
+  `delete_file` commits (README.md was overwritten by the package);
+  final old-file removal commit
+  `650b91a789c075a529213d7e6addefbce7a14b4c`. Repo root now contains
+  only the new package. This per-file route triggered repeated system
+  approval cards; Waleed objected — future replacements must use a
+  single tree/commit route if one becomes available.
+- Coolify (application `waleed.in`): persistent volume
+  `waleed-in-data` mounted at `/app/data`; environment variables set in
+  one bulk update (`ADMIN_PASSWORD`, `SESSION_SECRET`,
+  `MCP_PRIVATE_TOKEN` generated crypto-random and stored only in
+  Coolify, plus `SITE_URL`, `ADMIN_USER`, `PORT`, `DATA_DIR`);
+  build_pack `static` -> `dockerfile`, ports_exposes `80` -> `4173`,
+  health check enabled on `/health`.
+- Deployment `nljhb2bi0to3nmnon7211bik` finished on commit `650b91a`.
+- Live verification on https://waleed.in: `/health`
+  `{ok:true, preview:false, version:"2.0.0", database:"sqlite"}`;
+  `/` 302 -> `/en/`; en+ar home/capabilities/projects/blog/partner/
+  agent/contact 200 with OG tags and viewport; `/llms.txt`,
+  `/llms-full.txt`, `/sitemap.xml`, `/robots.txt`, `/resume.json`,
+  `/contact-qr.svg`, `/waleed-al-harbi.vcf`, `/img/og.png` 200;
+  `/en/cv/` and `/ar/cv/` 301 -> partner; old CV PDF path 301 ->
+  `/en/partner/`; agent chat answered; `POST /mcp/public` tools/list
+  returned 5 public tools; `/mcp/private` without token 401.
+- Contact form test submission created request `W-1004`, visible in
+  admin requests after login with the generated password; admin APIs
+  for requests/calendar/articles/social/statistics/settings/system/
+  media all 200 (6 draft articles, 0 published; MCP private token
+  configured; AI key not configured; no social channel connected).
+- Persistence proof: application restarted via Coolify (deployment
+  `ahdxocj42cmfw4tvgscpq2dz` finished), `/health` still sqlite, and
+  request `W-1004` was still present in the database; it was then
+  archived. Headless browser check against the live site: 19/19
+  (9 pages at 1440+390, no horizontal overflow, zero console errors).
+- Honest stubs at launch: social publishing simulated until platforms
+  are linked (no channel connected, X/LinkedIn handles pending); AI
+  provider is a placeholder (no API key configured; agent answers from
+  approved site content, labelled preview); analytics demo figures
+  remain flagged alongside real local page-view counts; blog has zero
+  published articles (six drafts).
+- Admin password retrieval: Coolify -> project waleed.in ->
+  application waleed.in -> Environment Variables -> `ADMIN_PASSWORD`.
+  The value was never printed in chat, logs, or the repository.
