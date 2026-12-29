@@ -189,3 +189,12 @@ Each capability engine carries a near-realistic animated simulation
 four regulated journeys, agent task board), labelled illustrative,
 pausing offscreen; reduced-motion shows finished static states.
 Contrast: body 17.37:1, secondary 9.20:1 (browser-measured).
+
+## Living layer (published 2026-12-30)
+
+Calm, heavy, physical motion from the VBASE living-page principles
+(public reading, own code): breathing signal dot, globe breathing
+and pointer lean, expertise tile lean with champagne light, staggered
+agent terminal, lit-window closing grid, press 100ms / return
+400-500ms. Reduced motion disables all. Project stack cards
+unchanged. Full record: `docs/LIVING-LAYER.md`.

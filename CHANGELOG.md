@@ -1,5 +1,21 @@
 # Changelog
 
+## Living layer published — 2026-12-30
+
+- Waleed approved the living-layer preview and it is now live:
+  breathing emerald signal dot beside section kickers site-wide,
+  hero globe slow breathing with pointer lean, expertise tiles
+  leaning toward the pointer with a champagne light following,
+  agent terminal lines arriving staggered, door buttons sliding,
+  button press timing (fast press, slow return), and a lit-window
+  grid breathing in the closing footer. Reduced motion disables
+  all of it. Implemented in our own code
+  (`public/css/living.css`, `public/js/living.js`) from the VBASE
+  skill's publicly readable principles; the gated zip was not
+  downloaded and no external code was run. Project stack cards
+  unchanged exactly, as Waleed requested. Detail:
+  `docs/LIVING-LAYER.md`.
+
 ## Favicon as supplied, circular frame — 2026-12-30
 
 - Waleed clarified the favicon must appear as-is inside its

@@ -1,0 +1,60 @@
+/* Living layer (preview) — principles from VBASE page-story/living-page,
+   implemented in own code: calm, heavy, physical; springs settle once;
+   one living thing = the Riyadh signal light. Project stack cards excluded. */
+:root{--settle:cubic-bezier(.2,1,.3,1);--pop:cubic-bezier(.2,1.6,.3,1)}
+/* Arrival: 26px up, out of 8px blur (skill recipe), then still */
+.reveal{transition:opacity .8s var(--settle),transform .8s var(--settle),filter .8s var(--settle)}
+/* Kicker signal dot breathes 4.6s */
+.kicker{position:relative}
+.kicker::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+ background:var(--emerald,#0E9F7A);margin-inline-end:10px;vertical-align:2px;
+ animation:breathe 4.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.45);opacity:1}}
+/* Hero globe: slow breathing, pointer lean via JS vars */
+#globeWrap{animation:globeBreathe 5.2s ease-in-out infinite;transform:translate(var(--gx,0),var(--gy,0))}
+@keyframes globeBreathe{0%,100%{scale:1}50%{scale:1.012}}
+.hero-headline .acc{position:relative}
+/* Engine tiles: lean toward pointer + light follows, sim wakes */
+.engine-tile{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+ transition:transform .5s var(--settle);will-change:transform}
+.engine-tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(217,169,74,.14),transparent 65%);
+ opacity:0;transition:opacity .45s var(--settle)}
+.engine-tile{position:relative;overflow:hidden}
+.engine-tile:hover::after{opacity:1}
+.engine-tile .sim-wrap{transition:transform .6s var(--settle)}
+.engine-tile:hover .sim-wrap{transform:translateY(-3px)}
+/* Proof + article + door panels: spring lift */
+.proof-card,.article-card,.door-panel{transition:transform .55s var(--settle),box-shadow .55s var(--settle)}
+.proof-card:hover,.article-card:hover{transform:translateY(-4px)}
+.path-btn{transition:transform .45s var(--settle),background .3s,color .3s}
+.path-btn:hover{transform:translateX(4px)}
+[dir=rtl] .path-btn:hover{transform:translateX(-4px)}
+/* Buttons: press fast, return slow (skill timing) */
+.btn{transition:transform .45s var(--pop)}
+.btn:active{transition-duration:.1s;transform:scale(.97)}
+/* Agent terminal: lines arrive staggered, caret blinks calmly */
+.term .term-line{opacity:0;transform:translateY(8px)}
+.term.alive .term-line{animation:termIn .65s var(--settle) forwards;animation-delay:calc(var(--i,0)*.28s)}
+@keyframes termIn{to{opacity:1;transform:none}}
+.term .dim::after{content:"▍";margin-inline-start:2px;animation:caret 1.3s steps(1) infinite;color:var(--champagne-light,#D9A94A)}
+@keyframes caret{50%{opacity:0}}
+/* Closing footer: lit-window grid, one window breathing */
+.footer{position:relative;overflow:hidden}
+.footer::before{content:"";position:absolute;inset:auto 0 0 0;height:46%;pointer-events:none;opacity:.5;
+ background-image:radial-gradient(rgba(217,169,74,.35) 1.5px,transparent 1.6px);
+ background-size:54px 38px;mask-image:linear-gradient(to top,black,transparent);
+ animation:windows 7s ease-in-out infinite}
+@keyframes windows{0%,100%{opacity:.32}50%{opacity:.55}}
+/* Island dot already exists: breathe it */
+.island .dot{animation:breathe 4.6s ease-in-out infinite}
+/* Blog empty state topic pills drift in stagger when alive */
+.empty-state.alive .topic-pills span{animation:termIn .6s var(--settle) both}
+.empty-state.alive .topic-pills span:nth-child(2){animation-delay:.08s}
+.empty-state.alive .topic-pills span:nth-child(3){animation-delay:.16s}
+.empty-state.alive .topic-pills span:nth-child(4){animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){
+ .kicker::before,#globeWrap,.footer::before,.island .dot,.term .dim::after{animation:none}
+ .term .term-line{opacity:1;transform:none}
+ .engine-tile,.proof-card,.article-card,.path-btn{transition:none}
+}

@@ -259,3 +259,11 @@ Future roadmap, each phase separately approved before building:
    reviewed by Waleed before sending.
 6. Portrait placement decision for the interface, only when Waleed
    reopens it; favicon/share exception already granted.
+
+## 2026-12-30 — Living layer approved and published
+
+Waleed approved the living preview («اعتمد، انشر الطبقة الحية»).
+Applied site-wide in suitable sections; project stack cards kept
+exactly as they were. No external skill code downloaded or run
+(download gated behind a tweet link we do not have); principles
+implemented in our own code. Record: `docs/LIVING-LAYER.md`.
