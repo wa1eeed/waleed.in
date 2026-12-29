@@ -171,3 +171,29 @@ the admin password in Coolify environment variables. Executed:
 - Admin password retrieval: Coolify -> project waleed.in ->
   application waleed.in -> Environment Variables -> `ADMIN_PASSWORD`.
   The value was never printed in chat, logs, or the repository.
+
+## Polish pass deployed — 2026-12-30
+
+Human copy rewrite en/ar, mobile UX fixes, page-order changes.
+One push (`895c5e57f0af37410781ac2130c4e947b8249533`, 11 files),
+one Coolify deploy (`dgpp86j5ubvqutn1shpqbj1l`, finished on that
+commit). Live-verified https://waleed.in: en/ar home, capabilities,
+projects, blog, partner, agent, contact, llms/llms-full/resume.json,
+health preview:false sqlite, new copy present, zero em dashes on
+home. Local proof before push: unit 136/136, browser 143/143
+(every public page en+ar, 1440/390 screenshots, overflow
+1440/390/360, tap targets >=44px at 360, zero console errors).
+
+## Hero/pull-copy/expertise/favicon/SEO batch + Phase 1 — 2026-12-30
+
+- Batch 1 push `654674d`, Coolify deploy `tblgjuz8gkbwehuej5vgxnuv`:
+  hero hierarchy (name refined, headline dominant), pull copy,
+  Areas of Expertise rename, photo favicon/share, SEO settings.
+- Phase 1 push `ac4fb99`, Coolify deploy `tnrzvatymzduv81zibi7iuk1`:
+  LLM agent layer with caps/rate limits and labelled preview
+  fallback (no provider key in env yet), fit evaluator with open
+  questions and classification, X @wwharbi, privacy/terms pages,
+  MCP directory package. Live-verified: og-en/og-ar photo share
+  images, /en/privacy/ 200, /api/fit matches, /api/agent answer.
+- Tests 150/150. Browser sweep: hero/closing/partner en/ar
+  1440+390 screenshots, no overflow, zero console errors.
