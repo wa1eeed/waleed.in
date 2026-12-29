@@ -23,7 +23,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === '
 const SESSION_SECRET = process.env.SESSION_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'preview-only-secret');
 if (process.env.NODE_ENV === 'production' && (!ADMIN_PASSWORD || !SESSION_SECRET)) { console.error('ADMIN_PASSWORD and SESSION_SECRET must be set in production'); process.exit(1); }
 const PUBLIC = path.join(__dirname, 'public');
-const EXPERT_TITLE = 'Expert - trust, payments and regulated-sector platforms';
+const EXPERT_TITLE = 'Expert in trust and payments for regulated sectors';
 const QR_TITLE = 'Expert - Trust and Payments';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -73,7 +73,7 @@ function vCard(full = true) {
     `EMAIL;TYPE=WORK:${p.email}`,
     `URL:${SITE_URL}`];
   if (full) lines.push(`ADR;TYPE=WORK:;;${String(p.cityEn || 'Riyadh').split(',')[0]};;;Saudi Arabia`,
-    'NOTE:Trust infrastructure, money movement and regulated-sector platforms — verification, open banking, escrow payments, InsurTech, PropTech, logistics, automotive and governed AI agents.');
+    'NOTE:Trust infrastructure, money movement and regulated-sector platforms: verification, open banking, escrow payments, InsurTech, PropTech, logistics, automotive and governed AI agents.');
   lines.push('END:VCARD');
   return lines.join('\r\n') + '\r\n';
 }
@@ -128,12 +128,12 @@ Disallow: /mcp/private
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
 const humans = () => `/* TEAM */
-Waleed Al Harbi — ${EXPERT_TITLE}. Riyadh, Saudi Arabia.
+Waleed Al Harbi, ${EXPERT_TITLE}. Based in Riyadh, Saudi Arabia.
 Contact: w@waleed.in
 
 /* SITE */
-Standards: HTML5, CSS, JavaScript. Bilingual English/Arabic, English by default.
-Agent layer: ${SITE_URL}/mcp/public
+Built with HTML5, CSS and JavaScript. English first, with an Arabic version of every page.
+Agent access: ${SITE_URL}/mcp/public
 `;
 function llms(full) {
   const p = db().settings.profile;
@@ -145,23 +145,23 @@ function llms(full) {
 
 > ${prof.positioning.en}
 
-${prof.positioning.en}
+This file is a plain summary for AI search engines and agents. The site itself has the full picture, in English and Arabic.
 
 ## Key facts
 - Name: Waleed Al Harbi (وليد الحربي)
 - Expertise: ${EXPERT_TITLE}
-- Based in: Riyadh, Saudi Arabia; working across Saudi Arabia and the Gulf, open to the world
+- Based in: Riyadh, Saudi Arabia. Works across Saudi Arabia and the Gulf, and is open to work from elsewhere
 - Languages: Arabic (native), English (fluent)
-- Contact: ${p.email} — or the classified contact form at ${SITE_URL}/en/contact/
+- Contact: ${p.email}. You can also use the classified contact form at ${SITE_URL}/en/contact/
 
-## Capability engines
-${caps.map(c => `- ${c.name.en}: ${c.tagline.en} — ${SITE_URL}/en/capabilities/${c.id}/`).join('\n')}
+## Capabilities
+${caps.map(c => `- ${c.name.en}: ${c.tagline.en.replace(/\.$/, '')}. ${SITE_URL}/en/capabilities/${c.id}/`).join('\n')}
 
 ## Projects
 ${agent.projects().map(pr => `- ${pr.name.en}: ${pr.tagline.en}`).join('\n')}
 
 ## Partnership paths
-${agent.doors().map(d => `- ${d.name.en}: ${d.headline.en} — start at ${SITE_URL}/en/contact/?intent=${d.id}`).join('\n')}
+${agent.doors().map(d => `- ${d.name.en}: ${d.headline.en.replace(/\.$/, '')}. Start at ${SITE_URL}/en/contact/?intent=${d.id}`).join('\n')}
 
 ## Now
 ${agent.nowItems(db().settings, 'en').map(n => `- ${n}`).join('\n')}
@@ -181,27 +181,29 @@ ${agent.nowItems(db().settings, 'en').map(n => `- ${n}`).join('\n')}
   return head + `
 ## Capability detail
 ${caps.map(c => `### ${c.name.en}\n${c.answer.en}\n${c.points.en.map(pt => `- ${pt}`).join('\n')}` +
-    (c.proofProject ? `\nProof project: ${c.proofProject}` : '') +
+    (c.proofProject ? `\nProject: ${c.proofProject}` : '') +
     (c.faq.length ? '\n' + c.faq.map(f => `Q: ${f.q.en}\nA: ${f.a.en}`).join('\n') : '')).join('\n\n')}
 
 ## Project detail
-${agent.projects().map(pr => `### ${pr.name.en}\n${pr.tagline.en}. ${pr.body.en}`).join('\n\n')}
+${agent.projects().map(pr => `### ${pr.name.en}\n${pr.tagline.en.replace(/\.$/, '')}. ${pr.body.en}`).join('\n\n')}
 
 ## Partnership detail
-${agent.doors().map(d => `### ${d.name.en}\n${d.headline.en}. ${d.body.en}`).join('\n\n')}
+${agent.doors().map(d => `### ${d.name.en}\n${d.headline.en.replace(/\.$/, '')}. ${d.body.en}`).join('\n\n')}
 
 ## Published articles
 ${published.length
-    ? published.map(a => `- [${a.lang}] ${a.title}: ${agent.clean(a.answerSummary || a.summary || '')} — ${SITE_URL}/${a.lang}/blog/${a.slug}/`).join('\n')
-    : '- None published yet. Drafts wait behind Waleed’s approval gate.'}
+    ? published.map(a => `- [${a.lang}] ${a.title}: ${agent.clean(a.answerSummary || a.summary || '')} (${SITE_URL}/${a.lang}/blog/${a.slug}/)`).join('\n')
+    : '- Nothing published yet. Drafts wait for Waleed to approve them before they go out.'}
 
 ## Agent layer
-This site is designed to be read by people, ranked by AI search engines, and called by agents.
-The public MCP surface at ${SITE_URL}/mcp/public exposes capabilities, projects, published
-blog search and partnership paths, and accepts a classified request only after the visitor
-confirms a summary. The agent layer answers, qualifies, and prepares; it never commits
-Waleed Al Harbi to a salary, a price, acceptance, or availability. A tailored capability
-pack for a specific opportunity is prepared through the partner path or the agent.
+People read this site. AI search engines index it. Agents can also call it directly through
+the public MCP tools at ${SITE_URL}/mcp/public. Those tools cover his capabilities, projects,
+published articles and partnership paths. A request can be sent through them, but only after
+the visitor sees a summary and confirms it.
+
+The agent answers questions and helps sort out whether there is a fit. It does not commit
+Waleed Al Harbi to a salary, a price, acceptance or availability. If you want a capability
+summary written for a specific opportunity, ask through the partner path or the agent.
 `;
 }
 /* Structured capability profile — deliberately NOT an employment history:
@@ -511,7 +513,7 @@ async function adminApi(req, res, url) {
       const made = channels.map(ch => {
         const post = { id: store.id(), createdAt: new Date().toISOString(), channel: ch, status: 'review',
           origin: 'article-share', articleSlug: item.slug, articleId: item.id,
-          text: `${item.title} — ${SITE_URL}/${item.lang}/blog/${item.slug}/`,
+          text: `${item.title} ${SITE_URL}/${item.lang}/blog/${item.slug}/`,
           variants: { x: '', linkedin: '', instagram: '' },
           scheduledAt: new Date(Date.now() + delayH * 36e5).toISOString(), approvedBy: null };
         d.social.unshift(post); return post.id;
@@ -554,7 +556,7 @@ async function adminApi(req, res, url) {
 function loginPage(error = '') {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دخول الإدارة — وليد الحربي</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css"></head>
+<title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/admin.css"></head>
 <body><div class="login-wrap"><form class="login-card" method="post" action="/admin/login">
 <div class="mark">W</div>
 <h1>لوحة إدارة waleed.in</h1>
@@ -568,7 +570,7 @@ function loginPage(error = '') {
 function adminShell() {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إدارة waleed.in — وليد الحربي</title>
+<title>إدارة waleed.in | وليد الحربي</title>
 <meta name="robots" content="noindex,nofollow"><link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/admin.css"></head>
 <body><div id="app"><p style="padding:24px">جارٍ التحميل…</p></div>
@@ -584,7 +586,7 @@ function render(res, names, lang, settings, ...args) {
   }
   const ar = lang === 'ar';
   return send(res, 200, `<!DOCTYPE html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
-<title>Waleed Al Harbi — ${esc(EXPERT_TITLE)}</title></head><body>
+<title>Waleed Al Harbi | ${esc(EXPERT_TITLE)}</title></head><body>
 <h1>${ar ? 'وليد الحربي' : 'Waleed Al Harbi'}</h1><p>${esc(agent.profile().positioning[lang])}</p>
 <p><a href="/${lang}/partner/">${ar ? 'مسارات الشراكة' : 'Partnership paths'}</a> ·
 <a href="/${lang}/contact/">${ar ? 'تواصل' : 'Contact'}</a></p></body></html>`);

@@ -656,3 +656,95 @@ html[lang="ar"] .proof-card .sector{letter-spacing:0;text-transform:none}
 html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,html[lang="ar"] .big,
 html[lang="ar"] .btn,html[lang="ar"] .brand,html[lang="ar"] .hero-sub,
 html[lang="ar"] .path-btn,html[lang="ar"] .faq-item summary,html[lang="ar"] .notfound-code{letter-spacing:0}
+
+/* ============================================================
+   Polish pass 2026-12-30: mobile UX + page rhythm.
+   ============================================================ */
+.breadcrumb{align-items:center;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+.breadcrumb a{flex:none}
+.breadcrumb [aria-current]{overflow:hidden;text-overflow:ellipsis}
+.island{bottom:calc(18px + env(safe-area-inset-bottom))}
+.foot-meta{text-align:start}
+@media(max-width:760px){
+  section{padding:76px 0}
+  section.tight{padding:56px 0}
+  .statement{padding:96px 0}
+  .statement p.big{font-size:clamp(29px,8vw,40px)}
+  .footer{padding:96px 0 44px}
+  .sec-head{margin-bottom:40px}
+  .sec-head h2{font-size:clamp(34px,9.4vw,44px)}
+  .sec-head p{font-size:17.5px}
+  .page-hero{padding:128px 0 44px}
+  .page-hero h1{font-size:clamp(40px,11vw,54px)}
+  .page-hero .lead{font-size:18.5px;margin-top:20px}
+  .breadcrumb{margin-bottom:18px;font-size:13.5px}
+  .answer-box{padding:22px;font-size:17px;margin-top:28px}
+  .hero{min-height:0;padding:124px 0 64px}
+  .scroll-cue{display:none}
+  #globeWrap{opacity:.5;top:24%}
+  .eyebrow{font-size:12.5px;margin-bottom:16px}
+  h1{font-size:clamp(52px,15vw,72px)}
+  .hero-sub{font-size:clamp(22px,6.2vw,28px);margin-top:24px}
+  .hero-meta{font-size:16.5px;margin-top:20px}
+  .hero-cta{margin-top:30px;gap:12px}
+  .hero-cta .btn{flex:1 1 100%;justify-content:center;min-height:54px}
+  .tile{padding:24px;min-height:0}
+  .tile h3{font-size:26px}
+  .card{position:relative;top:auto;min-height:0;padding:26px 22px;margin-bottom:16px}
+  .card h3{font-size:36px}
+  .card p{font-size:16.5px}
+  .card .v-sim{display:block;margin-top:22px}
+  .card .v-sim .sim{transform:none}
+  .sim{transform:none;padding:14px}
+  .board{gap:6px}
+  .task{padding:7px}
+  .task .t{font-size:11px}
+  .path-grid{gap:26px}
+  .path-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .path-btn{border:1.5px solid rgba(10,15,30,.18);border-radius:16px;padding:14px 16px;
+    font-size:16px;min-height:56px;background:var(--paper2);color:#39415A}
+  .path-btn:last-child{border-bottom:1.5px solid rgba(10,15,30,.18);grid-column:1/-1}
+  .path-btn[aria-selected="true"]{background:var(--ink);color:#F6F4EF;padding-inline-start:16px;border-color:var(--ink)}
+  .path-btn .arr{display:none}
+  .door-panel{padding:26px 22px}
+  .door-panel h3{font-size:27px}
+  .fit-box{margin-top:44px;padding:26px 22px}
+  .contact-form-card{padding:26px 22px}
+  .contact-grid{gap:36px}
+  .contact-form-card{order:-1}
+  .qr-card{padding:26px 22px;border-radius:26px}
+  .qr-save .go{flex:1 1 100%;justify-content:center}
+  .direct-item{flex:1 1 100%;justify-content:space-between}
+  .chat-shell{padding:22px 18px}
+  .chat-log{max-height:46svh}
+  .chat-form{gap:10px}
+  .chat-form .btn{padding-inline:22px;min-height:54px}
+  .chat-form input{min-height:54px;padding-inline:18px}
+  .suggest-row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+  .suggest-row::-webkit-scrollbar{display:none}
+  .suggest-chip{flex:none}
+  .agent .term{font-size:13px;line-height:1.85;padding:20px 18px;overflow-wrap:anywhere}
+  .empty-state{padding:36px 24px}
+  .article-card{padding:24px}
+  .proof-card{padding:24px}
+  .other-card{padding:24px}
+  .now-strip{padding:48px 0}
+  .foot-links{gap:4px 18px;margin-top:40px}
+  .foot-meta{flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:56px}
+  .mcp-grid{margin-top:40px;gap:28px}
+  .filter-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;margin-bottom:32px}
+  .filter-chips::-webkit-scrollbar{display:none}
+  .filter-chip{flex:none}
+}
+@media(max-width:400px){
+  .wrap{padding-inline:20px}
+  .nav .brand{font-size:14px}
+  .nav .btn-sm{padding-inline:14px;font-size:14px}
+  .nav{gap:8px;padding-inline:16px 6px}
+  .mini-grid{grid-template-columns:1fr}
+  .board{grid-template-columns:1fr 1fr 1fr}
+  .steps{grid-template-columns:repeat(2,1fr)}
+}
+.nav .brand{display:inline-flex;align-items:center;min-height:44px}
+.card .foot a,.article-card .meta a,.mcp-card a,.term-line a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:760px){.eyebrow{font-size:11.5px;letter-spacing:.1em}}

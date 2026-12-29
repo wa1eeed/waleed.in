@@ -53,7 +53,7 @@ async function main() {
   check('arabic home RTL', bodies['/ar/'].includes('dir="rtl"') && bodies['/ar/'].includes('وليد الحربي'));
   const root = await get('/', { headers: { 'Accept-Language': 'ar-SA,ar;q=0.9' } });
   check('root defaults English', root.status === 302 && root.headers.get('location') === '/en/');
-  check('blog empty-state (no fake published seeds)', /being prepared|قيد الإعداد|قريبًا|soon/i.test(bodies['/en/blog/'] + bodies['/ar/blog/']));
+  check('blog empty-state (no fake published seeds)', /on the way|في الطريق|soon/i.test(bodies['/en/blog/'] + bodies['/ar/blog/']));
   check('contact QR + form + placeholders', bodies['/en/contact/'].includes('/contact-qr.svg') &&
     bodies['/en/contact/'].includes('/waleed-al-harbi.vcf') && bodies['/en/contact/'].includes('@ww.o'));
   check('agent honest preview label', /Agent preview/.test(bodies['/en/agent/']));

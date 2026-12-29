@@ -181,3 +181,16 @@ the repetition despite his standing approval. Standing lesson: batch
 to the fewest possible approval-triggering calls, prefer one
 tree/commit replacement route, and never make him press allow
 repeatedly for one approved batch.
+
+## 2026-12-30 — Human copy, mobile polish, page order
+Waleed: the site copy must read human, not obviously AI-written; the
+site needs polishing and the best browsing experience, especially on
+mobile; formatting and page ordering matter. Standing copy rules from
+this pass: first person where natural, concrete specifics over
+abstractions, no em dashes in public copy, no AI-tell vocabulary
+(delve/leverage/landscape/seamless/robust/compound), no rule-of-three
+lists or antithesis slogans, Arabic as natural professional Saudi
+Arabic without tanween stiffness. Home section order fixed to the
+visitor journey (who, capabilities, projects, blog, now, partner,
+agent, FAQ, contact). Mobile is a first-class surface: content above
+the fold, 44px tap targets, no sticky element covering forms or chat.

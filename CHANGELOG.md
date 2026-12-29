@@ -1,5 +1,43 @@
 # Changelog
 
+## Polish pass: human copy, mobile UX, page order — 2026-12-30
+
+- **Copy rewritten to sound human** (Waleed: it read obviously
+  AI-written). Every public string en+ar: home, capabilities x4,
+  projects, blog, partner, agent, contact, FAQ, llms/llms-full,
+  resume.json summaries, MCP description, agent answers and fit
+  checker. First person where natural, concrete specifics (funds in
+  escrow until a car changes hands, a policy issued inside checkout),
+  varied sentence length. Removed: all em dashes in public copy,
+  delve/leverage/landscape/seamless/robust/compound, rule-of-three
+  lists, "not just X but Y", antithesis slogans, "engines" metaphor.
+  Arabic: natural professional Saudi Arabic, tanween stiffness and
+  literal-translation calques removed. Positioning, facts and
+  answer-first SEO/AEO structure unchanged; no employers, titles,
+  employment achievements or prices; verification wording stays
+  "against official sources".
+- **Mobile UX** (390 + 360 audited): smaller page-hero/section rhythm
+  so content starts above the fold, hero no longer forces 100svh or
+  hides CTAs behind the scroll cue, full-width 54px hero CTAs, globe
+  lighter and 3D globe skipped on small screens/save-data (2D stays),
+  project cards no longer sticky-stack or hide their simulation on
+  mobile, partnership doors become a 2-column tap grid with the panel
+  scrolling into view, floating island removed from contact/agent/
+  partner (it covered forms and chat) and hides at the footer,
+  contact form before QR card on mobile, chat suggestions and blog
+  filters scroll horizontally, breadcrumb no longer wraps, all tap
+  targets >= 44px (asserted in browser-check), safe-area island.
+- **Page order**: home journey is now hero, statement, capabilities,
+  projects, blog, now, partner, agent, FAQ, footer contact. Mobile
+  menu and footer start with Home. Capability detail ends with the
+  partnership CTA after the other capabilities. Nav order unchanged
+  (Capabilities, Projects, Blog, Partner, Agent, Contact) and now
+  consistent in menu, footer, sitemap and llms.
+- Browser-check extended: every public page en+ar at 1440/390
+  screenshots, overflow at 1440/390/360, tap targets at 360.
+  Verified: unit 136/136, browser 143/143, zero console errors,
+  body contrast 17.37:1, secondary 9.20:1.
+
 ## Published live — 2026-12-29
 
 - waleed.in 2.0.0 is live at https://waleed.in: old static site

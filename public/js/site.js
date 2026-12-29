@@ -31,6 +31,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') setMenu(false);
     });
+    addEventListener('resize', function () { if (innerWidth > 900) setMenu(false); });
   }
 
   /* ---------- door switcher (home + partner) ---------- */
@@ -45,6 +46,11 @@
         panels.forEach(function (p) {
           var on = p.getAttribute('data-door-panel') === id;
           p.classList.toggle('active', on);
+          if (on && innerWidth < 900) {
+            setTimeout(function () {
+              p.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+            }, 60);
+          }
           if (on && !reduced && window.gsap) {
             gsap.fromTo(p, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .55, ease: 'power3.out' });
           }
@@ -136,6 +142,13 @@
   }
   addEventListener('scroll', onScrollChrome, { passive: true });
   onScrollChrome();
+  var footerEl = $('.footer');
+  if (footerEl && island && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      island.style.visibility = es[0].isIntersecting ? 'hidden' : '';
+      if (es[0].isIntersecting) showIsland(false);
+    }, { threshold: 0.08 }).observe(footerEl);
+  }
 
   /* ---------- globe: 2D dotted fallback, Three.js upgrade ---------- */
   var globeWrap = $('#globeWrap'), globeCanvas = $('#globe');
@@ -144,7 +157,8 @@
     new IntersectionObserver(function (e) { globeState.visible = e[0].isIntersecting; })
       .observe(globeWrap);
     initGlobe2D();
-    if (!reduced) {
+    var saveData = navigator.connection && navigator.connection.saveData;
+    if (!reduced && innerWidth >= 760 && !saveData) {
       import('/js/vendor/three.module.min.js')
         .then(function (THREE) { initGlobe3D(THREE); })
         .catch(function () { /* 2D fallback keeps running */ });
@@ -647,7 +661,7 @@
               var reason = m.reason || m.why || m.description || '';
               var score = (m.score != null) ? '<span class="score">' + escHtml(m.score) + '</span>' : '';
               return '<li>' + score + '<span><b>' + escHtml(name) + '</b>' +
-                (reason ? ' — ' + escHtml(reason) : '') + '</span></li>';
+                (reason ? ': ' + escHtml(reason) : '') + '</span></li>';
             }).join('') + '</ul>';
         }
         if (profile) {

@@ -88,11 +88,34 @@ async function main() {
   const results = [];
   const check = (name, cond, extra = '') => { results.push([name, cond]); console.log((cond ? '  ok  ' : 'FAIL  ') + name + (extra ? ' — ' + extra : '')); };
 
-  for (const [name, url] of [['home-en', '/en/'], ['home-ar', '/ar/'], ['capabilities-en','/en/capabilities/'], ['capability-trust-en','/en/capabilities/trust/'], ['projects-en','/en/projects/'], ['blog-en','/en/blog/'], ['partner-en','/en/partner/'], ['agent-en','/en/agent/'], ['contact-en', '/en/contact/']]) {
+  const publicPages = [];
+  for (const lang of ['en', 'ar']) {
+    publicPages.push(
+      [`home-${lang}`, `/${lang}/`], [`capabilities-${lang}`, `/${lang}/capabilities/`],
+      [`capability-trust-${lang}`, `/${lang}/capabilities/trust/`],
+      [`capability-money-${lang}`, `/${lang}/capabilities/money/`],
+      [`capability-platforms-${lang}`, `/${lang}/capabilities/platforms/`],
+      [`capability-agentic-${lang}`, `/${lang}/capabilities/agentic/`],
+      [`projects-${lang}`, `/${lang}/projects/`], [`blog-${lang}`, `/${lang}/blog/`],
+      [`partner-${lang}`, `/${lang}/partner/`], [`agent-${lang}`, `/${lang}/agent/`],
+      [`contact-${lang}`, `/${lang}/contact/`]);
+  }
+  for (const [name, url] of publicPages) {
     await goto(BASE + url, 1440); await shot(`${name}-1440.png`);
     check(`${name} no horizontal overflow @1440`, await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'));
     await goto(BASE + url, 390, 844); await shot(`${name}-390.png`);
     check(`${name} no horizontal overflow @390`, await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'));
+    await goto(BASE + url, 360, 740);
+    check(`${name} no horizontal overflow @360`, await evaluate('document.documentElement.scrollWidth <= innerWidth + 1'));
+    check(`${name} tap targets >=44px @360`, await evaluate(`(() => {
+      const bad = [...document.querySelectorAll('a,button,input,select,textarea,summary')]
+        .filter(el => el.getAttribute('tabindex') !== '-1')
+        .filter(el => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && el.offsetParent !== null; })
+        .filter(el => el.getBoundingClientRect().height < 43.5)
+        .map(el => el.tagName + '.' + (el.className || '').toString().split(' ')[0]);
+      return bad.length === 0 || bad.join(',');
+    })()`) === true);
   }
 
   await goto(BASE + '/en/', 1440);
