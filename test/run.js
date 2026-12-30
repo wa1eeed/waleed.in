@@ -547,6 +547,21 @@ async function main() {
   const llm = require('../lib/llm');
   check('llm config: no key means preview fallback', llm.config({ ai: {} }).hasKey === false ||
     !!process.env.AI_API_KEY);
+  /* Blog connector card lives in the connectors tab (owner 2026-12-30):
+     blog/social settings keep scheduling only, platform keys are named
+     apart from the blog connector, mobile fields stack full-width. */
+  const adminJs = fs.readFileSync(path.join(__dirname, '..', 'public/js/admin.js'), 'utf8');
+  const adminCss = fs.readFileSync(path.join(__dirname, '..', 'public/css/admin.css'), 'utf8');
+  check('blog connector card in MCP/connectors settings, named موصل المدونة',
+    adminJs.includes('<h2>موصل المدونة</h2>') && adminJs.includes('تبويب الموصلات'));
+  check('platform keys named apart from blog connector',
+    adminJs.includes('مفاتيح اتصال المنصة') && adminJs.includes('ليست مفاتيح مدونة منفصلة'));
+  check('blog/social settings point to connectors tab, no old link card',
+    !adminJs.includes('اتصالات المساعدين والمدونة والسوشال ميديا تُدار من صفحة واحدة') &&
+    (adminJs.match(/فتح موصل المدونة/g) || []).length >= 2);
+  check('mobile: connector/key fields stack full-width',
+    adminCss.includes('.ct-row-m{min-width:0;width:100%}') &&
+    adminCss.includes('.kv{grid-template-columns:minmax(0,1fr)'));
   console.log(`\n${passed} passed, ${failed} failed`);
   server.close();
 

@@ -77,11 +77,17 @@ Sidebar groups follow NX order: المحتوى → الطلبات → التسو
 - **عام والملف**: focus status (changes the public hero line
   immediately), profile fields feeding QR card/vCard/schema, now-log,
   social handles, SEO defaults.
-- **إعدادات MCP والربط**: public/private endpoints, token status as a
-  boolean only (the value never leaves the environment), enable/disable
-  per surface and per tool — enforced in `lib/mcp.js` (disabled tools
-  disappear from `tools/list` and calls are refused; a disabled surface
-  returns 503).
+- **إعدادات MCP والربط** (the connectors tab): public/private endpoints,
+  token status as a boolean only (the value never leaves the
+  environment), enable/disable per surface and per tool — enforced in
+  `lib/mcp.js` (disabled tools disappear from `tools/list` and calls are
+  refused; a disabled surface returns 503). This tab also holds the
+  «موصل المدونة» (blog connector) card and the «مفاتيح اتصال المنصة»
+  (platform connection keys) card, mirroring the NX hub so platform
+  keys are never confused with blog access: the blog is part of this
+  platform, so assistant access to articles is a platform key with the
+  content or full preset (`read_only` cannot write). Blog/social
+  settings tabs keep scheduling only and link here.
 - **إعدادات الذكاء الاصطناعي**: approved knowledge text, provider/model
   placeholders (keys only via `AI_API_KEY` env, status boolean),
   guardrails — no commitments and the approval gate are fixed rules the

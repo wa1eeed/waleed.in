@@ -171,3 +171,15 @@ html[dir=rtl] .toast.show{transform:translateX(-50%)}
 .page-head .btn .badge{background:var(--emerald-lux);color:#fff;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800}
 .card ol.small{padding-inline-start:20px;margin:8px 0}
 a.card:hover{border-color:var(--emerald-lux)}
+
+/* Blog connector card + key rows on phones: full-width stacked fields,
+   no squeezed columns or vertical Arabic text (owner 2026-12-30). */
+@media(max-width:640px){
+  .kv{grid-template-columns:minmax(0,1fr);gap:2px 0}
+  .kv dd{margin-bottom:8px;overflow-wrap:anywhere}
+  .ct-row{flex-direction:column;gap:8px}
+  .ct-row-m{min-width:0;width:100%}
+  .ct-row .btn{width:100%}
+  .form-2{grid-template-columns:minmax(0,1fr)}
+  .grid.c2,.grid.c3{grid-template-columns:minmax(0,1fr)}
+}

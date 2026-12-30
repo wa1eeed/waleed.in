@@ -1,5 +1,24 @@
 # Changelog
 
+## Blog connector card moved to connectors tab — 2026-12-30
+
+- The «موصل المدونة» (blog connector) card now lives in the connectors
+  tab (Settings → إعدادات MCP والربط), mirroring the NX hub fix, so a
+  platform connection key is never confused with blog access. The blog
+  is part of this platform, so there is no separate blog key: assistant
+  access to articles is a platform key with the «المحتوى والمدونة
+  والسوشال» or «كاملة» preset; «قراءة فقط» cannot write to the blog.
+  The keys card is renamed «مفاتيح اتصال المنصة» and says so plainly.
+- Blog and social settings tabs keep scheduling/platform linking only
+  and link to the blog connector card; the AI & connections page card
+  is renamed «موصل المدونة», shows active blog-capable keys
+  (`mcpKeys.blogActive` in `/system`) and links to the connectors tab.
+- Mobile: connector/key rows and definition lists stack full-width on
+  phones (no squeezed columns or vertical Arabic text); admin assets
+  versioned (`?v=2`) so phones pick the fix up immediately.
+- Regression tests: card placement/naming, old link card gone, mobile
+  stacking rules.
+
 ## Admin parity, emerald identity, nav brand — 2026-12-30
 
 - Closed the Orbit/NX Admin Hub parity gaps: Resend mail settings

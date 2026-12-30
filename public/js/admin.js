@@ -329,9 +329,9 @@ async function viewBlog() {
 
   if (tab === 'settings') {
     view().innerHTML = head + streamSettingsCard('blog', settings)
-      + `<section class="card"><div class="row"><div style="flex:1"><h2>الربط</h2>
-        <p class="small muted">اتصالات المساعدين والمدونة والسوشال ميديا تُدار من صفحة واحدة، ومعها حالة كل ربط.</p></div>
-        <a class="btn" href="#/ai">فتح صفحة الربط</a></div></section>`;
+      + `<section class="card"><div class="row"><div style="flex:1"><h2>موصل المدونة</h2>
+        <p class="small muted">هنا مواعيد كتابة المقالات فقط. بطاقة «موصل المدونة» ومفاتيح المساعدين في تبويب الموصلات (إعدادات MCP والربط)، حتى لا يلتبس مفتاح اتصال المنصة بمفتاح موصل المدونة.</p></div>
+        <a class="btn" href="#/settings/mcp">فتح موصل المدونة</a></div></section>`;
     bindStreamSettings('blog');
     return;
   }
@@ -630,9 +630,9 @@ async function viewSocial() {
         </div>`).join('')}</div>
         <p class="muted small">الربط الحقيقي بعد الإطلاق، وبوابة الاعتماد تبقى كما هي.</p></section>`
       + streamSettingsCard('social', settings) + streamSettingsCard('blog_social', settings)
-      + `<section class="card"><div class="row"><div style="flex:1"><h2>الربط</h2>
-        <p class="small muted">اتصالات المساعدين والمدونة والسوشال ميديا تُدار من صفحة واحدة، ومعها حالة كل ربط.</p></div>
-        <a class="btn" href="#/ai">فتح صفحة الربط</a></div></section>`;
+      + `<section class="card"><div class="row"><div style="flex:1"><h2>موصل المدونة</h2>
+        <p class="small muted">هنا ربط منصات السوشال ومواعيدها فقط. بطاقة «موصل المدونة» ومفاتيح المساعدين في تبويب الموصلات (إعدادات MCP والربط).</p></div>
+        <a class="btn" href="#/settings/mcp">فتح موصل المدونة</a></div></section>`;
     bindStreamSettings('social');
     return;
   }
@@ -955,9 +955,9 @@ async function viewAi() {
       ${connCard('MCP الخاص — النشر والإدارة', sys.mcp.privateTokenConfigured ? (sys.mcp.privateEnabled ? stOk : stWarn('متوقف من الإعدادات')) : stWarn('التوكن غير مضبوط في البيئة'),
         `مسودات المقالات والنشر ببوابة، وجدولة السوشال في طابور الاعتماد. <span class="mono" dir="ltr">${esc(sys.mcp.privateEndpoint)}</span>`,
         '#/settings/mcp', 'إعدادات MCP')}
-      ${connCard('المدونة', stOk,
-        `تفحص اللوحة المقالات وتنشرها ببوابة SEO/AEO. المنشور الآن: ${num(sys.counts.published)} من ${num(sys.counts.articles)}.`,
-        '#/blog?tab=settings', 'إعدادات المدونة')}
+      ${connCard('موصل المدونة', sys.mcpKeys && sys.mcpKeys.blogActive ? stOk : stWarn('لا مفتاح بصلاحية المحتوى بعد'),
+        `وصول المساعدين إلى المدونة (مسودات ونشر ببوابة SEO/AEO) عبر مفاتيح بصلاحية «المحتوى والمدونة والسوشال» أو «كاملة». مفاتيح مدونة فعّالة: ${num(sys.mcpKeys ? sys.mcpKeys.blogActive || 0 : 0)} · المنشور الآن: ${num(sys.counts.published)} من ${num(sys.counts.articles)}.`,
+        '#/settings/mcp', 'موصل المدونة')}
       ${connCard('قنوات السوشال ميديا', stOff,
         'إكس ولينكدإن وإنستغرام غير مربوطة في المعاينة؛ النشر محاكاة مُعلّمة وبوابة الاعتماد تعمل.',
         '#/social?tab=settings', 'إعدادات السوشال')}
@@ -970,7 +970,7 @@ async function viewAi() {
       ${connCard('البريد — Resend', sys.mail && sys.mail.configured ? stOk : stWarn('أضف مفتاح Resend والمرسل'),
         'تنبيه الطلبات الجديدة ومراسلة أصحاب الطلبات من صفحاتهم، وردودهم تصل اللوحة عبر Webhook موقّع.',
         '#/settings/email', 'إعدادات البريد')}
-      ${connCard('مفاتيح ربط MCP', sys.mcpKeys && sys.mcpKeys.used ? stOk : (sys.mcpKeys && sys.mcpKeys.active ? '<span class="tag info">مفاتيح جاهزة، لم يتصل مساعد بعد</span>' : stOff),
+      ${connCard('مفاتيح اتصال المنصة (MCP)', sys.mcpKeys && sys.mcpKeys.used ? stOk : (sys.mcpKeys && sys.mcpKeys.active ? '<span class="tag info">مفاتيح جاهزة، لم يتصل مساعد بعد</span>' : stOff),
         `مفاتيح فعّالة: ${num(sys.mcpKeys ? sys.mcpKeys.active : 0)} · اتصل فعلياً: ${num(sys.mcpKeys ? sys.mcpKeys.used : 0)} · المنفّذ المثبّت: ${esc(sys.executor || 'غير مثبّت')}`,
         '#/settings/mcp', 'مفاتيح الربط')}
       ${connCard('التعليمات المعتمدة', sys.ai.knowledgeChars ? stOk : stWarn('قاعدة المعرفة فارغة'),
@@ -984,7 +984,7 @@ const SETTINGS_NAV = [
   ['المنصة', [['general', 'عام والملف', 'حالة التركيز وبيانات التواصل وبطاقة QR وSEO']]],
   ['البريد والإشعارات', [['email', 'البريد', 'Resend: الإرسال وتنبيه الطلبات ومراسلة العملاء وردودهم']]],
   ['الذكاء الاصطناعي', [
-    ['mcp', 'إعدادات MCP والربط', 'نقاط الاتصال والأدوات وحالة التوكن'],
+    ['mcp', 'إعدادات MCP والربط', 'تبويب الموصلات: موصل المدونة ومفاتيح اتصال المنصة ونقاط الاتصال'],
     ['ai', 'إعدادات الذكاء الاصطناعي', 'المعرفة المعتمدة والمزوّد والضوابط']]],
   ['النشر', [['publishing', 'النشر والسوشال والمدونة', 'المواعيد وبوابات الاعتماد وقواعد التوزيع']]]
 ];
@@ -1262,6 +1262,15 @@ function settingsMcp(body, s, sys) {
     <p class="msg"></p>
     <button class="btn accent" type="submit">حفظ إعدادات MCP</button>
     </form>
+    <section class="card"><h2>موصل المدونة</h2>
+      <p class="small muted">هذه بطاقة موصل المدونة، ومكانها هنا في تبويب الموصلات لا في تبويب المدونة والسوشال. المدونة جزء من هذه المنصة، فلا مفتاح مدونة منفصل: وصول المساعد إلى المقالات يكون بمفتاح اتصال منصة بصلاحية «المحتوى والمدونة والسوشال» أو «كاملة» من بطاقة «مفاتيح اتصال المنصة» أدناه. مفتاح «قراءة فقط» لا يكتب في المدونة.</p>
+      <dl class="kv">
+        <dt>نقطة موصل المدونة</dt><dd class="mono" dir="ltr" style="text-align:end">${esc(sys.mcp.privateEndpoint)}</dd>
+        <dt>مفاتيح مدونة فعّالة</dt><dd>${num(sys.mcpKeys ? sys.mcpKeys.blogActive || 0 : 0)}</dd>
+        <dt>المنفّذ المثبّت</dt><dd>${esc(sys.executor || 'غير مثبّت')}</dd>
+      </dl>
+      <p class="small muted">مواعيد كتابة المقالات ومشاركتها في <a href="#/settings/publishing">إعدادات النشر</a>، والمقالات نفسها في <a href="#/blog">المدونة</a>.</p>
+    </section>
     <div id="mcp-keys"></div>`;
   loadMcpKeys(body);
   $('#mcp-form', body).onsubmit = async ev => {
@@ -1289,7 +1298,8 @@ async function loadMcpKeys(body) {
   const data = await api('GET', '/mcp-keys').catch(() => null);
   if (!data) { box.innerHTML = '<div class="empty">تعذر تحميل مفاتيح الربط.</div>'; return; }
   box.innerHTML = `
-    <section class="card"><h2>مفاتيح ربط المساعدين</h2>
+    <section class="card"><h2>مفاتيح اتصال المنصة</h2>
+      <p class="small muted">هذه مفاتيح اتصال المساعد بالمنصة كلها، وليست مفاتيح مدونة منفصلة. صلاحية «المحتوى والمدونة والسوشال» أو «كاملة» هي التي تفتح موصل المدونة أعلاه.</p>
       <ol class="small" style="line-height:1.9">
         <li>سمِّ المساعد واختر نوعه وصلاحياته.</li>
         <li>انسخ المفتاح فور ظهوره، فلن يظهر مرة أخرى.</li>
