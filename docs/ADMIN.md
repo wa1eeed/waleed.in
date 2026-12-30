@@ -150,3 +150,17 @@ fires under stub/test.
 Identity: deep luxury emerald `#064E3B` accent sitewide (admin
 included), porcelain + midnight kept; see `docs/DESIGN-MOTION.md`.
 Public nav brand link reads «الرئيسية» / "Home".
+
+
+## Blog connector test (2026-12-30)
+
+The connectors tab («موصل المدونة» card + «مفاتيح اتصال المنصة») has a
+per-key «اختبار الاتصال» button. It is a real test: paste the key or
+the full connector URL, and the server calls `/mcp/private`
+`tools/list` over HTTPS with an explicit `waleed-in/2.0` User-Agent
+(a default library UA can be Cloudflare-blocked with 403/1010 that
+looks like a rejected key). The result names the failure stage —
+edge block, 401 key rejection, 503 disabled, network — and whether
+the key opens blog tools. Pasted values are never stored or logged;
+a full connector URL is normalised to the key. `/health` reports
+connector counts only, never secrets.
