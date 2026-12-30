@@ -90,7 +90,7 @@ why Coolify PostgreSQL was not used. Backup = copy `waleed.db` (plus
 replace `lib/store.js` behind the same `load()` / `save()` shape.
 
 ## 2.0.0
-Seed v2: settings.focus, settings.nowLog[], articles.category (engine
+Seed v2: settings.focus, settings.nowLog[], articles.category (expertise-area
 id) + demo flag, social.articleSlug, request intents venture /
 market-entry / transform / collaboration / media. Migration merges
 defaults, replaces only prior demo seeds, maps legacy intents, never

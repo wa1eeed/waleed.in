@@ -72,3 +72,5 @@ machine-readable file (test-asserted).
   carry per-article SEO title/description/OG image/robots/canonical.
 - Naming and positioning in llms/structured data follow the pull
   copy strategy and "Areas of Expertise" / «مجالات الخبرة».
+
+2026-12-31: metadata, knowsAbout, llms files and resume.json carry the five areas, KYA, ten-sector depth and expertise fields; persisted SEO labels are refreshed by migration when they still carry the older narrow positioning.

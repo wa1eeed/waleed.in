@@ -290,3 +290,7 @@ is that credentials are set via Coolify environment variables.
 A regression test scans README, docs and .env.example and fails if
 a credential value or hint returns. Server has no credential
 defaults and refuses to start without the environment variables.
+
+## Five areas of expertise and KYA (2026-12-31)
+
+Agentic economy and agent readiness is a distinct fifth area of expertise with its own page and illustrative simulation (agent request, KYA identity/owner/authority check, permission scope, transaction, audit record). Sectors are context for expertise depth, never a service catalogue or price list; live venture work is translated into formal fields of expertise. No venture-builder wording in either language. Opportunity doors use formal selective naming. KYC/KYB are described through official channels and licensed providers as each sector requires; KYA is the agent identity, owner and authority layer.

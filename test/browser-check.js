@@ -96,6 +96,7 @@ async function main() {
       [`capability-money-${lang}`, `/${lang}/capabilities/money/`],
       [`capability-platforms-${lang}`, `/${lang}/capabilities/platforms/`],
       [`capability-agentic-${lang}`, `/${lang}/capabilities/agentic/`],
+      [`capability-agent-ready-${lang}`, `/${lang}/capabilities/agent-ready/`],
       [`projects-${lang}`, `/${lang}/projects/`], [`blog-${lang}`, `/${lang}/blog/`],
       [`partner-${lang}`, `/${lang}/partner/`], [`agent-${lang}`, `/${lang}/agent/`],
       [`contact-${lang}`, `/${lang}/contact/`]);
@@ -171,7 +172,7 @@ async function main() {
   await goto(BASE + '/ar/', 390); await wait(900); await shot('hero-ar-390.png');
   await goto(BASE + '/en/partner/', 1440); await wait(900); await shot('partner-en-1440.png');
   await goto(BASE + '/ar/partner/', 390); await wait(900); await shot('partner-ar-390.png');
-  check('pull copy live in DOM', await evaluate(`document.body.textContent.includes('بعض الفرص') && !document.body.textContent.includes('ناقش فرصة شراكة')`));
+  check('pull copy live in DOM', await evaluate(`document.body.textContent.includes('فرص استراتيجية') && document.body.textContent.includes('شراكات استراتيجية') && !document.body.textContent.includes('ناقش فرصة شراكة')`));
   await goto(BASE + '/en/projects/', 1440); await wait(900); await shot('nx-card-1440.png');
   await goto(BASE + '/en/projects/', 390); await wait(900); await shot('nx-card-390.png');
   check('NX logo rendered on card', await evaluate(`(() => { const i=document.querySelector('.card h3 .nx-logo'); return !!i && i.complete && i.naturalWidth === 480 && i.getBoundingClientRect().height >= 40; })()`));
@@ -236,7 +237,7 @@ async function main() {
       check('analytics real pageviews wired', await evaluate(`Number(document.querySelector('[data-kpi=pageviews-real]').textContent.replace(/,/g,'')) > 0`));
     }
     if (hash === 'requests') check('browser-check submission in inbox', await evaluate(`document.body.textContent.includes('Browser Check (test)')`));
-    if (hash === 'settings/mcp') check('mcp token value never shown', await evaluate(`!document.body.textContent.includes(process.env.ADMIN_PASSWORD || '\u0000') && document.body.textContent.includes('/mcp/public')`));
+    if (hash === 'settings/mcp') check('mcp token value never shown', await evaluate(`!document.body.textContent.includes(${JSON.stringify(process.env.ADMIN_PASSWORD || '\u0000')}) && document.body.textContent.includes('/mcp/public')`));
   }
   /* real flows: calendar add-menu, blog review card, settings save */
   await evaluate(`location.hash = '#/calendar'`); await wait(600);

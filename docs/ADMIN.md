@@ -164,3 +164,5 @@ edge block, 401 key rejection, 503 disabled, network — and whether
 the key opens blog tools. Pasted values are never stored or logged;
 a full connector URL is normalised to the key. `/health` reports
 connector counts only, never secrets.
+
+2026-12-31: blog/calendar categories include `agent-ready` (اقتصاد الوكلاء والجاهزية لهم); request intents include `leadership` (مهام قيادية عليا) with formal Arabic labels for every door. Migration adds KYA demo drafts once, as drafts only.

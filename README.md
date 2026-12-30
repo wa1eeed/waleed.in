@@ -6,11 +6,14 @@ settings), and a machine-readable layer for AI search engines
 (`llms.txt`, `llms-full.txt`, `resume.json`, Schema.org JSON-LD).
 
 Approved concept (2026-12-29, v2.0.0): a capabilities showcase on
-Concept G2 — four capability engines (Trust & Compliance, Money
-Movement, Regulated-Sector Platforms, Agentic AI) with living 3D
-simulations, live projects (NX, Orbit, Business Hub, NX Trust), a blog
+Concept G2, updated 2026-12-31: five areas of expertise (Trust &
+Compliance across KYC/KYB/KYA, Money Movement, Regulated-Sector
+Platforms, AI Operations Automation, and Agentic Economy and
+Agent-Ready) with living simulations, sector depth across ten sectors
+as context (never a service catalogue), live projects (NX, Orbit,
+Business Hub, NX Trust, NX Agent-Ready), a blog
 authority engine with automated distribution behind an approval gate,
-Ask Waleed's Agent, partnership doors + fit-checker, MCP public/private
+Ask Waleed's Agent, formal selective opportunity doors + fit-checker, MCP public/private
 faces, and a QR contact card. No public CV, employer names, job titles
 or employment achievements; English default, Arabic mirror. His photo
 appears only as the favicon, social share image, and admin login

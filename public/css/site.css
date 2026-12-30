@@ -822,3 +822,18 @@ body.chat-open{overflow:hidden}
 .agent-tech{margin-top:34px;color:var(--grey-l);font-size:14px}
 .agent-tech a{color:#34D399;text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
 .chat-disclaimer{color:var(--grey-l);font-size:12.5px;margin-bottom:10px;text-align:center}
+
+/* five expertise areas + sector depth (2026-12-31) */
+.engine-tile.t-wide{grid-column:span 2}
+@media(max-width:900px){.engine-tile.t-wide{grid-column:span 1}}
+.sector-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+@media(max-width:1100px){.sector-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.sector-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.sector-grid{grid-template-columns:1fr}}
+.sector-card{background:#fff;border-radius:var(--r-lg);padding:26px;box-shadow:0 1px 2px rgba(10,15,30,.05)}
+.sector-card .num{font-size:12.5px;font-weight:750;color:var(--emerald-deep);letter-spacing:.1em}
+.sector-card h3{font-size:19px;font-weight:730;letter-spacing:-.01em;margin-top:10px;line-height:1.35}
+.sector-card p{color:#3F4657;font-size:15px;margin-top:8px;line-height:1.6}
+.evidence-line{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:26px;font-size:15px}
+.evidence-line span{font-weight:700;color:var(--emerald-deep)}
+.evidence-line b{font-weight:650;border:1px solid var(--hair);border-radius:999px;padding:7px 14px;background:#fff}

@@ -119,11 +119,11 @@ Continuous, first-class, updated in the same work as every change
 `docs/REPLACEMENT.md`, `docs/DECISIONS.md`.
 
 ## 2.0.0 architecture (approved concept)
-Public routes `/{en,ar}/`, `capabilities/[/{trust,money,platforms,agentic}/]`,
+Public routes `/{en,ar}/`, `capabilities/[/{trust,money,platforms,agentic,agent-ready}/]`,
 `projects/`, `blog/[/{slug}/]`, `partner/`, `agent/`, `contact/`.
 Old URLs 301: cv/work-with-me→partner, ventures→projects,
 expertise→capabilities (mapped per sector), ideas→blog. Content source
-of truth is `lib/content.js` (capabilities/projects/doors — no employer
+of truth is `lib/content.js` (capabilities/sectors/expertiseFields/projects/doors, no employer
 or job-title data); `lib/agent.js` deterministic retrieval + fit-check;
 `lib/mcp.js` JSON-RPC MCP public/private; store seed v2 with safe
 migration (requests never wiped). Admin workflow retained.

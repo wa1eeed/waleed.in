@@ -33,9 +33,9 @@ const CAL_ST = { idea: ['في الخطة', ''], drafting: ['قيد الكتاب�
 const ART_ST = { draft: ['مسودة', ''], review: ['ينتظر اعتمادك', 'warn'], scheduled: ['مجدول', 'ok'], published: ['منشور', 'done'], archived: ['مؤرشف', ''] };
 const SOC_ST = { idea: ['في الخطة', ''], drafting: ['يُعاد تعديله', 'warn'], review: ['ينتظر اعتمادك', 'warn'], approved: ['جاهز في الطابور', 'info'], scheduled: ['مجدول', 'ok'], published_simulated: ['نُشر (محاكاة معاينة)', 'done'], failed: ['فشل', 'bad'] };
 const REQ_ST = { new: ['جديد', 'warn'], reviewing: ['قيد المراجعة', 'info'], replied: ['تم الرد', 'ok'], closed: ['مغلق', ''], archived: ['مؤرشف', ''] };
-const INTENTS = { venture: 'شراكة وبناء مشروع', 'market-entry': 'دخول السوق السعودي', transform: 'تحول ومنصات منظمة', collaboration: 'تعاون واستشارة', media: 'إعلام وحديث' };
+const INTENTS = { venture: 'شراكات استراتيجية', 'market-entry': 'دخول السوق السعودي والخليجي', transform: 'التحول التشغيلي', collaboration: 'تعاون في بناء منتج ومنصة', leadership: 'مهام قيادية عليا', media: 'حضور إعلامي ومتحدث' };
 const CHANNELS = { blog: 'المدونة', x: 'إكس', instagram: 'إنستغرام', linkedin: 'لينكدإن' };
-const ENGINES = { trust: 'الثقة والامتثال', money: 'حركة الأموال', platforms: 'منصات القطاعات المنظمة', agentic: 'الوكلاء والذكاء الاصطناعي', general: 'عام' };
+const ENGINES = { trust: 'الثقة والامتثال', money: 'حركة المال', platforms: 'منصات القطاعات المنظمة', agentic: 'أتمتة العمليات بالذكاء الاصطناعي', 'agent-ready': 'اقتصاد الوكلاء والجاهزية لهم', general: 'عام' };
 const tag = (map, k) => { const [label, cls] = map[k] || [k, '']; return `<span class="tag ${cls}">${esc(label)}</span>`; };
 const options = (map, sel) => Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(Array.isArray(v) ? v[0] : v)}</option>`).join('');
 const demoTag = x => x && x.demo ? ' <span class="tag warn">تجريبي</span>' : '';

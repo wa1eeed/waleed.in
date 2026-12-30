@@ -57,7 +57,10 @@ shows as-is.
   refuses salary/price/acceptance commitments, hands off to contact.
 - `POST /api/fit {text,lang}` → `{matches,profile,summary}`.
 - `POST /api/contact` intents: venture, market-entry, transform,
-  collaboration, media (legacy intents mapped).
+  collaboration, leadership, media (legacy intents mapped). Blog
+  categories: trust, money, platforms, agentic, agent-ready, general.
+  Public MCP get_capabilities returns five areas plus sectors and
+  expertise fields.
 - MCP public `POST /mcp/public` (JSON-RPC): get_capabilities,
   get_projects, search_blog, get_partnership_paths, submit_request
   (requires `confirm:true` after summary). `GET /mcp/public` descriptor.

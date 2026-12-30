@@ -1,5 +1,32 @@
 # Changelog
 
+## Five areas of expertise, KYA and sector depth — 2026-12-31
+
+- Agentic economy and agent readiness is now a distinct fifth area of
+  expertise (`/capabilities/agent-ready/`, Arabic mirror) with an
+  illustrative simulation: agent request, KYA identity/owner/authority
+  check, permission scope, transaction, audit record.
+- KYC/KYB/KYA explained across home, expertise, FAQ, blog drafts,
+  agent answers, MCP descriptions, metadata and machine-readable
+  files. KYC/KYB are described through official channels and licensed
+  providers as each sector requires; KYA is the agent identity, owner
+  and authority layer.
+- Sector depth across ten sectors presented as context for expertise,
+  never as a service catalogue or price list. Live venture work is
+  translated into formal fields of expertise: digital platform
+  development, operations automation, integration and connectivity,
+  existing-system modernisation, scale and growth readiness, and
+  agentic-economy readiness.
+- Formal selective opportunity naming in both languages (strategic
+  partnerships, senior leadership mandates, product and platform
+  collaboration, media presence and speaking, and Arabic equivalents);
+  `leadership` is a real request intent end to end.
+- No venture-builder wording in either language, no em dashes and no
+  seeking or freelance tone on public pages, guarded by tests.
+- Admin blog/calendar categories include `agent-ready`; migration
+  refreshes persisted SEO/profile/now-log labels that still carry the
+  older narrow positioning and adds KYA demo drafts once, as drafts.
+
 ## Blog connector real test + Cloudflare UA lesson — 2026-12-30
 
 - Mirrors the NX blog connector fix: a default library User-Agent can

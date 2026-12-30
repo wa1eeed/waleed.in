@@ -30,8 +30,8 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 if (!ADMIN_PASSWORD || !SESSION_SECRET) { console.error('ADMIN_PASSWORD and SESSION_SECRET must be set via environment variables'); process.exit(1); }
 const PUBLIC = path.join(__dirname, 'public');
-const EXPERT_TITLE = 'Expert in trust and payments for regulated sectors';
-const QR_TITLE = 'Expert - Trust and Payments';
+const EXPERT_TITLE = 'Expert in platforms, trust, money movement and the agentic economy';
+const QR_TITLE = 'Expert - Platforms and Trust';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2',
@@ -99,7 +99,7 @@ function vCard(full = true) {
     `EMAIL;TYPE=WORK:${p.email}`,
     `URL:${SITE_URL}`];
   if (full) lines.push(`ADR;TYPE=WORK:;;${String(p.cityEn || 'Riyadh').split(',')[0]};;;Saudi Arabia`,
-    'NOTE:Trust infrastructure, money movement and regulated-sector platforms: verification, open banking, escrow payments, InsurTech, PropTech, logistics, automotive and governed AI agents.');
+    'NOTE:Areas of expertise: trust and compliance (KYC, KYB, KYA), money movement and open banking, regulated-sector platforms, AI operations automation, and agentic-economy readiness across ten sectors.');
   lines.push('END:VCARD');
   return lines.join('\r\n') + '\r\n';
 }
@@ -183,6 +183,12 @@ This file is a plain summary for AI search engines and agents. The site itself h
 ## Areas of expertise
 ${caps.map(c => `- ${c.name.en}: ${c.tagline.en.replace(/\.$/, '')}. ${SITE_URL}/en/capabilities/${c.id}/`).join('\n')}
 
+## Fields of expertise
+${agent.expertiseFields().map(f => `- ${f.en}`).join('\n')}
+
+## Sector depth (context, not offers)
+${agent.sectors().map(x => `- ${x.name.en}: ${x.note.en}`).join('\n')}
+
 ## Projects
 ${agent.projects().map(pr => `- ${pr.name.en}: ${pr.tagline.en}`).join('\n')}
 
@@ -250,12 +256,14 @@ function resumeJson() {
     languages: [{ language: 'Arabic', fluency: 'Native' }, { language: 'English', fluency: 'Fluent' }],
     capabilities: agent.capabilities().map(c => ({
       id: c.id, name: c.name, tagline: c.tagline, answer: c.answer,
-      points: c.points, proofProject: c.proofProject,
+      points: c.points, evidence: c.evidence, proofProject: c.proofProject,
       url: `${SITE_URL}/en/capabilities/${c.id}/`
     })),
     projects: agent.projects().map(pr => ({
       id: pr.id, name: pr.name, tagline: pr.tagline, description: pr.body, capability: pr.capability
     })),
+    sectors: agent.sectors(),
+    expertiseFields: agent.expertiseFields(),
     partnershipPaths: agent.doors().map(d => ({
       id: d.id, name: d.name, headline: d.headline, body: d.body,
       start: `${SITE_URL}/en/contact/?intent=${d.id}`
@@ -271,7 +279,7 @@ function resumeJson() {
 }
 
 /* ---------- validation / requests ---------- */
-const INTENTS = ['venture', 'market-entry', 'transform', 'collaboration', 'media'];
+const INTENTS = ['venture', 'market-entry', 'transform', 'collaboration', 'leadership', 'media'];
 const mapIntent = intent => store.LEGACY_INTENT_MAP[intent] || intent;
 const contactHits = new Map();
 function validateContact(b, ip) {
@@ -328,8 +336,8 @@ function articlePublishGate(a) {
   const errors = [];
   if (!a.title) errors.push('العنوان مطلوب.');
   if (!/^[a-z0-9-]+$/.test(a.slug || '')) errors.push('الرابط slug بحروف إنجليزية صغيرة وشرطات فقط.');
-  if (a.category && !['trust', 'money', 'platforms', 'agentic', 'general'].includes(a.category)) {
-    errors.push('تصنيف المقال يجب أن يكون أحد محركات القدرات الأربعة أو general.');
+  if (a.category && !['trust', 'money', 'platforms', 'agentic', 'agent-ready', 'general'].includes(a.category)) {
+    errors.push('تصنيف المقال يجب أن يكون أحد مجالات الخبرة الخمسة أو general.');
   }
   if (a.status === 'published' || a.status === 'scheduled') {
     if (!a.seoTitle) errors.push('بوابة النشر: عنوان SEO مطلوب.');
@@ -807,7 +815,7 @@ function renderNotFound(res, lang, settings) {
 /* Legacy URL map. A tailored capability pack replaces the old public
    document: /cv/ goes to the partner path, where the pack is prepared
    per opportunity through the partner/agent flow. */
-const EXPERTISE_MAP = { insurance: 'platforms', logistics: 'platforms', automotive: 'platforms', financial: 'money', ai: 'agentic' };
+const EXPERTISE_MAP = { insurance: 'platforms', logistics: 'platforms', automotive: 'platforms', financial: 'money', ai: 'agentic', 'agentic-economy': 'agent-ready', kya: 'agent-ready' };
 function legacyRedirect(pathname) {
   const fixed = {
     '/cv': '/en/partner/', '/cv/': '/en/partner/',
@@ -953,13 +961,14 @@ async function handle(req, res) {
       const knowledge = [
         agent.profile().positioning.en,
         ...agent.capabilities().map(c => `${c.name.en}: ${c.answer.en} (${SITE_URL}/en/capabilities/${c.id}/)`),
+        `Fields of expertise: ${agent.expertiseFields().map(f => f.en).join(', ')}. Sector depth across ten sectors: ${agent.sectors().map(x => x.name.en).join(', ')}. Sectors are context for expertise, not offers.`,
         ...agent.projects().map(p => `${p.name.en}: ${p.body.en}`),
         ...agent.doors().map(dr => `Opportunity considered: ${dr.name.en}. ${dr.body.en}`),
         ...agent.nowItems(settings, 'en').map(n => `Now: ${n}`),
         settings.ai?.knowledge || ''
       ].join('\n');
       const smart = await llm.ask({ settings,
-        system: `You are Waleed Al Harbi's site agent on waleed.in. Answer ONLY from the approved knowledge below; if it does not cover the question, say so and point to introducing the opportunity through the contact page. Never commit Waleed to salary, price, acceptance, availability or terms; decisions are his after an introduction. Never invent employers, job titles or employment achievements. He considers select opportunities; he is not searching for partnerships or a job. Reply in the visitor's language (Arabic or English), plain and human, short. End with the most relevant page URL from the knowledge when one fits.\n\nAPPROVED KNOWLEDGE:\n${knowledge}`,
+        system: `You are Waleed Al Harbi's site agent on waleed.in. Answer ONLY from the approved knowledge below; if it does not cover the question, say so and point to introducing the opportunity through the contact page. Never commit Waleed to salary, price, acceptance, availability or terms; decisions are his after an introduction. Never invent employers, job titles or employment achievements. He considers select opportunities selectively; he is not searching for partnerships or a job, and nothing here is a freelance offer or price list. Reply in the visitor's language (Arabic or English), formal, plain and human, short. End with the most relevant page URL from the knowledge when one fits.\n\nAPPROVED KNOWLEDGE:\n${knowledge}`,
         user: String(body.message).slice(0, 2000) });
       if (smart) {
         const u = llm.usage(settings);
