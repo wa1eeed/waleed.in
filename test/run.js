@@ -58,6 +58,10 @@ async function main() {
   check('hero hierarchy: name refined, headline is h1', home.includes('class="hero-name" id="heroName">Waleed Al Harbi</p>') && home.includes('<h1 class="hero-headline" id="heroSub">Turning complex operations into') && bodies['/ar/'].includes('class="hero-name" id="heroName">وليد الحربي</p>'));
   check('pull copy strategy en', home.includes('Some opportunities') && home.includes('are worth a conversation') && !home.includes('Start a partnership') && !home.includes('Discuss a partnership'));
   check('pull copy strategy ar + expertise rename', bodies['/ar/'].includes('بعض الفرص') && bodies['/ar/'].includes('مجالات الخبرة') && bodies['/ar/'].includes('عرّفني بفرصتك') && !bodies['/ar/'].includes('ناقش فرصة شراكة') && !bodies['/ar/'].includes('ابدأ شراكة'));
+  const allPublic = Object.values(bodies).join('\n');
+  check('AI operations automation naming en/ar', allPublic.includes('AI Operations Automation') && allPublic.includes('أتمتة العمليات بالذكاء الاصطناعي') && !/Agentic AI Operations|عمليات الذكاء الوكلائي|الذكاء الاصطناعي الوكيلي/.test(allPublic));
+  check('llms.txt never human-visible on public pages', !allPublic.includes('llms.txt'));
+  check('no awkward commitment phrasing in chat copy', !/يؤكده وليد بنفسه|يؤكدها وليد بنفسه|confirms anything binding himself/.test(allPublic));
   check('favicon + og photo assets in head', home.includes('/favicon.ico') && home.includes('favicon-180.png') && home.includes('site.webmanifest') && home.includes('/img/og-en.jpg') && bodies['/ar/'].includes('/img/og-ar.jpg'));
   check('seo meta complete en/ar', home.includes('rel="canonical"') && home.includes('hreflang="x-default"') && home.includes('name="robots"') && home.includes('og:image:width') && home.includes('"@type":"Person"') && bodies['/ar/'].includes('مجالات الخبرة'));
   check('arabic home RTL', bodies['/ar/'].includes('dir="rtl"') && bodies['/ar/'].includes('وليد الحربي'));

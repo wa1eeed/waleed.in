@@ -267,3 +267,16 @@ Applied site-wide in suitable sections; project stack cards kept
 exactly as they were. No external skill code downloaded or run
 (download gated behind a tweet link we do not have); principles
 implemented in our own code. Record: `docs/LIVING-LAYER.md`.
+
+## 2026-12-30 — Naming, llms visibility, formal human copy
+
+Waleed rejected «عمليات الذكاء الوكلائي» as a title, ordered
+llms.txt hidden from human visitors (footer and page bottoms;
+file stays live for agents), and required stricter human formal
+copy site-wide, including removing chat phrasing such as
+«يؤكده وليد بنفسه». Applied: «أتمتة العمليات بالذكاء
+الاصطناعي» / "AI Operations Automation" everywhere including
+meta, llms content, agent and MCP; zero human-visible llms.txt
+mention on public pages; agent Arabic formalised; commitment
+note is now the quiet «القرارات النهائية عند وليد» only where
+needed. Regression tests guard all three.

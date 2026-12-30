@@ -1,5 +1,27 @@
 # Changelog
 
+## Human formal copy, naming, llms hidden — 2026-12-30
+
+- Renamed the fourth area of expertise everywhere (cards, pages,
+  meta, llms files, agent, MCP descriptions, persisted SEO/demo
+  seeds via migration): «عمليات الذكاء الوكلائي» / "Agentic AI
+  Operations" is now «أتمتة العمليات بالذكاء الاصطناعي» /
+  "AI Operations Automation".
+- llms.txt is no longer visible to human visitors anywhere:
+  footer link, agent-page technical line, capability point and
+  agent meta description mentions removed in Arabic and English.
+  The file itself stays live at /llms.txt for AI agents.
+- Stricter human, formal copy sweep: agent answers rewritten from
+  colloquial to clear formal Arabic; awkward commitment phrasing
+  («يؤكده وليد بنفسه» and equivalents) replaced with the quiet
+  «القرارات النهائية عند وليد» / "Final decisions are Waleed's"
+  only where needed; abstract/translated phrasing simplified on
+  home, expertise, blog, opportunities, agent, contact, footer
+  and terms, pull-copy preserved.
+- Regression tests added: new naming present, old naming absent,
+  no llms.txt string on any public page, no awkward commitment
+  phrasing. Tests 153/153.
+
 ## Living layer published — 2026-12-30
 
 - Waleed approved the living-layer preview and it is now live:
