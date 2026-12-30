@@ -224,7 +224,7 @@
         }
       }
       ctx.beginPath(); ctx.arc(home[0], home[1], 5, 0, 7);
-      ctx.fillStyle = '#B98A2F'; ctx.fill();
+      ctx.fillStyle = '#064E3B'; ctx.fill();
       ctx.beginPath(); ctx.arc(home[0], home[1], 11, 0, 7);
       ctx.strokeStyle = 'rgba(185,138,47,.45)'; ctx.lineWidth = 1.4; ctx.stroke();
     }
@@ -249,7 +249,7 @@
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
     catch (e) { return false; }
     if (!renderer || !renderer.getContext()) return false;
-    var MIDNIGHT = 0x0A0F1E, CHAMPAGNE = 0xB98A2F, EMERALD = 0x0E9F7A, PORCELAIN = 0xF6F4EF;
+    var MIDNIGHT = 0x0A0F1E, EMERALD_LUX = 0x064E3B, EMERALD = 0x065F46, PORCELAIN = 0xF6F4EF;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.8));
     renderer.domElement.id = 'globe3d';
     renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -268,7 +268,7 @@
       new THREE.MeshBasicMaterial({ color: MIDNIGHT, transparent: true, opacity: 0.05, side: THREE.BackSide })));
 
     var N = 3400, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
-    var cMid = new THREE.Color(MIDNIGHT), cCh = new THREE.Color(CHAMPAGNE), tmp = new THREE.Color();
+    var cMid = new THREE.Color(MIDNIGHT), cCh = new THREE.Color(EMERALD_LUX), tmp = new THREE.Color();
     var golden = Math.PI * (3 - Math.sqrt(5));
     for (var i = 0; i < N; i++) {
       var y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - y * y)), th = golden * i;
@@ -301,12 +301,12 @@
       var curve = new THREE.QuadraticBezierCurve3(home, mid, end);
       var lg = new THREE.BufferGeometry().setFromPoints(curve.getPoints(72));
       globe.add(new THREE.Line(lg, new THREE.LineBasicMaterial({
-        color: CHAMPAGNE, transparent: true, opacity: 0.85 })));
+        color: EMERALD_LUX, transparent: true, opacity: 0.85 })));
       var node = new THREE.Mesh(new THREE.SphereGeometry(0.020, 16, 16),
-        new THREE.MeshBasicMaterial({ color: CHAMPAGNE }));
+        new THREE.MeshBasicMaterial({ color: EMERALD_LUX }));
       node.position.copy(end); globe.add(node);
       var pulse = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 16),
-        new THREE.MeshBasicMaterial({ color: CHAMPAGNE }));
+        new THREE.MeshBasicMaterial({ color: EMERALD_LUX }));
       globe.add(pulse);
       pulses.push({ curve: curve, mesh: pulse, off: idx / cities.length });
     });
@@ -314,7 +314,7 @@
       new THREE.MeshBasicMaterial({ color: EMERALD }));
     homeNode.position.copy(home); globe.add(homeNode);
     var homeRing = new THREE.Mesh(new THREE.RingGeometry(0.062, 0.078, 40),
-      new THREE.MeshBasicMaterial({ color: CHAMPAGNE, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+      new THREE.MeshBasicMaterial({ color: EMERALD_LUX, transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
     homeRing.position.copy(home.clone().multiplyScalar(1.01));
     homeRing.lookAt(home.clone().multiplyScalar(2)); globe.add(homeRing);
 

@@ -91,3 +91,38 @@ shows as-is.
   served at `GET /media/{name}`.
 - MCP switches enforced: disabled surface → 503; disabled tool hidden
   from `tools/list` and refused on `tools/call`.
+
+## Admin parity additions (2026-12-30)
+- `GET/PUT /api/admin/settings/mail` — Resend settings; secrets
+  accepted on PUT (`apiKey`, `webhookSecret`), returned only as
+  masked status; `clearKey` / `clearWebhookSecret` delete them.
+  Fields: `from`, `replyTo`, `customerFrom`, `inboundAddress`,
+  `notifyEmail`, `notifyOnNewRequest`. GET also returns `webhookUrl`,
+  `configured`, and the last 25 `events`.
+- `POST /api/admin/settings/mail/test {to?}` — test send (stub under
+  `MAIL_TRANSPORT=stub`); Arabic error mapping incl.
+  domain-not-verified.
+- `POST /api/admin/requests/{id}/email {subject, body}` — sends via
+  Resend from the customer sender, stores the message on the request
+  thread with provider id + delivery status.
+- `POST /api/webhooks/resend` — Resend/Svix webhook. Signature
+  verified when a signing secret is set (bad signature → 401);
+  delivery events update message status; `email.received` appends
+  the reply to the request whose ref appears in subject/to.
+- `GET /api/admin/notifications`, `POST /api/admin/notifications/{id}/read`,
+  `POST /api/admin/notifications/read-all`.
+- `GET/POST /api/admin/mcp-keys`, `POST /api/admin/mcp-keys/{id}/revoke`
+  (DELETE also revokes). Create returns the plaintext key once;
+  only its SHA-256 hash is stored. Private MCP accepts the env
+  token or an active key; presets enforced (`read_only` = reads
+  only, `content` = no settings tools, `full` = all).
+- `GET /api/admin/statistics?days=7|14|30` — range-aware real
+  analytics: series, journey (labelled approximation), UTM
+  attribution. Page events now capture `utm_source/medium/campaign`
+  and `ref`.
+- `PUT /api/admin/settings` also accepts `publishing.executor`
+  (executor pin). `GET /api/admin/system` adds mail status, MCP key
+  counts, executor, unread notifications (booleans/counts only).
+- Scheduled executor runs in-process (boot + 60s): due scheduled
+  articles publish (gate rechecked), due social →
+  `published_simulated`, calendar sync, notifications created.

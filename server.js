@@ -2,8 +2,10 @@
 /* waleed.in — expert / venture-builder platform (Concept G2).
    English default, Arabic mirror. No public employment history, employers,
    or job titles anywhere in routes, files, agent answers, or MCP tools.
-   No external calls, no email, no direct publishing — blog/social
-   automation stops at Waleed's approval gate.
+   Blog/social automation stops at Waleed's approval gate; the
+   scheduled executor only publishes already-approved scheduled items
+   (social stays a labelled simulation). Email goes through Resend
+   only when Waleed configures it in الإعدادات ← البريد.
    Production: Coolify container + embedded SQLite on the /app/data
    persistent volume (docs/ARCHITECTURE.md). */
 const http = require('http');
@@ -15,6 +17,9 @@ const views = require('./lib/views');
 const agent = require('./lib/agent');
 const mcp = require('./lib/mcp');
 const llm = require('./lib/llm');
+const mail = require('./lib/mail');
+const { notify } = require('./lib/notifications');
+const { runDue } = require('./lib/executor');
 const agentRate = new Map(); // ip -> [timestamps], 1h window
 const { qrSvg } = require('./lib/qr');
 
@@ -48,6 +53,25 @@ function readBody(req) {
     req.on('end', () => { try { resolve(data ? JSON.parse(data) : {}); } catch { reject(new Error('bad json')); } });
     req.on('error', reject);
   });
+}
+
+function readRaw(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', c => { data += c; if (data.length > 1e6) req.destroy(); });
+    req.on('end', () => resolve(data));
+    req.on('error', reject);
+  });
+}
+/* Settings as the admin may see them: mail secrets replaced by masked
+   status, never the encrypted blobs. */
+function publicSettings(d) {
+  return { ...d.settings, mail: mail.publicMailSettings(d, SITE_URL) };
+}
+function recordMailEvent(d, ev) {
+  d.mailEvents = Array.isArray(d.mailEvents) ? d.mailEvents : [];
+  d.mailEvents.unshift({ id: store.id(), at: new Date().toISOString(), ...ev });
+  if (d.mailEvents.length > 200) d.mailEvents = d.mailEvents.slice(0, 200);
 }
 
 /* ---------- auth (preview gate) ---------- */
@@ -274,9 +298,30 @@ function createRequest(body, ip, source = 'contact-form') {
     name: String(body.name).trim(), org: String(body.org || '').trim(),
     email: String(body.email).trim(), phone: String(body.phone || '').trim(),
     message: String(body.message).trim(), lang: body.lang === 'ar' ? 'ar' : 'en',
-    status: 'new', notes: [], demo: false, source, createdAt: new Date().toISOString() };
+    status: 'new', notes: [], messages: [], demo: false, source, createdAt: new Date().toISOString() };
   if (body.intent !== item.intent) item.originalIntent = body.intent;
-  d.requests.unshift(item); store.save();
+  d.requests.unshift(item);
+  notify(d, { type: 'request.new', title: 'طلب جديد ' + ref,
+    body: `${item.name}${item.org ? ' — ' + item.org : ''}: ${item.message.slice(0, 120)}`,
+    href: '#/requests/' + item.id });
+  store.save();
+  /* Optional owner email (Orbit تنبيه الطلب الجديد). Never in tests /
+     stub transport; failure becomes a panel notification, not a
+     failed submission. */
+  const m = mail.mailSettings(d);
+  if (m.notifyOnNewRequest !== false && m.notifyEmail && m.apiKeyEnc &&
+      process.env.MAIL_TRANSPORT !== 'stub' && process.env.NODE_ENV !== 'test') {
+    mail.sendMail(d, { to: m.notifyEmail,
+      subject: `طلب جديد ${ref} — waleed.in`,
+      text: `${item.name}${item.org ? ' (' + item.org + ')' : ''} <${item.email}>\n\n${item.message}\n\n${SITE_URL}/admin/#/requests/${item.id}` })
+      .then(r => {
+        if (!r.ok) {
+          notify(db(), { type: 'mail.failure', title: 'فشل بريد تنبيه الطلب الجديد',
+            body: r.error, href: '#/settings/email' });
+          store.save();
+        }
+      }).catch(() => {});
+  }
   return { ref, item };
 }
 function articlePublishGate(a) {
@@ -308,8 +353,78 @@ async function adminApi(req, res, url) {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': 'waleed_admin=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax' });
     return res.end('{"ok":true}');
   }
+  if (resource === 'settings' && idPart === 'mail') {
+    if (req.method === 'GET') return sendJson(res, 200,
+      { ...mail.publicMailSettings(d, SITE_URL), events: (d.mailEvents || []).slice(0, 25) });
+    if (req.method === 'PUT') {
+      const cur = mail.mailSettings(d);
+      const next = { ...cur };
+      for (const k of ['from', 'replyTo', 'customerFrom', 'inboundAddress', 'notifyEmail'])
+        if (body[k] !== undefined) next[k] = String(body[k] || '').trim().slice(0, 200);
+      if (body.notifyOnNewRequest !== undefined) next.notifyOnNewRequest = body.notifyOnNewRequest !== false;
+      if (body.apiKey) next.apiKeyEnc = mail.encryptSecret(String(body.apiKey).trim());
+      if (body.webhookSecret) next.webhookSecretEnc = mail.encryptSecret(String(body.webhookSecret).trim());
+      if (body.clearKey) next.apiKeyEnc = '';
+      if (body.clearWebhookSecret) next.webhookSecretEnc = '';
+      d.settings.mail = next; store.save();
+      return sendJson(res, 200, mail.publicMailSettings(d, SITE_URL));
+    }
+    if (req.method === 'POST' && action === 'test') {
+      const m = mail.mailSettings(d);
+      const to = String(body.to || m.notifyEmail || (d.settings.profile || {}).email || '').trim();
+      const r = await mail.sendMail(d, { to,
+        subject: 'رسالة اختبار من waleed.in',
+        text: 'هذه رسالة اختبار من لوحة إدارة waleed.in. إرسال البريد عبر Resend يعمل.' });
+      recordMailEvent(d, { type: r.ok ? 'test.sent' : 'test.failed', to,
+        subject: 'رسالة اختبار من waleed.in', providerId: r.providerId || '', error: r.error || '' });
+      if (!r.ok) notify(d, { type: 'mail.failure', title: 'فشلت رسالة الاختبار', body: r.error, href: '#/settings/email' });
+      store.save();
+      return r.ok ? sendJson(res, 200, { ok: true, to, providerId: r.providerId, stub: !!r.stub })
+        : sendJson(res, 502, { ok: false, errors: [r.error] });
+    }
+    return sendJson(res, 405, { error: 'طريقة غير مدعومة' });
+  }
+  if (resource === 'notifications') {
+    d.notifications = d.notifications || [];
+    if (req.method === 'GET' && !idPart)
+      return sendJson(res, 200, { items: d.notifications.slice(0, 100),
+        unread: d.notifications.filter(n => !n.read).length });
+    if (req.method === 'POST' && idPart === 'read-all') {
+      d.notifications.forEach(n => { n.read = true; }); store.save();
+      return sendJson(res, 200, { ok: true, unread: 0 });
+    }
+    if (req.method === 'POST' && idPart && action === 'read') {
+      const n = d.notifications.find(x => x.id === idPart);
+      if (!n) return sendJson(res, 404, { error: 'غير موجود' });
+      n.read = true; store.save();
+      return sendJson(res, 200, { ok: true, unread: d.notifications.filter(x => !x.read).length });
+    }
+    return sendJson(res, 405, { error: 'طريقة غير مدعومة' });
+  }
+  if (resource === 'mcp-keys') {
+    d.mcpKeys = d.mcpKeys || [];
+    if (req.method === 'GET' && !idPart)
+      return sendJson(res, 200, { items: d.mcpKeys.map(mcp.publicKey),
+        clients: mcp.CLIENTS, presets: mcp.PRESETS,
+        executor: (d.settings.publishing || {}).executor || '' });
+    if (req.method === 'POST' && !idPart) {
+      const { plain, item } = mcp.createKey(d, { name: body.name, client: body.client,
+        preset: body.preset, expiryDays: body.expiryDays });
+      store.save();
+      /* Plaintext shown once, in this response only; only its hash is stored. */
+      return sendJson(res, 201, { key: plain, item: mcp.publicKey(item),
+        endpoint: SITE_URL + '/mcp/private' });
+    }
+    const key = d.mcpKeys.find(k => k.id === idPart);
+    if (!key) return sendJson(res, 404, { error: 'غير موجود' });
+    if ((req.method === 'POST' && action === 'revoke') || req.method === 'DELETE') {
+      key.revokedAt = new Date().toISOString(); store.save();
+      return sendJson(res, 200, { ok: true, item: mcp.publicKey(key) });
+    }
+    return sendJson(res, 405, { error: 'طريقة غير مدعومة' });
+  }
   if (resource === 'settings') {
-    if (req.method === 'GET') return sendJson(res, 200, d.settings);
+    if (req.method === 'GET') return sendJson(res, 200, publicSettings(d));
     if (req.method === 'PUT') {
       /* Partial saves from each settings tab: only sent sections change.
          Secrets are never accepted here — tokens/keys live in env only. */
@@ -349,13 +464,15 @@ async function adminApi(req, res, url) {
           }
         }
         next.publishing = { ...cur, streams,
+          executor: body.publishing.executor !== undefined
+            ? String(body.publishing.executor || '').trim().slice(0, 80) : (cur.executor || ''),
           approvalRequired: true, /* approval gate stays, as in NX */
           shareDelayHours: Math.min(168, Math.max(0, Number(body.publishing.shareDelayHours) || 0)),
           shareChannels: Array.isArray(body.publishing.shareChannels)
             ? body.publishing.shareChannels.filter(c => ['x', 'linkedin', 'instagram'].includes(c)) : (cur.shareChannels || []) };
       }
       d.settings = next;
-      store.save(); return sendJson(res, 200, d.settings);
+      store.save(); return sendJson(res, 200, publicSettings(d));
     }
   }
   if (resource === 'system' && req.method === 'GET') {
@@ -374,6 +491,12 @@ async function adminApi(req, res, url) {
       ai: { provider: (st.ai && st.ai.provider) || '', model: (st.ai && st.ai.model) || '',
         apiKeyConfigured: !!(process.env.AI_API_KEY || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY),
         knowledgeChars: ((st.ai && st.ai.knowledge) || '').length },
+      mail: mail.publicMailSettings(d, SITE_URL),
+      mcpKeys: { total: (d.mcpKeys || []).length,
+        active: (d.mcpKeys || []).filter(k => mcp.publicKey(k).active).length,
+        used: (d.mcpKeys || []).filter(k => mcp.publicKey(k).active && k.lastUsedAt).length },
+      executor: (st.publishing || {}).executor || '',
+      notificationsUnread: (d.notifications || []).filter(n => !n.read).length,
       channels: ['x', 'linkedin', 'instagram'].map(k => ({ channel: k,
         handle: (st.social || {})[k] || '', connected: !!((st.connections || {})[k] || {}).connected })),
       counts: { articles: d.articles.length, published: d.articles.filter(a => a.status === 'published').length,
@@ -388,26 +511,60 @@ async function adminApi(req, res, url) {
     const byStatus = {};
     for (const r of d.requests) byStatus[r.status] = (byStatus[r.status] || 0) + 1;
     /* Real local measurement: pageEvents recorded server-side (path/lang/
-       referrer host only). Demo figures stay separate and flagged. */
+       referrer host/UTM only). Demo figures stay separate and flagged. */
+    const days = [7, 14, 30].includes(Number(url.searchParams.get('days')))
+      ? Number(url.searchParams.get('days')) : 30;
     const events = d.pageEvents || [];
-    const since = Date.now() - 30 * 864e5;
+    const since = Date.now() - days * 864e5;
     const recent = events.filter(e => new Date(e.at) >= since);
-    const pageCount = {}, refCount = {}, dayCount = {};
+    const pageCount = {}, refCount = {}, dayCount = {}, attrCount = {};
     for (const e of recent) {
       pageCount[e.path] = (pageCount[e.path] || 0) + 1;
       refCount[e.ref || 'Direct'] = (refCount[e.ref || 'Direct'] || 0) + 1;
       const day = String(e.at).slice(0, 10); dayCount[day] = (dayCount[day] || 0) + 1;
+      const utm = e.utm || {};
+      const source = utm.source || e.refParam || e.ref || 'Direct';
+      const key = [source, utm.medium || '', utm.campaign || ''].join('|');
+      attrCount[key] = (attrCount[key] || 0) + 1;
     }
-    const days14 = Array.from({ length: 14 }, (_, i) => {
-      const day = new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10);
+    const series = Array.from({ length: days }, (_, i) => {
+      const day = new Date(Date.now() - (days - 1 - i) * 864e5).toISOString().slice(0, 10);
       return { day, views: dayCount[day] || 0 };
     });
+    /* Visitor journey, approximated: same-day consecutive page events in
+       recorded order (no visitor identity is stored, so this is a
+       labelled approximation, as in the Orbit journey summary). */
+    const sorted = recent.slice().sort((a, b) => new Date(a.at) - new Date(b.at));
+    const pathCount = {}, entryCount = {};
+    for (let i = 0; i < sorted.length; i++) {
+      const e = sorted[i], prev = sorted[i - 1];
+      if (!prev || String(prev.at).slice(0, 10) !== String(e.at).slice(0, 10))
+        entryCount[e.path] = (entryCount[e.path] || 0) + 1;
+      else if (prev.path !== e.path) {
+        const k = prev.path + ' → ' + e.path;
+        pathCount[k] = (pathCount[k] || 0) + 1;
+      }
+    }
+    const journey = {
+      approximate: true,
+      note: 'تقريبي: أحداث صفحات متتالية في نفس اليوم بترتيب تسجيلها، دون هوية زائر.',
+      entries: Object.entries(entryCount).map(([path, visits]) => ({ path, visits }))
+        .sort((a, b) => b.visits - a.visits).slice(0, 5),
+      paths: Object.entries(pathCount).map(([path, visits]) => {
+        const [from, to] = path.split(' → '); return { from, to, visits };
+      }).sort((a, b) => b.visits - a.visits).slice(0, 20)
+    };
     const countBy = (list) => list.reduce((m, x) => (m[x.status] = (m[x.status] || 0) + 1, m), {});
     return sendJson(res, 200, { ...d.statsDemo, requestsTotal: d.requests.length, requestsByIntent: byIntent,
-      real: { pageViews30d: recent.length, pageViewsTotal: events.length,
+      real: { rangeDays: days, pageViews: recent.length, pageViews30d: recent.length,
+        pageViewsTotal: events.length,
         topPages: Object.entries(pageCount).map(([path, views]) => ({ path, views })).sort((a, b) => b.views - a.views).slice(0, 10),
         sources: Object.entries(refCount).map(([name, visits]) => ({ name, visits })).sort((a, b) => b.visits - a.visits),
-        days14, requestsByStatus: byStatus,
+        attribution: Object.entries(attrCount).map(([k, visits]) => {
+          const [source, medium, campaign] = k.split('|');
+          return { source, medium, campaign, visits };
+        }).sort((a, b) => b.visits - a.visits),
+        journey, days: series, days14: series.slice(-14), requestsByStatus: byStatus,
         articlesByStatus: countBy(d.articles), socialByStatus: countBy(d.social),
         calendarByStatus: countBy(d.calendar),
         publishedArticles: d.articles.filter(a => a.status === 'published').length } });
@@ -477,7 +634,13 @@ async function adminApi(req, res, url) {
       body.publishedAt = body.status === 'published' ? new Date().toISOString() : null;
     }
     const item = { id: store.id(), createdAt: new Date().toISOString(), ...body };
-    list.unshift(item); store.save();
+    list.unshift(item);
+    if (item.status === 'review' && (resource === 'articles' || resource === 'social'))
+      notify(d, { type: 'content.review',
+        title: resource === 'articles' ? 'مقال ينتظر اعتمادك' : 'منشور ينتظر اعتمادك',
+        body: String(item.title || item.text || '').slice(0, 120),
+        href: resource === 'articles' ? '#/blog' : '#/social' });
+    store.save();
     return sendJson(res, 201, item);
   }
   const item = list.find(x => x.id === idPart);
@@ -520,11 +683,36 @@ async function adminApi(req, res, url) {
           scheduledAt: new Date(Date.now() + delayH * 36e5).toISOString(), approvedBy: null };
         d.social.unshift(post); return post.id;
       });
+      notify(d, { type: 'content.review', title: 'منشورات مشاركة تنتظر اعتمادك',
+        body: item.title, href: '#/blog?tab=social' });
       store.save(); return sendJson(res, 201, { ok: true, created: made });
     } else if (resource === 'social' && action === 'return') {
       if (!['review', 'approved', 'scheduled'].includes(item.status)) return sendJson(res, 400, { errors: ['الرفض من بانتظار الاعتماد أو المعتمد أو المجدول فقط.'] });
       item.status = 'drafting'; item.reviewNote = String(body.note || '').slice(0, 1000);
       item.approvedBy = null; item.approvedAt = null;
+    } else if (resource === 'requests' && action === 'email') {
+      const text = String(body.body || '').trim();
+      if (!text) return sendJson(res, 400, { errors: ['نص الرسالة فارغ.'] });
+      const m = mail.mailSettings(d);
+      const subject = String(body.subject || '').trim() ||
+        `Re: ${item.ref} — waleed.in`;
+      const fullSubject = subject.includes(item.ref) ? subject : `${subject} [${item.ref}]`;
+      const r = await mail.sendMail(d, { from: m.customerFrom || m.from, to: item.email,
+        subject: fullSubject, text, replyTo: m.inboundAddress || m.replyTo || undefined });
+      item.messages = item.messages || [];
+      const msg = { id: store.id(), direction: 'out', from: m.customerFrom || m.from,
+        to: item.email, subject: fullSubject, body: text,
+        providerId: r.providerId || '', status: r.ok ? 'sent' : 'failed',
+        error: r.error || '', at: new Date().toISOString() };
+      item.messages.push(msg);
+      recordMailEvent(d, { type: r.ok ? 'email.sent' : 'email.failed', to: item.email,
+        subject: fullSubject, providerId: msg.providerId, requestRef: item.ref, error: msg.error });
+      if (r.ok && item.status === 'new') item.status = 'replied';
+      if (!r.ok) notify(d, { type: 'mail.failure', title: 'فشل بريد إلى صاحب طلب ' + item.ref,
+        body: r.error, href: '#/requests/' + item.id });
+      store.save();
+      return r.ok ? sendJson(res, 201, { ok: true, message: msg, request: item })
+        : sendJson(res, 502, { ok: false, errors: [r.error], message: msg });
     } else if (resource === 'requests' && action === 'notes') {
       if (!body.body || !String(body.body).trim()) return sendJson(res, 400, { errors: ['الملاحظة فارغة.'] });
       item.notes = item.notes || [];
@@ -544,7 +732,15 @@ async function adminApi(req, res, url) {
     if (resource === 'social' && ['approved', 'scheduled', 'published_simulated'].includes(merged.status) && merged.status !== item.status) {
       return sendJson(res, 400, { errors: ['الاعتماد والجدولة والنشر من طابور السوشال، لا من التحرير.'] });
     }
-    Object.assign(item, merged); store.save();
+    const wasStatus = item.status;
+    Object.assign(item, merged);
+    if (merged.status === 'review' && wasStatus !== 'review' &&
+        (resource === 'articles' || resource === 'social'))
+      notify(d, { type: 'content.review',
+        title: resource === 'articles' ? 'مقال ينتظر اعتمادك' : 'منشور ينتظر اعتمادك',
+        body: String(item.title || item.text || '').slice(0, 120),
+        href: resource === 'articles' ? '#/blog' : '#/social' });
+    store.save();
     return sendJson(res, 200, item);
   }
   if (req.method === 'DELETE') {
@@ -565,7 +761,7 @@ function loginPage(error = '') {
 <label class="f">المستخدم<input name="user" autocomplete="username" required></label>
 <label class="f">كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label>
 <p class="login-err">${esc(error)}</p>
-<button class="btn brass" type="submit" style="width:100%">دخول</button>
+<button class="btn accent" type="submit" style="width:100%">دخول</button>
 </form></div></body></html>`;
 }
 function adminShell() {
@@ -631,6 +827,53 @@ function legacyRedirect(pathname) {
   return null;
 }
 
+/* Resend webhook (Orbit pattern): Svix-signed when a secret is set —
+   bad signature is rejected. Delivery events update the request
+   message status; email.received appends the reply to the matching
+   request (ref in subject or in the to address). */
+async function resendWebhook(req, res) {
+  const raw = await readRaw(req);
+  const d = db();
+  const secret = mail.decryptSecret(mail.mailSettings(d).webhookSecretEnc);
+  if (secret && !mail.verifySvix(secret, req.headers, raw))
+    return sendJson(res, 401, { error: 'bad signature' });
+  let payload; try { payload = JSON.parse(raw || '{}'); } catch { return sendJson(res, 400, { error: 'bad json' }); }
+  const type = String(payload.type || '');
+  const data = payload.data || {};
+  const toList = Array.isArray(data.to) ? data.to : [data.to].filter(Boolean);
+  const subject = String(data.subject || '');
+  const refMatch = (subject + ' ' + toList.join(' ')).match(/W-\d+/);
+  const ref = refMatch ? refMatch[0] : '';
+  const request = ref ? d.requests.find(r => r.ref === ref) : null;
+  recordMailEvent(d, { type: type || 'unknown', providerId: data.email_id || data.id || '',
+    to: toList.join(', '), from: String(data.from || ''), subject, requestRef: ref });
+  const STATUS = { 'email.sent': 'sent', 'email.delivered': 'delivered',
+    'email.opened': 'opened', 'email.clicked': 'clicked', 'email.bounced': 'bounced',
+    'email.complained': 'complained', 'email.failed': 'failed',
+    'email.delivery_delayed': 'delayed', 'email.suppressed': 'suppressed' };
+  if (STATUS[type] && (data.email_id || data.id)) {
+    for (const r of d.requests) for (const msg of r.messages || [])
+      if (msg.providerId && msg.providerId === (data.email_id || data.id)) msg.status = STATUS[type];
+    if (['bounced', 'complained', 'failed', 'suppressed'].includes(STATUS[type]))
+      notify(d, { type: 'mail.failure', title: 'مشكلة في تسليم بريد',
+        body: `${type} — ${toList.join(', ')} ${subject}`.slice(0, 200), href: '#/settings/email' });
+  }
+  if (type === 'email.received' && request) {
+    const text = String(data.text || data.body ||
+      String(data.html || '').replace(/<[^>]+>/g, ' ')).trim().slice(0, 20000);
+    request.messages = request.messages || [];
+    request.messages.push({ id: store.id(), direction: 'in',
+      from: String(data.from || ''), to: toList.join(', '), subject,
+      body: text, providerId: data.email_id || data.id || '',
+      status: 'received', error: '', at: new Date().toISOString() });
+    if (request.status === 'replied' || request.status === 'closed') request.status = 'reviewing';
+    notify(d, { type: 'request.reply', title: 'رد جديد على طلب ' + request.ref,
+      body: text.slice(0, 120), href: '#/requests/' + request.id });
+  }
+  store.save();
+  return sendJson(res, 200, { ok: true, matched: !!request });
+}
+
 async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const pathname = decodeURIComponent(url.pathname);
@@ -667,6 +910,8 @@ async function handle(req, res) {
       return mcp.handle(req, res, url, { readBody, sendJson, createRequest,
         publishGate: articlePublishGate, siteUrl: SITE_URL });
     }
+
+    if (pathname === '/api/webhooks/resend' && req.method === 'POST') return resendWebhook(req, res);
 
     /* public APIs */
     if (pathname === '/api/contact' && req.method === 'POST') {
@@ -773,7 +1018,12 @@ async function handle(req, res) {
         let ref = '';
         if (req.headers.referer) { const h = new URL(req.headers.referer).hostname; if (h && !h.includes('waleed.in') && h !== 'localhost') ref = h; }
         d.pageEvents = d.pageEvents || [];
-        d.pageEvents.push({ path: pathname, lang: m[1], ref, at: new Date().toISOString() });
+        const utm = { source: (url.searchParams.get('utm_source') || '').slice(0, 80),
+          medium: (url.searchParams.get('utm_medium') || '').slice(0, 80),
+          campaign: (url.searchParams.get('utm_campaign') || '').slice(0, 120) };
+        d.pageEvents.push({ path: pathname, lang: m[1], ref, utm,
+          refParam: (url.searchParams.get('ref') || '').slice(0, 80),
+          at: new Date().toISOString() });
         if (d.pageEvents.length > 5000) d.pageEvents = d.pageEvents.slice(-5000);
         store.save();
       } catch { /* statistics never break a page */ }
@@ -818,7 +1068,13 @@ async function handle(req, res) {
 }
 
 if (require.main === module) {
+  const tick = () => { try {
+    const summary = runDue(db(), { publishGate: articlePublishGate });
+    if (summary.articlesPublished || summary.articlesHeld || summary.socialPublished || summary.calendarSynced) store.save();
+  } catch (e) { console.error('executor', e); } };
+  tick();
+  setInterval(tick, 60000).unref();
   const server = http.createServer(handle);
   server.listen(PORT, () => console.log(`waleed.in (${process.env.NODE_ENV || 'development'}): http://localhost:${PORT}/  (admin: http://localhost:${PORT}/admin/, db: ${store.DB_FILE})`));
 }
-module.exports = { handle };
+module.exports = { handle, runDue: (d, opts) => runDue(d, { publishGate: articlePublishGate, ...opts }) };

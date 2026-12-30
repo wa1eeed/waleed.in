@@ -133,27 +133,35 @@ near-realistic, animated, 3D illustrative simulations plus a refined
 colour identity. G2 (`preview/concepts/concept-g2.html`) keeps the
 approved structure and upgrades the illustrative layer.
 
-### Colour identity — "Riyadh Midnight & Champagne"
+### Colour identity — "Riyadh Midnight & Deep Luxury Emerald"
+
+Decision (Waleed, 2026-12-30): deep luxury emerald replaces the
+orange/gold-champagne accent sitewide — buttons, highlighted headline
+words, nav CTA, links/accents, admin identity accents and the OG
+share images (photo kept). Porcelain background and midnight text
+stay. The earlier "Riyadh Midnight & Champagne" palette below in
+history is retired; no gold remains as an accent.
 
 | Colour | Hex | Role |
 | --- | --- | --- |
-| Riyadh Midnight | `#0A0F1E` | Night sky over the capital; authority, dark sections, primary text |
-| Porcelain | `#F6F4EF` | Warm light sections; calm, never clinical white |
-| Champagne | `#B98A2F` | Desert light, refined away from orange/olive; one prominent action, arcs, numerals |
-| Champagne deep | `#7C5816` | Champagne for text and the action button on light |
-| Champagne light | `#D9A94A` | Champagne on midnight |
-| Signal Emerald | `#0E9F7A` | Live/verified states only, tiny doses; never decoration |
+| Riyadh Midnight | `#0A0F1E` | Dark sections, primary text |
+| Porcelain | `#F6F4EF` | Light sections; calm, never clinical white |
+| Deep luxury emerald | `#064E3B` | The one accent: actions, arcs, numerals, highlighted words |
+| Emerald ink | `#04402F` | Emerald text/labels and buttons on light |
+| Emerald mid | `#065F46` | Decorative/live emerald, globe arcs |
+| Emerald light | `#34D399` | Emerald on midnight (dark sections, admin sidebar) |
+| Emerald soft | `#D9EDE3` | Selection, hover tints |
 | Body grey | `#3E465C` | Secondary text on porcelain |
 | Mist | `#A8AFC2` | Secondary text on midnight |
 
-Usage rules: near-monochrome discipline — tint means interactivity
-or live state, nothing else; one champagne action per view; emerald
-only where something is live or verified; glass only on the floating
-controls. Measured contrast: midnight on porcelain 17.37:1, body
-grey on porcelain 8.55:1, mist on midnight 8.71:1, champagne light on
-midnight 8.84:1, white on champagne deep 6.43:1, midnight on
-champagne 6.13:1, champagne deep on porcelain 5.85:1 (semibold
-labels/eyebrows). Raw champagne `#B98A2F` is never body text.
+Measured contrast (WCAG relative luminance, asserted in tests):
+emerald `#064E3B` on porcelain 8.84:1, white on emerald 9.72:1,
+emerald ink on porcelain 10.74:1, emerald light on midnight 9.93:1 —
+all body/button pairings ≥ 7:1 on light and dark. Warning amber in
+the admin stays semantic (demo/warning flags), never an accent.
+
+Public main-nav brand link reads «الرئيسية» / "Home" and leads home
+(Waleed, 2026-12-30); his name remains the hero name and site name.
 
 ### Simulation rules
 
@@ -169,7 +177,7 @@ labels/eyebrows). Raw champagne `#B98A2F` is never body text.
 - Hero globe: Three.js 0.188.0 (MIT), vendored as a tree-shaken
   bundle of the used exports (`public/js/vendor/three.module.min.js`,
   ~554KB, ~138KB gzip) — dotted sphere with a porcelain occluder for
-  depth, champagne arcs Riyadh → Dubai/London/Frankfurt/Cairo/
+  depth, emerald arcs Riyadh → Dubai/London/Frankfurt/Cairo/
   Mumbai/Singapore/New York with travelling pulses, emerald Riyadh
   node, slow rotation with subtle scroll acceleration, pointer
   parallax, own RAF loop only while visible, DPR capped at 1.8.
@@ -181,7 +189,7 @@ labels/eyebrows). Raw champagne `#B98A2F` is never body text.
   verified standalone (globe renders, zero console errors).
 
 ## 2.0.0 — G2 applied site-wide
-Riyadh Midnight & Champagne identity, Liquid Glass floating nav/island,
+Riyadh Midnight identity (emerald accent since 2026-12-30), Liquid Glass floating nav/island,
 Apple scroll choreography on every page; GSAP 3.15.1 + ScrollTrigger +
 SplitText, Lenis 1.3.30, Three.js 0.188 globe with 2D fallback.
 Each capability engine carries a near-realistic animated simulation
@@ -194,7 +202,7 @@ Contrast: body 17.37:1, secondary 9.20:1 (browser-measured).
 
 Calm, heavy, physical motion from the VBASE living-page principles
 (public reading, own code): breathing signal dot, globe breathing
-and pointer lean, expertise tile lean with champagne light, staggered
+and pointer lean, expertise tile lean with emerald light, staggered
 agent terminal, lit-window closing grid, press 100ms / return
 400-500ms. Reduced motion disables all. Project stack cards
 unchanged. Full record: `docs/LIVING-LAYER.md`.

@@ -32,7 +32,7 @@ handled", calm and formal, no mascot.
 ## Where applied
 - Kicker signal dot breathing 4.6s site-wide; island dot same rhythm.
 - Hero globe slow breathing + pointer lean a few px.
-- Engine tiles lean toward pointer, champagne light follows, sim wakes.
+- Engine tiles lean toward pointer, emerald light follows, sim wakes.
 - Proof/article cards spring lift; door buttons slide; button press timing.
 - Agent terminal lines arrive staggered, caret blinks; blog empty-state
   pills stagger in.

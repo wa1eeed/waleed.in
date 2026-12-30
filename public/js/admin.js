@@ -40,7 +40,7 @@ const tag = (map, k) => { const [label, cls] = map[k] || [k, '']; return `<span 
 const options = (map, sel) => Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(Array.isArray(v) ? v[0] : v)}</option>`).join('');
 const demoTag = x => x && x.demo ? ' <span class="tag warn">تجريبي</span>' : '';
 
-let state = { requestsNew: 0, reviewCount: 0 };
+let state = { requestsNew: 0, reviewCount: 0, notificationsUnread: 0 };
 const view = () => $('#view');
 
 function toast(text, ok = true) {
@@ -57,13 +57,14 @@ const NAV = [
   ['المحتوى', [['calendar', 'تقويم المحتوى'], ['blog', 'المدونة'], ['social', 'السوشال ميديا'], ['media', 'مكتبة الصور والمقاطع']]],
   ['الطلبات', [['requests', 'الطلبات والاستفسارات']]],
   ['التسويق', [['analytics', 'التحليلات'], ['statistics', 'الإحصائيات']]],
-  ['النظام', [['ai', 'الذكاء الاصطناعي والربط'], ['settings', 'الإعدادات']]]
+  ['النظام', [['notifications', 'الإشعارات'], ['ai', 'الذكاء الاصطناعي والربط'], ['settings', 'الإعدادات']]]
 ];
 function shell(active, title, sub, actionsHtml = '') {
   const nav = NAV.map(([group, links]) =>
     (group ? `<div class="snav-h">${group}</div>` : '') + links.map(([k, label]) =>
       `<a href="#/${k}" class="${active === k ? 'active' : ''}">${label}` +
       (k === 'requests' && state.requestsNew ? `<span class="badge">${state.requestsNew}</span>` : '') +
+      (k === 'notifications' && state.notificationsUnread ? `<span class="badge">${state.notificationsUnread}</span>` : '') +
       ((k === 'blog' || k === 'social') && state.reviewCount ? `<span class="badge soft">${state.reviewCount}</span>` : '') +
       `</a>`).join('')).join('');
   $('#app').innerHTML = `<div class="shell">
@@ -71,13 +72,13 @@ function shell(active, title, sub, actionsHtml = '') {
       <div class="brand">وليد الحربي<small>waleed.in · لوحة الإدارة</small></div>
       <nav aria-label="القائمة الرئيسية">${nav}</nav>
       <div class="spacer"></div>
-      <p class="preview-flag">معاينة محلية: لا نشر حقيقي ولا ربط منصات ولا بريد يخرج من هنا.</p>
+      <p class="preview-flag">النشر في السوشال محاكاة معلّمة حتى ربط المنصات؛ البريد عبر Resend عند ضبطه في الإعدادات.</p>
       <div class="row"><a class="btn sm" href="/en/" target="_blank" rel="noopener">الموقع</a>
       <button class="btn sm" id="logout" type="button">خروج</button></div>
     </aside>
     <div class="main">
       <div class="page-head"><div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
-      <div class="row">${actionsHtml}</div></div>
+      <div class="row">${actionsHtml}<a class="btn sm" href="#/notifications" aria-label="الإشعارات" title="الإشعارات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${state.notificationsUnread ? `<span class="badge" style="background:var(--emerald-lux);border-radius:999px;padding:0 8px;font-weight:800">${state.notificationsUnread}</span>` : ''}</a></div></div>
       <div id="view"><p class="muted">جارٍ التحميل…</p></div>
     </div></div>`;
   $('#logout').onclick = async () => { await api('POST', '/logout'); location.href = '/admin/login'; };
@@ -111,13 +112,14 @@ async function viewOverview() {
     </div>
     <div class="grid c2">
       <div class="card"><h2>ينتظر اعتمادك</h2>
-        ${art.filter(a => a.status === 'review').map(a => `<p class="row"><span class="tag">مقال</span><span style="flex:1">${esc(a.title)}</span><a class="btn sm brass" href="#/blog">مراجعة</a></p>`).join('')}
-        ${soc.filter(p => p.status === 'review').map(p => `<p class="row"><span class="tag">${esc(CHANNELS[p.channel])}</span><span style="flex:1">${esc(p.text.slice(0, 90))}…</span><a class="btn sm brass" href="#/social">مراجعة</a></p>`).join('')}
+        ${art.filter(a => a.status === 'review').map(a => `<p class="row"><span class="tag">مقال</span><span style="flex:1">${esc(a.title)}</span><a class="btn sm accent" href="#/blog">مراجعة</a></p>`).join('')}
+        ${soc.filter(p => p.status === 'review').map(p => `<p class="row"><span class="tag">${esc(CHANNELS[p.channel])}</span><span style="flex:1">${esc(p.text.slice(0, 90))}…</span><a class="btn sm accent" href="#/social">مراجعة</a></p>`).join('')}
         ${waiting ? '' : '<div class="empty">لا شيء بانتظار الاعتماد. المسودات التجريبية في المدونة جاهزة لمراجعتك.</div>'}
       </div>
       <div class="card"><h2>حالة الربط</h2>
         <p class="row"><span style="flex:1">MCP العام (وجه الوكلاء)</span>${sys.mcp.publicEnabled ? '<span class="tag ok">يعمل</span>' : '<span class="tag bad">متوقف</span>'}</p>
         <p class="row"><span style="flex:1">MCP الخاص (النشر والإدارة)</span>${sys.mcp.privateTokenConfigured ? '<span class="tag ok">يعمل</span>' : '<span class="tag warn">يحتاج انتباهك: التوكن غير مضبوط في البيئة</span>'}</p>
+        <p class="row"><span style="flex:1">البريد (Resend)</span>${sys.mail && sys.mail.configured ? '<span class="tag ok">يعمل</span>' : '<span class="tag warn">يحتاج ضبط</span>'}</p>
         <p class="row"><span style="flex:1">قنوات السوشال</span><span class="tag warn">لم تُربط بعد</span></p>
         <p><a class="btn sm" href="#/ai">فتح صفحة الربط</a></p>
       </div>
@@ -139,7 +141,7 @@ const sameDay = (a, b) => a.toDateString() === b.toDateString();
 
 async function viewCalendar() {
   shell('calendar', 'تقويم المحتوى', 'فكرة ← كتابة ← اعتمادك ← جدولة ← نشر',
-    `<button class="btn brass" id="cal-new" type="button">+ إضافة</button>`);
+    `<button class="btn accent" id="cal-new" type="button">+ إضافة</button>`);
   const [items, settings] = await Promise.all([api('GET', '/calendar'), api('GET', '/settings')]);
   const show = x => !calOnly || x.channel === calOnly;
   const visible = items.filter(show);
@@ -287,7 +289,7 @@ function calForm(item, isNew = false) {
       </div>
       <label class="f">الزاوية والملاحظات<textarea name="notes" rows="3">${esc(item?.notes || '')}</textarea></label>
       <p class="msg"></p>
-      <div class="row"><button class="btn brass" type="submit">حفظ</button>
+      <div class="row"><button class="btn accent" type="submit">حفظ</button>
       ${item?.id ? `<button class="btn" type="button" id="cal-advance">تقديم الحالة ←</button>
       <button class="btn danger" type="button" id="cal-del">حذف من الخطة</button>` : ''}
       <span class="spacer"></span><button class="btn" type="button" id="cal-close">إغلاق</button></div>
@@ -317,7 +319,7 @@ async function viewBlog() {
   const tab = tabOf();
   shell('blog', 'المدونة', 'مقالات الرأي والمعرفة — مسودة ← اعتمادك ← جدولة أو نشر، وبوابة SEO/AEO قبل النشر',
     `<button class="btn" id="art-topic" type="button">+ إضافة موضوع</button>
-     <button class="btn brass" id="art-new" type="button">أكتب مقالاً بنفسي</button>`);
+     <button class="btn accent" id="art-new" type="button">أكتب مقالاً بنفسي</button>`);
   const [arts, soc, settings] = await Promise.all([api('GET', '/articles'), api('GET', '/social'), api('GET', '/settings')]);
   const review = arts.filter(a => a.status === 'review');
   $('#art-new').onclick = () => articleForm(null);
@@ -344,7 +346,7 @@ async function viewBlog() {
         return `<div class="ct-row"><div class="ct-row-d"><bdi>${fmtDate(a.publishedAt)}</bdi></div>
           <div class="ct-row-m"><b>${esc(a.title)}</b>
           <div class="row">${mine.map(p => `<span class="tag">${esc(CHANNELS[p.channel])}</span>${tag(SOC_ST, p.status)}`).join(' ') || '<span class="tag">في الانتظار</span>'}</div></div>
-          <div class="row"><button class="btn sm brass" type="button" data-share="${a.id}">مشاركة في السوشال</button></div></div>`;
+          <div class="row"><button class="btn sm accent" type="button" data-share="${a.id}">مشاركة في السوشال</button></div></div>`;
       }).join('')}</div>` : '<p class="muted">لا مقالات منشورة بعد. انشر مقالاً من تبويب المقالات وستظهر مشاركته هنا.</p>'}
       <p class="msg" id="share-msg"></p></section>`;
     $$('[data-share]').forEach(b => b.onclick = async () => {
@@ -380,12 +382,12 @@ async function viewBlog() {
       <p>${esc(a.answerSummary || a.summary || '')}</p>
       <div class="row">
         <button class="btn sm" type="button" data-edit="${a.id}">تعديل</button>
-        <button class="btn sm brass" type="button" data-approve="${a.id}">اعتماد</button>
+        <button class="btn sm accent" type="button" data-approve="${a.id}">اعتماد</button>
         <button class="btn sm" type="button" data-return="${a.id}">إعادة بملاحظة</button>
       </div></div></section>`).join('')}
     <section class="card"><div class="row"><h2 style="flex:1">الخطة والمجدول</h2>
       <button class="btn sm" type="button" id="plan-write">أكتب مقالاً بنفسي</button>
-      <button class="btn sm brass" type="button" id="plan-topic">+ إضافة موضوع</button></div>
+      <button class="btn sm accent" type="button" id="plan-topic">+ إضافة موضوع</button></div>
       ${plan.length ? `<div class="ct-list">${plan.map(row).join('')}</div>`
         : '<p class="muted">الخطة فارغة. أضف مواضيع أو اكتب مقالاً بنفسك.</p>'}</section>
     <section class="card"><h2>المنشور (${num(pub.length)})</h2>
@@ -412,7 +414,7 @@ function returnDialog(title, hint, onSend) {
   const d = dialog(`<h2>${esc(title)}</h2><p class="small muted">${esc(hint)}</p>
     <form id="ret-form"><label class="f">الملاحظة<textarea name="note" rows="4" required
       placeholder="مثلاً: المقدمة طويلة، وأضف مثالاً عملياً."></textarea></label>
-    <div class="row"><button class="btn brass" type="submit">إرسال</button>
+    <div class="row"><button class="btn accent" type="submit">إرسال</button>
     <span class="spacer"></span><button class="btn" type="button" id="ret-close">إغلاق</button></div></form>`);
   $('#ret-close', d).onclick = () => d.close();
   $('#ret-form', d).onsubmit = async ev => { ev.preventDefault(); await onSend(new FormData(ev.target).get('note')); d.close(); };
@@ -433,7 +435,7 @@ function streamSettingsCard(key, settings) {
         <label class="f">متى يبدأ التجهيز؟ (توقيت الرياض)<input name="time" type="time" value="${esc(s.time || '09:00')}"></label>
       </div>
       <p class="msg"></p>
-      <button class="btn brass" type="submit">حفظ المواعيد</button>
+      <button class="btn accent" type="submit">حفظ المواعيد</button>
       <a class="btn" href="#/settings/publishing">كل إعدادات النشر</a>
     </form></section>`;
 }
@@ -492,7 +494,7 @@ function articleForm(a) {
       <small>يلزم سؤالان على الأقل قبل النشر.</small></label>
       <div class="readiness" id="readiness"></div>
       <p class="msg"></p>
-      <div class="row"><button class="btn brass" type="submit">حفظ</button>
+      <div class="row"><button class="btn accent" type="submit">حفظ</button>
       ${a ? '<button class="btn danger" type="button" id="art-del">حذف</button>' : ''}
       <span class="spacer"></span><button class="btn" type="button" id="art-close">إغلاق</button></div>
     </form>`);
@@ -549,7 +551,7 @@ function postDialog(p, refresh) {
       </div>
       <p class="msg"></p>
       <div class="row">
-        <button class="btn brass" type="submit">حفظ</button>
+        <button class="btn accent" type="submit">حفظ</button>
         ${p.status === 'review' ? '<button class="btn primary" type="button" data-act="approve">اعتماد</button>' : ''}
         ${p.status === 'approved' ? '<button class="btn primary" type="button" data-act="schedule">جدولة</button>' : ''}
         ${p.status === 'scheduled' ? '<button class="btn primary" type="button" data-act="publish-simulated">نشر (محاكاة معاينة)</button>' : ''}
@@ -596,7 +598,7 @@ function socialForm(p) { /* new post enters the approval queue as review */
       <label class="f">نسخة إنستغرام<textarea name="vinstagram" rows="2" dir="auto"></textarea></label>
       <p class="small muted">يدخل المنشور حالة «ينتظر اعتمادك» مباشرة؛ الاعتماد والجدولة والنشر من الجدول.</p>
       <p class="msg"></p>
-      <div class="row"><button class="btn brass" type="submit">إرسال للاعتماد</button>
+      <div class="row"><button class="btn accent" type="submit">إرسال للاعتماد</button>
       <span class="spacer"></span><button class="btn" type="button" id="soc-close">إغلاق</button></div>
     </form>`);
   $('#soc-close', d).onclick = () => d.close();
@@ -614,7 +616,7 @@ function socialForm(p) { /* new post enters the approval queue as review */
 async function viewSocial() {
   const tab = tabOf();
   shell('social', 'السوشال ميديا', 'لا شيء يُنشر تلقائياً دون اعتمادك — وفي المعاينة النشر محاكاة مُعلّمة',
-    `<button class="btn brass" id="soc-new" type="button">+ منشور جديد</button>`);
+    `<button class="btn accent" id="soc-new" type="button">+ منشور جديد</button>`);
   const [posts, cal, settings] = await Promise.all([api('GET', '/social'), api('GET', '/calendar'), api('GET', '/settings')]);
   $('#soc-new').onclick = () => socialForm(null);
   const head = howStrip('المواضيع المخططة تُنفَّذ أولاً، وكل منشور يصلك للاعتماد قبل جدولة أو نشر. القنوات غير مربوطة في المعاينة؛ الربط الحقيقي خطوة لاحقة بمفاتيح في بيئة الاستضافة لا في الكود.')
@@ -645,7 +647,7 @@ async function viewSocial() {
   view().innerHTML = head + `
     <section class="card"><div class="row"><div style="flex:1"><h2>خطة مواضيع السوشال</h2>
       <p class="small muted">تُنفَّذ هذه المواضيع أولاً في أيامها، قبل ابتكار مواضيع جديدة. تظهر أيضاً في تقويم المحتوى.</p></div>
-      <button class="btn sm brass" type="button" id="plan-add">+ إضافة موضوع</button></div>
+      <button class="btn sm accent" type="button" id="plan-add">+ إضافة موضوع</button></div>
       ${plan.length ? `<div class="ct-list">${plan.map(x => `<div class="ct-row">
         <div class="ct-row-d"><bdi>${x.date ? fmtDay(x.date) : 'بلا موعد'}</bdi></div>
         <div class="ct-row-m"><b>${esc(x.titleAr || x.title)}</b>
@@ -681,26 +683,31 @@ async function viewSocial() {
 const barRows = (rows, max) => rows.map(x => `<div class="bar-row"><span>${esc(x.name)}</span>
   <span class="bar"><i style="width:${max ? Math.round(x.visits / max * 100) : 0}%"></i></span>
   <span class="mono">${num(x.visits)}</span></div>`).join('');
+let anaDays = 30;
 async function viewAnalytics() {
-  shell('analytics', 'التحليلات', 'الزيارات لحظة بلحظة من قياس محلي حقيقي: الصفحة واللغة ومصدر الإحالة فقط، بلا IP ولا بصمة جهاز');
-  const s = await api('GET', '/statistics');
+  shell('analytics', 'التحليلات', 'الزيارات لحظة بلحظة من قياس محلي حقيقي: الصفحة واللغة ومصدر الإحالة وUTM فقط، بلا IP ولا بصمة جهاز');
+  const s = await api('GET', '/statistics?days=' + anaDays);
   const r = s.real;
-  const maxDay = Math.max(1, ...r.days14.map(d => d.views));
+  const series = r.days || r.days14;
+  const maxDay = Math.max(1, ...series.map(d => d.views));
+  const j = r.journey || { paths: [], entries: [] };
   view().innerHTML = `
+    <div class="chips" role="group" aria-label="الفترة">${[7, 14, 30].map(d =>
+      `<button type="button" class="chip ${anaDays === d ? 'active' : ''}" data-days="${d}">آخر ${d} يوماً</button>`).join('')}</div>
     <div class="grid c4">
-      <div class="card kpi"><strong data-kpi="pageviews-real">${num(r.pageViews30d)}</strong><span>مشاهدة صفحة حقيقية (30 يوماً)</span></div>
+      <div class="card kpi"><strong data-kpi="pageviews-real">${num(r.pageViews30d)}</strong><span>مشاهدة صفحة حقيقية (آخر ${anaDays} يوماً)</span></div>
       <div class="card kpi"><strong>${num(r.pageViewsTotal)}</strong><span>مشاهدات منذ بدء القياس المحلي</span></div>
       <div class="card kpi"><strong>${num(r.topPages.length)}</strong><span>صفحة زارها أحد</span></div>
       <div class="card kpi"><strong>${num(s.requestsTotal)}</strong><span>طلبات في الصندوق</span></div>
     </div>
-    <section class="card"><h2>مشاهدات آخر 14 يوماً</h2>
-      <div class="day-chart">${r.days14.map(d => `<div class="day-col" title="${d.day}: ${d.views}">
+    <section class="card"><h2>مشاهدات آخر ${anaDays} يوماً</h2>
+      <div class="day-chart">${series.map(d => `<div class="day-col" title="${d.day}: ${d.views}">
         <i style="height:${Math.max(3, Math.round(d.views / maxDay * 100))}%"></i>
         <span>${Number(d.day.slice(8))}</span></div>`).join('')}</div>
       ${r.pageViewsTotal ? '' : '<p class="muted">لا بيانات بعد. تصفّح الموقع العام وستظهر المشاهدات هنا فوراً.</p>'}
     </section>
     <div class="grid c2">
-      <section class="card"><h2>أداء الصفحات (آخر 30 يوماً)</h2>
+      <section class="card"><h2>أداء الصفحات (آخر ${anaDays} يوماً)</h2>
         ${r.topPages.length ? `<div class="table-wrap"><table><thead><tr><th>الصفحة</th><th>المشاهدات</th></tr></thead>
         <tbody>${r.topPages.map(p => `<tr><td class="mono" dir="ltr">${esc(p.path)}</td><td class="mono">${num(p.views)}</td></tr>`).join('')}</tbody></table></div>`
         : '<p class="muted">لا بيانات بعد.</p>'}</section>
@@ -708,6 +715,19 @@ async function viewAnalytics() {
         ${r.sources.length ? barRows(r.sources, Math.max(...r.sources.map(x => x.visits))) : '<p class="muted">لا بيانات بعد.</p>'}
         <p class="small muted">المصدر هو نطاق الموقع المُحيل فقط؛ الزيارة المباشرة تظهر Direct.</p></section>
     </div>
+    <section class="card ct-review"><h2>رحلة الزائر</h2>
+      <p class="small muted">${esc(j.note || '')} أكثر مسار: صفحة الدخول ثم الصفحة التالية.</p>
+      ${j.paths.length ? `<div class="ct-list">${j.paths.slice(0, 10).map(x => `<div class="ct-row">
+        <div class="ct-row-m"><span class="mono" dir="ltr">${esc(x.from)}</span> ← <span class="mono" dir="ltr">${esc(x.to)}</span></div>
+        <span class="tag ok">${num(x.visits)}</span></div>`).join('')}</div>`
+      : '<p class="muted">لا رحلات بعد. تصفّح صفحتين متتاليتين في الموقع وستظهر هنا.</p>'}
+      ${j.entries.length ? `<p class="small muted">صفحات الدخول: ${j.entries.map(e => `<span class="mono" dir="ltr">${esc(e.path)}</span> (${num(e.visits)})`).join(' · ')}</p>` : ''}
+    </section>
+    <section class="card"><h2>الإسناد والحملات (UTM)</h2>
+      ${(r.attribution || []).length ? `<div class="table-wrap"><table><thead><tr><th>المصدر</th><th>الوسيط</th><th>الحملة</th><th>الزيارات</th></tr></thead>
+      <tbody>${r.attribution.map(a => `<tr><td dir="ltr">${esc(a.source)}</td><td dir="ltr">${esc(a.medium || '—')}</td><td dir="ltr">${esc(a.campaign || '—')}</td><td class="mono">${num(a.visits)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="muted">لا بيانات إسناد بعد. الروابط بـ utm_source وutm_medium وutm_campaign تظهر هنا.</p>'}
+    </section>
     <span class="demo-flag">بيانات تجريبية (Demo) أدناه — للمعاينة فقط، تُستبدل بقياس حقيقي بعد الإطلاق</span>
     <div class="grid c4">
       <div class="card kpi"><strong data-kpi="visits">${num(s.visits30d)}</strong><span>زيارة تجريبية (30 يوماً)</span></div>
@@ -721,6 +741,7 @@ async function viewAnalytics() {
         <thead><tr><th>الصفحة</th><th>المشاهدات</th></tr></thead>
         <tbody>${s.topPages.map(p => `<tr><td class="mono" dir="ltr">${esc(p.path)}</td><td class="mono">${num(p.views)}</td></tr>`).join('')}</tbody></table></div></section>
     </div>`;
+  $$('[data-days]').forEach(b => b.onclick = () => { anaDays = Number(b.dataset.days); viewAnalytics(); });
 }
 async function viewStatistics() {
   shell('statistics', 'الإحصائيات', 'أداء المحتوى والطلبات من بيانات اللوحة الحقيقية؛ أرقام الزيارات في صفحة التحليلات');
@@ -807,15 +828,29 @@ async function viewRequestDetail(id) {
           <dt>المصدر</dt><dd>${esc(r.source || 'نموذج التواصل')}</dd>
         </dl>
         <h3 style="margin-top:16px">الرسالة</h3><p>${esc(r.message)}</p>
-        <p class="row"><a class="btn sm brass" href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Re: ' + r.ref + ' — waleed.in')}">الرد بالبريد</a></p>
+        <p class="row"><a class="btn sm" href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Re: ' + r.ref + ' — waleed.in')}">الرد من بريدك</a></p>
+        <h3 style="margin-top:16px">المراسلات بالبريد</h3>
+        <div id="thread">${(r.messages || []).map(m => `<div class="note">
+          <b>${m.direction === 'in' ? 'رد صاحب الطلب' : 'رسالتك'}</b>
+          <span class="tag ${m.status === 'delivered' || m.status === 'opened' || m.status === 'clicked' || m.status === 'received' ? 'ok' : m.status === 'failed' || m.status === 'bounced' ? 'bad' : 'info'}">${esc({ sent: 'أُرسلت', delivered: 'وصلت', opened: 'فُتحت', clicked: 'ضُغط رابطها', bounced: 'ارتدّت', failed: 'فشلت', received: 'وصلت اللوحة', delayed: 'تأخر التسليم', complained: 'عُلّمت كمزعجة', suppressed: 'محظورة' }[m.status] || m.status)}</span>
+          <span class="muted small mono">${fmtDate(m.at)}</span>
+          <div class="small muted" dir="auto">${esc(m.subject || '')}</div>
+          <p dir="auto">${esc(m.body || '')}</p>
+          ${m.error ? `<p class="msg err small">${esc(m.error)}</p>` : ''}</div>`).join('')
+          || '<p class="muted">لا مراسلات بعد. راسل صاحب الطلب من هنا ورده يظهر في هذا الخيط عند ضبط البريد.</p>'}</div>
+        <label class="f">موضوع الرسالة<input id="mail-subject" value="Re: ${esc(r.ref)} — waleed.in" dir="ltr"></label>
+        <label class="f">نص الرسالة<textarea id="mail-body" rows="5" dir="auto" placeholder="اكتب ردك لصاحب الطلب"></textarea></label>
+        <div class="row"><button class="btn accent" id="mail-send" type="button">إرسال بالبريد عبر Resend</button>
+        <a class="btn sm" href="#/settings/email">إعدادات البريد</a></div>
+        <p class="msg" id="mail-msg"></p>
       </div>
       <div>
         <div class="card"><h2>الحالة</h2>
           <label class="f">حالة الطلب<select id="req-status">${options(REQ_ST, r.status)}</select></label>
-          <div class="row"><button class="btn brass" id="req-save" type="button">حفظ الحالة</button>
+          <div class="row"><button class="btn accent" id="req-save" type="button">حفظ الحالة</button>
           <button class="btn" id="req-archive" type="button">أرشفة</button></div>
           <p class="msg" id="req-msg"></p>
-          <p class="muted small">جديد ← قيد المراجعة ← تم الرد ← مغلق أو مؤرشف. الرد نفسه من بريدك؛ لا بريد يخرج من المعاينة.</p>
+          <p class="muted small">جديد ← قيد المراجعة ← تم الرد ← مغلق أو مؤرشف. الرد من قسم المراسلات عبر Resend عند ضبطه، أو من بريدك مباشرة.</p>
         </div>
         <div class="card"><h2>ملاحظات داخلية</h2>
           <div id="notes">${(r.notes || []).map(n => `<div class="note">${esc(n.body)}<br><span class="muted small mono">${fmtDate(n.at)}</span></div>`).join('') || '<p class="muted">لا ملاحظات بعد.</p>'}</div>
@@ -830,6 +865,15 @@ async function viewRequestDetail(id) {
   };
   $('#req-save').onclick = async ev => { ev.target.disabled = true; try { await saveStatus($('#req-status').value); } catch (e) { showMsg($('#req-msg'), e.message, false); } ev.target.disabled = false; };
   $('#req-archive').onclick = async () => { await saveStatus('archived'); location.hash = '#/requests'; };
+  $('#mail-send').onclick = async ev => {
+    const body = $('#mail-body').value.trim();
+    if (!body) return showMsg($('#mail-msg'), 'اكتب نص الرسالة أولاً.', false);
+    ev.target.disabled = true;
+    try {
+      await api('POST', `/requests/${id}/email`, { subject: $('#mail-subject').value, body });
+      toast('أُرسلت الرسالة'); viewRequestDetail(id);
+    } catch (e) { showMsg($('#mail-msg'), e.message, false); ev.target.disabled = false; }
+  };
   $('#note-add').onclick = async () => {
     const body = $('#note-body').value.trim();
     if (!body) return;
@@ -838,10 +882,31 @@ async function viewRequestDetail(id) {
   };
 }
 
+/* ---------- notifications (Orbit الإشعارات) ---------- */
+async function viewNotifications() {
+  shell('notifications', 'الإشعارات', 'طلبات جديدة، محتوى ينتظر اعتمادك، نشر مجدول، وردود ومشاكل بريد',
+    `<button class="btn" id="notif-all" type="button">تعليم الكل كمقروء</button>`);
+  const data = await api('GET', '/notifications');
+  const ICON = { 'request.new': 'طلب جديد', 'request.reply': 'رد عميل', 'content.review': 'ينتظر اعتمادك',
+    'content.published': 'نُشر', 'content.problem': 'مشكلة محتوى', 'mail.failure': 'مشكلة بريد' };
+  view().innerHTML = data.items.length ? `<div class="card"><div class="ct-list">
+    ${data.items.map(n => `<div class="ct-row" style="${n.read ? 'opacity:.65' : ''}">
+      <div class="ct-row-d"><bdi>${fmtDate(n.createdAt)}</bdi></div>
+      <div class="ct-row-m"><span class="tag ${n.read ? '' : 'warn'}">${esc(ICON[n.type] || n.type)}</span>
+      <b>${esc(n.title)}</b><div class="small muted" dir="auto">${esc(n.body || '')}</div></div>
+      <div class="row">${n.href ? `<a class="btn sm accent" href="${esc(n.href)}" data-open-notif="${n.id}">فتح</a>` : ''}
+      ${n.read ? '' : `<button class="btn sm" type="button" data-read="${n.id}">مقروء</button>`}</div></div>`).join('')}
+    </div></div>` : '<div class="empty">لا إشعارات بعد. الطلبات الجديدة والمحتوى المنتظر اعتمادك يظهران هنا.</div>';
+  const mark = async id => { await api('POST', `/notifications/${id}/read`); await refreshBadge(); };
+  $$('[data-read]').forEach(b => b.onclick = async () => { await mark(b.dataset.read); viewNotifications(); });
+  $$('[data-open-notif]').forEach(a => a.onclick = () => { mark(a.dataset.openNotif); });
+  $('#notif-all').onclick = async () => { await api('POST', '/notifications/read-all'); await refreshBadge(); viewNotifications(); };
+}
+
 /* ---------- media library (NX مكتبة الصور والمقاطع) ---------- */
 async function viewMedia() {
   shell('media', 'مكتبة الصور والمقاطع', 'صور الموقع المدمجة ومرفوعاتك — انسخ الرابط لاستخدامه في مقال أو منشور',
-    `<label class="btn brass" for="media-upload">+ رفع صورة</label>
+    `<label class="btn accent" for="media-upload">+ رفع صورة</label>
      <input id="media-upload" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>`);
   const items = await api('GET', '/media');
   view().innerHTML = items.length ? `<div class="media-grid">${items.map(m => `
@@ -902,6 +967,12 @@ async function viewAi() {
           ? `المزوّد: ${esc(sys.ai.provider || '—')} · النموذج: ${esc(sys.ai.model || '—')}`
           : 'يجيب من قاعدة المعرفة المعتمدة ويرفض الالتزامات. ربط نموذج حقيقي بمفتاح في البيئة فقط.',
         '#/settings/ai', 'إعدادات الذكاء الاصطناعي')}
+      ${connCard('البريد — Resend', sys.mail && sys.mail.configured ? stOk : stWarn('أضف مفتاح Resend والمرسل'),
+        'تنبيه الطلبات الجديدة ومراسلة أصحاب الطلبات من صفحاتهم، وردودهم تصل اللوحة عبر Webhook موقّع.',
+        '#/settings/email', 'إعدادات البريد')}
+      ${connCard('مفاتيح ربط MCP', sys.mcpKeys && sys.mcpKeys.used ? stOk : (sys.mcpKeys && sys.mcpKeys.active ? '<span class="tag info">مفاتيح جاهزة، لم يتصل مساعد بعد</span>' : stOff),
+        `مفاتيح فعّالة: ${num(sys.mcpKeys ? sys.mcpKeys.active : 0)} · اتصل فعلياً: ${num(sys.mcpKeys ? sys.mcpKeys.used : 0)} · المنفّذ المثبّت: ${esc(sys.executor || 'غير مثبّت')}`,
+        '#/settings/mcp', 'مفاتيح الربط')}
       ${connCard('التعليمات المعتمدة', sys.ai.knowledgeChars ? stOk : stWarn('قاعدة المعرفة فارغة'),
         `ماذا يقول الوكيل عن وليد: الحقائق المعتمدة فقط (${num(sys.ai.knowledgeChars)} حرف).`,
         '#/settings/ai', 'تحرير المعرفة')}
@@ -911,6 +982,7 @@ async function viewAi() {
 /* ---------- settings hub (NX الإعدادات: side menu, one place) ---------- */
 const SETTINGS_NAV = [
   ['المنصة', [['general', 'عام والملف', 'حالة التركيز وبيانات التواصل وبطاقة QR وSEO']]],
+  ['البريد والإشعارات', [['email', 'البريد', 'Resend: الإرسال وتنبيه الطلبات ومراسلة العملاء وردودهم']]],
   ['الذكاء الاصطناعي', [
     ['mcp', 'إعدادات MCP والربط', 'نقاط الاتصال والأدوات وحالة التوكن'],
     ['ai', 'إعدادات الذكاء الاصطناعي', 'المعرفة المعتمدة والمزوّد والضوابط']]],
@@ -926,14 +998,30 @@ async function viewSettings(section = 'general') {
     <nav class="settings-menu" aria-label="أقسام الإعدادات">${menu}</nav>
     <div id="settings-body"></div></div>`;
   const body = $('#settings-body');
+  if (section === 'email') return settingsEmail(body);
   if (section === 'mcp') return settingsMcp(body, s, sys);
   if (section === 'ai') return settingsAi(body, s, sys);
   if (section === 'publishing') return settingsPublishing(body, s);
-  return settingsGeneral(body, s);
+  return settingsGeneral(body, s, sys);
 }
-function settingsGeneral(body, s) {
+function settingsGeneral(body, s, sys) {
   const p = s.profile;
+  const secCard = (href, title, ok, okText, missText) => `<a class="card" href="${href}" style="text-decoration:none;color:inherit;display:block">
+    <div class="row"><h3 style="flex:1;margin:0">${title}</h3>${ok ? '<span class="tag ok">جاهز</span>' : '<span class="tag warn">يحتاج ضبط</span>'}</div>
+    <p class="small muted">${ok ? okText : missText}</p></a>`;
+  const mailOk = !!(sys && sys.mail && sys.mail.configured);
+  const mcpOk = !!(sys && ((sys.mcpKeys && sys.mcpKeys.used) || sys.mcp.privateTokenConfigured));
+  const aiOk = !!(sys && sys.ai.apiKeyConfigured);
+  const pubOk = !!(s.publishing && s.publishing.executor);
   body.innerHTML = `
+    <section class="card"><h2>أقسام الإعدادات</h2>
+      <p class="small muted">كل قسم يقول وش ناقصه بعلامة واضحة، واضغطه يودّيك لصفحته.</p>
+      <div class="grid c2">
+        ${secCard('#/settings/email', 'البريد', mailOk, 'إرسال البريد مفعّل عبر Resend.', 'البريد غير مفعّل: أضف مفتاح Resend والمرسل لتصل التنبيهات.')}
+        ${secCard('#/settings/mcp', 'الربط MCP', mcpOk, 'مساعد متصل فعلياً أو توكن البيئة مضبوط.', 'لا اتصال بعد: أنشئ مفتاح ربط لكل مساعد.')}
+        ${secCard('#/settings/ai', 'الذكاء الاصطناعي', aiOk, 'مفتاح النموذج مضبوط في البيئة.', 'الوكيل يعمل بالمعاينة الحتمية حتى يُضبط مفتاح في البيئة.')}
+        ${secCard('#/settings/publishing', 'النشر والمنفّذ', pubOk, 'المنفّذ المثبّت: ' + esc(s.publishing.executor), 'ثبّت من ينفّذ العمل المجدول، وراجع مواعيد النشر.')}
+      </div></section>
     <form id="settings-form">
     <div class="card"><h2>حالة التركيز</h2>
       <p class="muted">تغيّر جملة الواجهة في الصفحة الرئيسية فوراً.</p>
@@ -1003,7 +1091,7 @@ function settingsGeneral(body, s) {
       <p class="muted small">تجاوزات المقالات (عنوان ووصف وصورة OG وrobots وcanonical) من محرر كل مقال في المدونة.</p>
     </div>
     <p class="msg" id="set-msg"></p>
-    <button class="btn brass" type="submit">حفظ الإعدادات</button>
+    <button class="btn accent" type="submit">حفظ الإعدادات</button>
     </form>`;
   $$('[data-focus]', body).forEach(b => b.onclick = () => {
     $$('[data-focus]', body).forEach(x => x.classList.remove('active'));
@@ -1038,6 +1126,112 @@ function settingsGeneral(body, s) {
     catch (e) { showMsg($('#set-msg', body), e.message, false); }
   };
 }
+/* ---------- settings: البريد (Orbit settings/email copy) ---------- */
+const MAIL_EV = { 'email.sent': 'أُرسلت', 'email.delivered': 'وصلت', 'email.opened': 'فُتحت',
+  'email.clicked': 'ضُغط رابطها', 'email.bounced': 'ارتدّت', 'email.complained': 'شكوى إزعاج',
+  'email.failed': 'فشلت', 'email.delivery_delayed': 'تأخر التسليم', 'email.suppressed': 'محظورة',
+  'email.received': 'رد وارد', 'test.sent': 'اختبار أُرسل', 'test.failed': 'اختبار فشل' };
+async function settingsEmail(body) {
+  const s = await api('GET', '/settings/mail');
+  const secretField = (name, st, ph) => `<input name="${name}" type="password" dir="ltr" autocomplete="off"
+    placeholder="${st.set ? esc(st.masked) + ' — اتركه فارغاً للإبقاء' : ph}">`;
+  body.innerHTML = `
+    <section class="card"><div class="row"><h2 style="flex:1">حالة الإرسال</h2>
+      ${s.configured ? '<span class="tag ok">مفعّل</span>' : '<span class="tag warn">غير مفعّل</span>'}</div>
+      <p class="small muted">${s.configured
+        ? 'البريد يعمل عبر Resend: تنبيهات الطلبات ومراسلة أصحاب الطلبات من صفحاتهم.'
+        : 'غير مفعّل: الإشعارات داخل اللوحة تعمل، ورسائل البريد لا تُرسل حتى تضيف مفتاح Resend والمرسل.'}
+      ${s.transport === 'stub' ? ' <span class="tag info">وضع اختبار محلي (stub): لا بريد حقيقي يخرج</span>' : ''}</p></section>
+    <form class="card" id="mail-form"><h2>مزوّد البريد: Resend</h2>
+      <ol class="small" style="line-height:1.9">
+        <li>أنشئ حساباً في Resend وأضف نطاق waleed.in وفعّل سجلات DNS التي يطلبها (SPF وDKIM).</li>
+        <li>أنشئ مفتاح API بصلاحية الإرسال فقط والصقه هنا.</li>
+        <li>احفظ، ثم اضغط «إرسال رسالة اختبار» لتصل إلى بريدك.</li></ol>
+      <label class="f">مفتاح Resend API${secretField('apiKey', s.apiKey, 're_...')}
+      <small>يُحفظ مشفّراً (AES-256-GCM) ولا يُعرض كاملاً أبداً.</small></label>
+      <div class="form-2">
+        <label class="f">المرسل<input name="from" value="${esc(s.from)}" dir="ltr" placeholder="Waleed Al Harbi <no-reply@waleed.in>">
+        <small>من نطاق موثّق في Resend.</small></label>
+        <label class="f">الرد إلى (اختياري)<input name="replyTo" value="${esc(s.replyTo)}" dir="ltr" placeholder="w@waleed.in"></label>
+      </div>
+      <p class="msg" id="mail-form-msg"></p>
+      <div class="row"><button class="btn accent" type="submit">حفظ</button>
+      <button class="btn" type="button" id="mail-test">إرسال رسالة اختبار</button>
+      ${s.apiKey.set ? '<button class="btn danger" type="button" id="mail-clear">حذف المفتاح</button>' : ''}</div>
+    </form>
+    <form class="card" id="mail-cust-form">
+      <div class="row"><h2 style="flex:1">مراسلة العملاء من صفحة الطلب</h2>
+      ${s.inboundConfigured ? '<span class="tag ok">الردود تصل اللوحة</span>' : '<span class="tag warn">استقبال الردود غير مكتمل</span>'}</div>
+      <ol class="small" style="line-height:1.9">
+        <li>المرسل للعملاء: عنوان من نطاق موثّق في Resend يظهر لصاحب الطلب.</li>
+        <li>في Resend ← Receiving: انسخ عنوان الاستقبال والصقه في «عنوان استقبال الردود».</li>
+        <li>في Resend ← Webhooks: أضف Webhook على الرابط أدناه واختر All events، ثم انسخ Signing secret والصقه هنا.</li></ol>
+      <div class="form-2">
+        <label class="f">المرسل للعملاء<input name="customerFrom" value="${esc(s.customerFrom)}" dir="ltr" placeholder="Waleed Al Harbi <hello@waleed.in>">
+        <small>إن تُرك فارغاً يُستخدم المرسل العام.</small></label>
+        <label class="f">عنوان استقبال الردود (Reply-To)<input name="inboundAddress" value="${esc(s.inboundAddress)}" dir="ltr" placeholder="requests@...resend.app"></label>
+      </div>
+      <label class="f">رابط Webhook (انسخه إلى Resend)
+        <span class="row"><input id="webhook-url" value="${esc(s.webhookUrl)}" dir="ltr" readonly style="flex:1">
+        <button class="btn sm" type="button" id="webhook-copy">نسخ</button></span></label>
+      <label class="f">Signing secret للـ Webhook${secretField('webhookSecret', s.webhookSecret, 'whsec_...')}
+      <small>يُحفظ مشفّراً، ويُرفض أي حدث غير موقّع.</small></label>
+      <p class="msg" id="mail-cust-msg"></p>
+      <div class="row"><button class="btn accent" type="submit">حفظ</button>
+      ${s.webhookSecret.set ? '<button class="btn danger" type="button" id="mail-clear-secret">حذف مفتاح التوقيع</button>' : ''}</div>
+    </form>
+    <form class="card" id="mail-notify-form"><h2>تنبيه الطلب الجديد بالبريد</h2>
+      <p class="small muted">${s.configured
+        ? 'عند وصول طلب جديد يصلك بريد فيه تفاصيل الطلب ورابطه، إضافة إلى إشعار داخل اللوحة.'
+        : 'إرسال البريد غير مضبوط بعد: تنبيه الطلب الجديد يظهر داخل اللوحة فقط.'}</p>
+      <label class="check"><input type="checkbox" name="notifyOnNewRequest" ${s.notifyOnNewRequest ? 'checked' : ''}>
+      <span>إرسال بريد عند وصول طلب جديد</span></label>
+      <label class="f">بريد التنبيه<input name="notifyEmail" value="${esc(s.notifyEmail)}" dir="ltr" placeholder="w@waleed.in"></label>
+      <p class="msg" id="mail-notify-msg"></p>
+      <button class="btn accent" type="submit">حفظ</button>
+      <a class="btn" href="#/notifications">الإشعارات داخل اللوحة</a>
+    </form>
+    <section class="card"><div class="row"><h2 style="flex:1">آخر أحداث البريد من Resend</h2>
+      ${s.events.length ? '<span class="tag ok">الـ Webhook يعمل</span>' : '<span class="tag warn">لم يصل أي حدث بعد</span>'}</div>
+      ${s.events.length ? `<div class="table-wrap"><table><thead><tr><th>الحدث</th><th>إلى / من</th><th>الموضوع</th><th>الطلب</th><th>الوقت</th></tr></thead>
+      <tbody>${s.events.map(e => `<tr><td>${esc(MAIL_EV[e.type] || e.type)}</td>
+        <td class="small mono" dir="ltr">${esc(e.to || e.from || '—')}</td>
+        <td class="small" dir="auto">${esc(e.subject || '—')}${e.error ? `<div class="msg err small">${esc(e.error)}</div>` : ''}</td>
+        <td class="mono">${esc(e.requestRef || '—')}</td><td class="small mono">${fmtDate(e.at)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="muted">بعد ضبط الـ Webhook أرسل رسالة اختبار، وستظهر أحداثها هنا.</p>'}
+    </section>`;
+  const save = async (formId, msgId) => {
+    const form = $(formId, body);
+    form.onsubmit = async ev => {
+      ev.preventDefault();
+      const f = Object.fromEntries(new FormData(ev.target).entries());
+      if (formId === '#mail-notify-form') f.notifyOnNewRequest = !!ev.target.notifyOnNewRequest.checked;
+      try { await api('PUT', '/settings/mail', f); toast('حُفظت إعدادات البريد'); settingsEmail(body); }
+      catch (e) { showMsg($(msgId, body), e.message, false); }
+    };
+  };
+  save('#mail-form', '#mail-form-msg'); save('#mail-cust-form', '#mail-cust-msg'); save('#mail-notify-form', '#mail-notify-msg');
+  $('#mail-test', body).onclick = async ev => {
+    ev.target.disabled = true;
+    try { const r = await api('POST', '/settings/mail/test', {}); toast('أُرسلت رسالة اختبار إلى ' + r.to); settingsEmail(body); }
+    catch (e) { showMsg($('#mail-form-msg', body), e.message, false); ev.target.disabled = false; }
+  };
+  const clearBtn = $('#mail-clear', body);
+  if (clearBtn) clearBtn.onclick = async () => {
+    if (!confirm('حذف مفتاح Resend؟ سيتوقف إرسال البريد.')) return;
+    await api('PUT', '/settings/mail', { clearKey: true }); toast('حُذف المفتاح'); settingsEmail(body);
+  };
+  const clearSec = $('#mail-clear-secret', body);
+  if (clearSec) clearSec.onclick = async () => {
+    if (!confirm('حذف مفتاح توقيع الـ Webhook؟ لن تُتحقق التوقيعات بعدها.')) return;
+    await api('PUT', '/settings/mail', { clearWebhookSecret: true }); toast('حُذف مفتاح التوقيع'); settingsEmail(body);
+  };
+  $('#webhook-copy', body).onclick = async () => {
+    try { await navigator.clipboard.writeText($('#webhook-url', body).value); toast('نُسخ رابط الـ Webhook'); }
+    catch { toast($('#webhook-url', body).value); }
+  };
+}
+
 function settingsMcp(body, s, sys) {
   const m = s.mcp || { publicEnabled: true, privateEnabled: true, disabledTools: [] };
   const toolRow = (t, scope) => `<label class="check tool-row">
@@ -1066,8 +1260,10 @@ function settingsMcp(body, s, sys) {
       <h3>خاصة</h3>${sys.mcp.privateTools.map(t => toolRow(t, 'خاص')).join('')}
     </section>
     <p class="msg"></p>
-    <button class="btn brass" type="submit">حفظ إعدادات MCP</button>
-    </form>`;
+    <button class="btn accent" type="submit">حفظ إعدادات MCP</button>
+    </form>
+    <div id="mcp-keys"></div>`;
+  loadMcpKeys(body);
   $('#mcp-form', body).onsubmit = async ev => {
     ev.preventDefault();
     const f = new FormData(ev.target);
@@ -1081,6 +1277,79 @@ function settingsMcp(body, s, sys) {
     } catch (e) { showMsg($('.msg', body), e.message, false); }
   };
 }
+/* MCP connector keys (Orbit pattern): one key per assistant, preset +
+   expiry + revocation, plaintext shown once, only its hash stored. */
+const MCP_CLIENT_AR = { muse: 'Muse', claude: 'Claude', chatgpt: 'ChatGPT', custom: 'مساعد آخر' };
+const MCP_PRESET_AR = { full: 'كاملة', content: 'المحتوى والمدونة والسوشال', read_only: 'قراءة فقط' };
+const MCP_PRESET_DESC = { full: 'كل أدوات MCP الخاص: محتوى وطلبات وإعدادات الحالة.',
+  content: 'المقالات والسوشال وقراءة الطلبات، بدون أدوات الإعدادات (سجل الآن وحالة التركيز).',
+  read_only: 'يقرأ الطلبات فقط ولا يغيّر شيئاً.' };
+async function loadMcpKeys(body) {
+  const box = $('#mcp-keys', body); if (!box) return;
+  const data = await api('GET', '/mcp-keys').catch(() => null);
+  if (!data) { box.innerHTML = '<div class="empty">تعذر تحميل مفاتيح الربط.</div>'; return; }
+  box.innerHTML = `
+    <section class="card"><h2>مفاتيح ربط المساعدين</h2>
+      <ol class="small" style="line-height:1.9">
+        <li>سمِّ المساعد واختر نوعه وصلاحياته.</li>
+        <li>انسخ المفتاح فور ظهوره، فلن يظهر مرة أخرى.</li>
+        <li>الصقه في صفحة الربط الآمنة عند المساعد (Bearer)، ولا ترسله في محادثة.</li></ol>
+      <p class="small muted">المنفّذ المثبّت للعمل المجدول: <b>${esc(data.executor || 'غير مثبّت')}</b> — يُضبط من <a href="#/settings/publishing">إعدادات النشر</a>، ويحدد من يستلم العمل المجدول فقط.</p>
+      <form id="key-form">
+        <div class="form-2">
+          <label class="f">نوع المساعد<select name="client">${options(MCP_CLIENT_AR, 'muse')}</select></label>
+          <label class="f">اسم الاتصال<input name="name" maxlength="80" placeholder="مثال: فارس، Claude وليد"></label>
+        </div>
+        <div class="form-2">
+          <label class="f">الصلاحيات<select name="preset" id="key-preset">${options(MCP_PRESET_AR, 'content')}</select>
+          <small id="key-preset-desc">${esc(MCP_PRESET_DESC.content)}</small></label>
+          <label class="f">انتهاء المفتاح<select name="expiryDays">
+            <option value="">بدون انتهاء</option><option value="30">30 يوماً</option>
+            <option value="90">90 يوماً</option><option value="180">180 يوماً</option><option value="365">سنة</option></select></label>
+        </div>
+        <p class="msg" id="key-msg"></p>
+        <button class="btn accent" type="submit">إنشاء الاتصال والمفتاح</button>
+      </form>
+    </section>
+    <section class="card"><h2>مساعدوك المربوطون</h2>
+      ${data.items.length ? `<div class="ct-list">${data.items.map(k => `<div class="ct-row">
+        <div class="ct-row-m"><b>${esc(k.name)}</b>
+          ${k.active ? (k.lastUsedAt ? '<span class="tag ok">مربوط</span>' : '<span class="tag info">لم يُستخدم بعد</span>')
+            : `<span class="tag bad">${k.revokedAt ? 'ملغى' : 'منتهي'}</span>`}
+          <div class="small muted">${esc(MCP_CLIENT_AR[k.client] || k.client)} · ${esc(MCP_PRESET_AR[k.preset] || k.preset)}
+          · <span class="mono" dir="ltr">${esc(k.prefix)}…</span></div>
+          <div class="small muted">${k.lastUsedAt ? 'آخر نشاط: ' + fmtDate(k.lastUsedAt) : 'لا نشاط مسجل بعد'}
+          · أُنشئ ${fmtDate(k.createdAt)} · ${k.expiresAt ? 'ينتهي ' + fmtDate(k.expiresAt) : 'بدون انتهاء'}</div></div>
+        ${k.active ? `<button class="btn sm danger" type="button" data-revoke="${k.id}">إلغاء المفتاح</button>` : ''}
+      </div>`).join('')}</div>` : '<p class="muted">لا مفاتيح بعد. أنشئ مفتاحاً لكل مساعد تربطه.</p>'}
+    </section>`;
+  $('#key-preset', box).onchange = ev => { $('#key-preset-desc', box).textContent = MCP_PRESET_DESC[ev.target.value] || ''; };
+  $('#key-form', box).onsubmit = async ev => {
+    ev.preventDefault();
+    const f = Object.fromEntries(new FormData(ev.target).entries());
+    try {
+      const r = await api('POST', '/mcp-keys', { name: f.name, client: f.client,
+        preset: f.preset, expiryDays: f.expiryDays ? Number(f.expiryDays) : null });
+      const d = dialog(`<h2>مفتاح ${esc(r.item.name)} جاهز</h2>
+        <p>انسخ الآن، فلن يظهر المفتاح مرة أخرى. عامله ككلمة مرور.</p>
+        <label class="f">نقطة الاتصال<input value="${esc(r.endpoint)}" dir="ltr" readonly></label>
+        <label class="f">المفتاح (Bearer)<input id="new-key" value="${esc(r.key)}" dir="ltr" readonly></label>
+        <div class="row"><button class="btn accent" type="button" id="key-copy">نسخ المفتاح</button>
+        <span class="spacer"></span><button class="btn" type="button" id="key-close">تم</button></div>`);
+      $('#key-copy', d).onclick = async () => {
+        try { await navigator.clipboard.writeText(r.key); toast('نُسخ المفتاح'); } catch { $('#new-key', d).select(); }
+      };
+      $('#key-close', d).onclick = () => d.close();
+      loadMcpKeys(body);
+    } catch (e) { showMsg($('#key-msg', box), e.message, false); }
+  };
+  $$('[data-revoke]', box).forEach(b => b.onclick = async () => {
+    if (!confirm('إلغاء هذا المفتاح؟ أي ربط يستخدمه سيتوقف فوراً.')) return;
+    await api('POST', `/mcp-keys/${b.dataset.revoke}/revoke`);
+    toast('أُلغي المفتاح'); loadMcpKeys(body);
+  });
+}
+
 function settingsAi(body, s, sys) {
   const a = s.ai || { provider: '', model: '', knowledge: '', guardrails: {} };
   const g = a.guardrails || {};
@@ -1115,7 +1384,7 @@ function settingsAi(body, s, sys) {
         <span>تحويل الأسئلة خارج المعرفة إلى نموذج التواصل بدل التخمين</span></label>
     </section>
     <p class="msg"></p>
-    <button class="btn brass" type="submit">حفظ إعدادات الذكاء الاصطناعي</button>
+    <button class="btn accent" type="submit">حفظ إعدادات الذكاء الاصطناعي</button>
     </form>`;
   $('#ai-form', body).onsubmit = async ev => {
     ev.preventDefault();
@@ -1149,6 +1418,10 @@ function settingsPublishing(body, s) {
     ${stream('blog', 'كتابة المقالات', 'متى يبدأ تجهيز مقال اليوم من خطة تقويم المحتوى.')}
     ${stream('blog_social', 'نشر المقالات في السوشال', 'متى تُجهَّز منشورات مشاركة المقالات المنشورة.')}
     ${stream('social', 'محتوى السوشال ميديا', 'متى تُجهَّز منشورات اليوم من خطة مواضيع السوشال.')}
+    <section class="card"><h2>المنفّذ المثبّت</h2>
+      <label class="f">من ينفّذ العمل المجدول؟<input name="executor" value="${esc(pub.executor || '')}" placeholder="مثال: فارس">
+      <small>يحدد من يستلم العمل المجدول فقط، ولا يمنح تحكماً بالمنصة. الخادم ينشر تلقائياً ما اعتمدته وجدولته (مقالات ببوابة، سوشال محاكاة معلّمة) كل دقيقة وعند الإقلاع.</small></label>
+    </section>
     <section class="card"><h2>الاعتماد والفحص</h2>
       <label class="check"><input type="checkbox" checked disabled>
         <span><b>اعتماد وليد قبل أي نشر</b> — مقالاً كان أو منشوراً. (بوابة ثابتة كما في NX، لا تُطفأ)</span></label>
@@ -1164,7 +1437,7 @@ function settingsPublishing(body, s) {
         <input name="shareDelayHours" type="number" min="0" max="168" value="${num(pub.shareDelayHours || 0)}"></label>
     </section>
     <p class="msg"></p>
-    <button class="btn brass" type="submit">حفظ إعدادات النشر</button>
+    <button class="btn accent" type="submit">حفظ إعدادات النشر</button>
     </form>`;
   $('#pub-form', body).onsubmit = async ev => {
     ev.preventDefault();
@@ -1173,7 +1446,7 @@ function settingsPublishing(body, s) {
     for (const k of ['blog', 'blog_social', 'social'])
       streams[k] = { enabled: !!f.get(k + '-enabled'), days: f.get(k + '-days'), time: f.get(k + '-time') };
     try {
-      await api('PUT', '/settings', { publishing: { streams,
+      await api('PUT', '/settings', { publishing: { streams, executor: f.get('executor'),
         shareChannels: f.getAll('shareChannel'), shareDelayHours: Number(f.get('shareDelayHours')) } });
       toast('حُفظت إعدادات النشر');
     } catch (e) { showMsg($('.msg', body), e.message, false); }
@@ -1182,9 +1455,11 @@ function settingsPublishing(body, s) {
 
 async function refreshBadge() {
   try {
-    const [r, soc, art] = await Promise.all([
-      api('GET', '/requests?status=new'), api('GET', '/social'), api('GET', '/articles')]);
+    const [r, soc, art, notif] = await Promise.all([
+      api('GET', '/requests?status=new'), api('GET', '/social'), api('GET', '/articles'),
+      api('GET', '/notifications').catch(() => ({ unread: 0 }))]);
     state.requestsNew = r.length;
+    state.notificationsUnread = notif.unread || 0;
     state.reviewCount = soc.filter(p => p.status === 'review').length + art.filter(a => a.status === 'review').length;
   } catch { /* ignore */ }
 }
@@ -1199,6 +1474,7 @@ async function route() {
     else if (page === 'social') await viewSocial();
     else if (page === 'analytics') await viewAnalytics();
     else if (page === 'statistics') await viewStatistics();
+    else if (page === 'notifications') await viewNotifications();
     else if (page === 'media') await viewMedia();
     else if (page === 'ai') await viewAi();
     else if (page === 'requests' && arg) await viewRequestDetail(arg);

@@ -6,8 +6,8 @@ Orbit was copied: same grouped sidebar, page order, tabs, button
 placement and workflow; data adapted only where a personal site differs
 from NX (no CRM, finance, affiliates, landing pages or team roles).
 Colours are the waleed.in G2 identity — Riyadh Midnight `#0A0F1E`,
-Porcelain `#F6F4EF`, Champagne `#B98A2F`, Signal Emerald `#0E9F7A`
-(text-safe derivatives for contrast). Arabic UI, login-gated
+Porcelain `#F6F4EF`, deep luxury emerald `#064E3B` (light `#34D399`
+on dark; gold/champagne retired 2026-12-30). Arabic UI, login-gated
 (HMAC-signed HttpOnly cookie; credentials from environment variables).
 Every module is backed by `/api/admin/*` — see `docs/API.md` and
 `docs/DATA-MODEL.md`.
@@ -92,11 +92,55 @@ Sidebar groups follow NX order: المحتوى → الطلبات → التسو
 
 Settings persist in the embedded SQLite database (`DATA_DIR/waleed.db` via
 `lib/store.js`); partial saves per tab change only their section.
-Secrets are never accepted or stored by the panel.
+Mail secrets are the one exception: accepted once, stored
+AES-256-GCM-encrypted, shown masked only (see parity batch below).
+Other secrets (MCP token, AI key) stay env-only.
 
 ## Honest stubs
 
 Social platform linking (publish = labelled simulation), AI provider
 (agent = deterministic preview until a key is set in env), demo
-visits/session figures in التحليلات, executor automation (schedules are
-stored and shown; no background executor runs in preview).
+visits/session figures in التحليلات (flagged). The scheduled executor
+now runs (boot + 60s) for already-approved scheduled items.
+
+## Parity batch — Orbit/NX gaps closed (2026-12-30)
+
+Copied from Orbit's admin (`settings/email` Resend page, MCP
+connector keys, notifications bell, analytics visitor journey,
+settings-overview status cards), adapted to waleed.in identity/data
+only. Page-by-page inventory:
+
+| Page | Now includes | Not copied / why |
+| --- | --- | --- |
+| نظرة عامة | mail status row, bell with unread badge in every page head | — |
+| الإشعارات `#/notifications` | bell + page; created on new request, inbound reply, article/social review, scheduled published/held, mail failure; mark read / read-all | Orbit notification *rules* (roles/channels per event): single-owner site, one rule set would be theatre |
+| تقويم المحتوى | executor syncs scheduled calendar items to published at due time | — |
+| المدونة / السوشال | review transitions notify; scheduled items publish via executor (social = labelled simulation) | real platform publishing: channels not linked yet, gate + simulation stay honest |
+| الطلبات والاستفسارات | email thread in request detail: compose via Resend from customer sender, delivery state per message, inbound replies appended by webhook | CRM lead/customer merge (NX/Orbit company flow): requests stay single records |
+| التحليلات | range chips 7/14/30, visitor-journey card (labelled approximation: same-day consecutive events, no visitor identity stored), UTM attribution table; demo block still flagged, never mixed | unique-visitor/session measurement: would need visitor identity/cookies, deliberately not collected |
+| الإحصائيات | same range-aware real counts | — |
+| الذكاء الاصطناعي والربط | mail card, MCP keys card (active/used, executor pin) | — |
+| الإعدادات ← عام | Orbit status cards (email/MCP/AI/publishing ready-or-needs-setup, linking sections) | — |
+| الإعدادات ← البريد `#/settings/email` | Orbit steps, Resend key (AES-256-GCM at rest, masked only), from/reply-to, customer-messaging card (customer sender, inbound address, webhook URL copy, signing secret), new-request notify toggle + address, last mail events, test send, delete key/secret | — |
+| الإعدادات ← MCP | connector keys: create (name, client muse/claude/chatgpt/custom, preset full/content/read_only, expiry), shown once, hashed at rest, revoke, last-used; executor pin shown | Orbit landing/finance scopes: no such tools here |
+| الإعدادات ← النشر | executor pin field (`publishing.executor`) + how the scheduled executor behaves | — |
+
+Scheduled executor: server runs due items on boot and every 60s
+(`lib/executor.js` `runDue(db)`): due scheduled articles publish
+after a publish-gate recheck (failure returns the article to review
+with a notification), due scheduled social becomes
+`published_simulated` (labelled), calendar statuses sync. It never
+approves anything itself and makes no external calls.
+
+Mail secrets: Resend API key and webhook signing secret are
+encrypted with AES-256-GCM keyed (scrypt) from `SESSION_SECRET`
+(Coolify env only; documented dev-only fallback in `lib/mail.js`,
+unreachable in production because the server refuses to boot
+without `SESSION_SECRET`). Changing `SESSION_SECRET` means
+re-entering both secrets. `MAIL_TRANSPORT=stub` sends locally with
+stub provider ids (tests/preview); owner notification email never
+fires under stub/test.
+
+Identity: deep luxury emerald `#064E3B` accent sitewide (admin
+included), porcelain + midnight kept; see `docs/DESIGN-MOTION.md`.
+Public nav brand link reads «الرئيسية» / "Home".

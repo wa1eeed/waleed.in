@@ -7,7 +7,7 @@
 /* Kicker signal dot breathes 4.6s */
 .kicker{position:relative}
 .kicker::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
- background:var(--emerald,#0E9F7A);margin-inline-end:10px;vertical-align:2px;
+ background:var(--emerald,#065F46);margin-inline-end:10px;vertical-align:2px;
  animation:breathe 4.6s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.45);opacity:1}}
 /* Hero globe: slow breathing, pointer lean via JS vars */
@@ -37,7 +37,7 @@
 .term .term-line{opacity:0;transform:translateY(8px)}
 .term.alive .term-line{animation:termIn .65s var(--settle) forwards;animation-delay:calc(var(--i,0)*.28s)}
 @keyframes termIn{to{opacity:1;transform:none}}
-.term .dim::after{content:"▍";margin-inline-start:2px;animation:caret 1.3s steps(1) infinite;color:var(--champagne-light,#D9A94A)}
+.term .dim::after{content:"▍";margin-inline-start:2px;animation:caret 1.3s steps(1) infinite;color:var(--emerald-light,#34D399)}
 @keyframes caret{50%{opacity:0}}
 /* Closing footer: lit-window grid, one window breathing */
 .footer{position:relative;overflow:hidden}

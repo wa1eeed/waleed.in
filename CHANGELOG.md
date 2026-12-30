@@ -1,5 +1,31 @@
 # Changelog
 
+## Admin parity, emerald identity, nav brand — 2026-12-30
+
+- Closed the Orbit/NX Admin Hub parity gaps: Resend mail settings
+  (`#/settings/email`, AES-256-GCM secrets at rest, masked only,
+  test send, webhook URL/events), request email threads with
+  delivery state and inbound replies via signed Resend webhook
+  (`POST /api/webhooks/resend`), notifications bell + page, MCP
+  connector keys (hashed, presets full/content/read_only, expiry,
+  revoke, last-used) with executor pin, scheduled executor
+  (boot + 60s, gate rechecked, social stays labelled simulation),
+  analytics range chips + visitor-journey card + UTM attribution,
+  and Orbit settings-overview status cards. Inventory and
+  not-copied items: `docs/ADMIN.md`.
+- Deep luxury emerald `#064E3B` replaces the gold/champagne accent
+  sitewide (buttons, highlighted headline words, nav CTA, links,
+  admin accents, OG share images recoloured keeping the photo);
+  porcelain + midnight kept, all accent pairings ≥ 7:1 contrast,
+  asserted in tests. Palette decision: `docs/DESIGN-MOTION.md`.
+- Public main-nav brand link now reads «الرئيسية» / "Home" and
+  leads home; his name stays in the hero and site name.
+- Tests: mail mask/encrypt/stub send, request email, webhook
+  signature + inbound, notifications, MCP key lifecycle + presets,
+  executor due publish, analytics range/UTM/journey, palette
+  contrast/no-gold, nav brand. Screenshots: nav/hero emerald
+  ar/en desktop+mobile in `screenshots/`.
+
 ## Admin login identity — 2026-12-30
 
 - Removed the credential hint text from the admin login page.

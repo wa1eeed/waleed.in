@@ -48,7 +48,7 @@ engines, and AI systems can never read a different Waleed than people.
 ## 2.0.0
 Answer-first capability pages + FAQ; JSON-LD Person with capability
 description and no jobTitle; canonical/hreflang/x-default English;
-OG 1200×630 typographic midnight/champagne, no face; sitemap new
+OG 1200×630 midnight/emerald with photo (recoloured 2026-12-30); sitemap new
 paths only; llms.txt/llms-full.txt capabilities/projects/doors/blog;
 resume.json is a structured capability profile, deliberately not
 employment history. No employer names or job titles in any

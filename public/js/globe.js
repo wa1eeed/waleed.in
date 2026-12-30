@@ -1,5 +1,5 @@
 /* waleed.in hero globe — Concept G2, as an ES module.
-   Real 3D (Three.js): dotted sphere with depth, champagne arcs
+   Real 3D (Three.js): dotted sphere with depth, emerald arcs
    Riyadh -> 7 cities, travelling pulses, scroll acceleration and
    pointer parallax. Pauses offscreen / hidden tab, DPR capped,
    reduced motion renders one static frame, and any WebGL failure
@@ -25,8 +25,8 @@ function initGlobe() {
 
   const MIDNIGHT = 0x0a0f1e;
   const INK2 = 0x05080f;
-  const CHAMPAGNE = 0xb98a2f;
-  const CHAMPAGNE_LIGHT = 0xd9a94a;
+  const EMERALD_LUX = 0xb98a2f;
+  const EMERALD_LUX_LIGHT = 0xd9a94a;
   const EMERALD = 0x0e9f7a;
   const PORCELAIN = 0xf6f4ef;
 
@@ -66,7 +66,7 @@ function initGlobe() {
   const pos = new Float32Array(N * 3);
   const col = new Float32Array(N * 3);
   const cDot = new THREE.Color(onDark ? PORCELAIN : MIDNIGHT);
-  const cCh = new THREE.Color(onDark ? CHAMPAGNE_LIGHT : CHAMPAGNE);
+  const cCh = new THREE.Color(onDark ? EMERALD_LUX_LIGHT : EMERALD_LUX);
   const tmp = new THREE.Color();
   const golden = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < N; i++) {
@@ -134,7 +134,7 @@ function initGlobe() {
     const line = new THREE.Line(
       lg,
       new THREE.LineBasicMaterial({
-        color: onDark ? CHAMPAGNE_LIGHT : CHAMPAGNE,
+        color: onDark ? EMERALD_LUX_LIGHT : EMERALD_LUX,
         transparent: true,
         opacity: 0.85,
       })
@@ -142,13 +142,13 @@ function initGlobe() {
     globe.add(line);
     const node = new THREE.Mesh(
       new THREE.SphereGeometry(0.02, 16, 16),
-      new THREE.MeshBasicMaterial({ color: onDark ? CHAMPAGNE_LIGHT : CHAMPAGNE })
+      new THREE.MeshBasicMaterial({ color: onDark ? EMERALD_LUX_LIGHT : EMERALD_LUX })
     );
     node.position.copy(end);
     globe.add(node);
     const pulse = new THREE.Mesh(
       new THREE.SphereGeometry(0.026, 16, 16),
-      new THREE.MeshBasicMaterial({ color: onDark ? CHAMPAGNE_LIGHT : CHAMPAGNE })
+      new THREE.MeshBasicMaterial({ color: onDark ? EMERALD_LUX_LIGHT : EMERALD_LUX })
     );
     globe.add(pulse);
     pulses.push({ curve: curve, mesh: pulse, off: idx / cities.length });
@@ -163,7 +163,7 @@ function initGlobe() {
   const homeRing = new THREE.Mesh(
     new THREE.RingGeometry(0.062, 0.078, 40),
     new THREE.MeshBasicMaterial({
-      color: CHAMPAGNE,
+      color: EMERALD_LUX,
       transparent: true,
       opacity: 0.8,
       side: THREE.DoubleSide,

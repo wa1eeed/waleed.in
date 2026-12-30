@@ -10,6 +10,7 @@ process.env.ADMIN_USERNAME = 'w@waleed.in';
 process.env.ADMIN_PASSWORD = require('crypto').randomBytes(18).toString('hex');
 process.env.SESSION_SECRET = require('crypto').randomBytes(18).toString('hex');
 process.env.MCP_PRIVATE_TOKEN = 'test-private-token';
+process.env.MAIL_TRANSPORT = 'stub';
 const http = require('http');
 const { handle } = require('../server');
 
@@ -57,6 +58,9 @@ async function main() {
   check('formal CTA wording, no casual remnants', !/Work with me|See what I build|Partner with me|Talk to me|اعمل معي|شاهد ماذا أبني|شاركني البناء/.test(home + bodies['/ar/'] + bodies['/en/partner/'] + bodies['/ar/partner/']));
   check('NX card uses official white logo, not text word', home.includes('/img/nx-logo-white.png') && bodies['/en/projects/'].includes('/img/nx-logo-white.png'));
   check('hero hierarchy: name refined, headline is h1', home.includes('class="hero-name" id="heroName">Waleed Al Harbi</p>') && home.includes('<h1 class="hero-headline" id="heroSub">Turning complex operations into') && bodies['/ar/'].includes('class="hero-name" id="heroName">وليد الحربي</p>'));
+  check('nav brand link is Home/الرئيسية to home', home.includes('<a class="brand" href="/en/" aria-label="Home">Home</a>') &&
+    bodies['/ar/'].includes('<a class="brand" href="/ar/" aria-label="الرئيسية">الرئيسية</a>') &&
+    !home.includes('<a class="brand" href="/en/">Waleed Al Harbi</a>'));
   check('pull copy strategy en', home.includes('Some opportunities') && home.includes('are worth a conversation') && !home.includes('Start a partnership') && !home.includes('Discuss a partnership'));
   check('pull copy strategy ar + expertise rename', bodies['/ar/'].includes('بعض الفرص') && bodies['/ar/'].includes('مجالات الخبرة') && bodies['/ar/'].includes('عرّفني بفرصتك') && !bodies['/ar/'].includes('ناقش فرصة شراكة') && !bodies['/ar/'].includes('ابدأ شراكة'));
   const allPublic = Object.values(bodies).join('\n');
@@ -274,6 +278,183 @@ async function main() {
   check('media rejects non-image', badUp.status === 400);
   const del = await fetch(base + '/api/admin/media/test-card.png', { method: 'DELETE', headers: { Cookie: cookie } });
   check('media delete upload', del.status === 200 && (await get('/media/test-card.png')).status === 404);
+
+  console.log('Admin parity: mail, notifications, MCP keys, executor, analytics');
+  {
+    const crypto2 = require('crypto');
+    /* mail settings: encrypt at rest, masked only */
+    const mailPut = await aput('/settings/mail', { apiKey: 're_test_secret_1234',
+      from: 'Waleed <no-reply@waleed.in>', customerFrom: 'Waleed <hello@waleed.in>',
+      replyTo: 'w@waleed.in', inboundAddress: 'requests@inbound.example.com',
+      notifyEmail: 'w@waleed.in', notifyOnNewRequest: true,
+      webhookSecret: 'whsec_' + Buffer.from('test-webhook-secret').toString('base64') });
+    check('mail settings save, masked status only', mailPut.status === 200 &&
+      mailPut.json.apiKey.set === true && mailPut.json.apiKey.masked.endsWith('1234') &&
+      !JSON.stringify(mailPut.json).includes('re_test_secret'));
+    const mailGet = await aget('/settings/mail');
+    check('mail settings GET masked + webhook url', mailGet.json.configured === true &&
+      mailGet.json.webhookUrl.endsWith('/api/webhooks/resend') &&
+      !JSON.stringify(mailGet.json).includes('whsec_'));
+    const allSettings = await aget('/settings');
+    check('settings GET never leaks mail secrets', !JSON.stringify(allSettings.json).includes('re_test_secret') &&
+      !JSON.stringify(allSettings.json).includes('apiKeyEnc'));
+    const dbRaw = fs.readFileSync(path.join(process.env.DATA_DIR, 'waleed.db'));
+    check('mail key encrypted at rest (not plaintext in db)', !dbRaw.includes(Buffer.from('re_test_secret_1234')));
+    const testSend = await apost('/settings/mail/test', {});
+    check('mail test send stub', testSend.status === 200 && testSend.json.ok === true &&
+      String(testSend.json.providerId).startsWith('stub_'));
+    /* request email thread (stub) */
+    const reqList = await aget('/requests');
+    const target = reqList.json.find(r => r.ref === good.json.ref);
+    const sentMail = await apost(`/requests/${target.id}/email`,
+      { subject: 'Re: ' + target.ref, body: 'TEST reply from admin thread.' });
+    check('request email sends via stub + stored', sentMail.status === 201 &&
+      sentMail.json.message.status === 'sent' && sentMail.json.message.providerId.startsWith('stub_'));
+    const reqAfter = await aget('/requests/' + target.id);
+    check('request thread holds outbound message', (reqAfter.json.messages || [])
+      .some(m => m.direction === 'out' && m.body.includes('TEST reply')));
+    /* webhook: bad signature rejected, good signature updates + inbound reply */
+    const whBody = JSON.stringify({ type: 'email.delivered',
+      data: { email_id: sentMail.json.message.providerId, to: [target.email], subject: 'Re: ' + target.ref } });
+    const badWh = await fetch(base + '/api/webhooks/resend', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'svix-id': 'msg_1',
+        'svix-timestamp': String(Math.floor(Date.now() / 1000)), 'svix-signature': 'v1,invalid' },
+      body: whBody });
+    check('webhook bad signature rejected', badWh.status === 401);
+    const sign = (raw) => {
+      const id = 'msg_' + crypto2.randomBytes(4).toString('hex');
+      const ts = String(Math.floor(Date.now() / 1000));
+      const sig = crypto2.createHmac('sha256', Buffer.from('test-webhook-secret'))
+        .update(`${id}.${ts}.${raw}`).digest('base64');
+      return { 'Content-Type': 'application/json', 'svix-id': id,
+        'svix-timestamp': ts, 'svix-signature': 'v1,' + sig };
+    };
+    const goodWh = await fetch(base + '/api/webhooks/resend',
+      { method: 'POST', headers: sign(whBody), body: whBody });
+    check('webhook good signature accepted', goodWh.status === 200);
+    const reqDelivered = await aget('/requests/' + target.id);
+    check('webhook updates message delivery status', (reqDelivered.json.messages || [])
+      .some(m => m.providerId === sentMail.json.message.providerId && m.status === 'delivered'));
+    const inboundBody = JSON.stringify({ type: 'email.received',
+      data: { email_id: 'in_1', from: target.email, to: ['requests@inbound.example.com'],
+        subject: 'Re: ' + target.ref + ' — waleed.in', text: 'TEST inbound reply body.' } });
+    const inbound = await fetch(base + '/api/webhooks/resend',
+      { method: 'POST', headers: sign(inboundBody), body: inboundBody });
+    const reqInbound = await aget('/requests/' + target.id);
+    check('inbound reply appended to matching request', inbound.status === 200 &&
+      (reqInbound.json.messages || []).some(m => m.direction === 'in' && m.body.includes('TEST inbound')));
+    const mailEvents = await aget('/settings/mail');
+    check('mail events recorded', mailEvents.json.events.length >= 3);
+    /* notifications: new request + review + read flows */
+    const notif1 = await aget('/notifications');
+    check('notifications created (request/reply)', notif1.json.unread > 0 &&
+      notif1.json.items.some(n => n.type === 'request.new') &&
+      notif1.json.items.some(n => n.type === 'request.reply'));
+    const firstUnread = notif1.json.items.find(n => !n.read);
+    const readOne = await apost(`/notifications/${firstUnread.id}/read`);
+    check('notification mark read', readOne.json.unread === notif1.json.unread - 1);
+    const readAll = await apost('/notifications/read-all');
+    check('notifications read-all', readAll.json.unread === 0);
+    const reviewPost = await apost('/social', { channel: 'x', status: 'review',
+      text: 'TEST review notification post', scheduledAt: new Date(Date.now() + 36e5).toISOString(),
+      variants: { x: '', linkedin: '', instagram: '' } });
+    const notif2 = await aget('/notifications');
+    check('social review creates notification', reviewPost.status === 201 &&
+      notif2.json.items.some(n => n.type === 'content.review' && !n.read));
+    /* MCP connector keys: create/auth/preset/revoke */
+    const keyCreate = await apost('/mcp-keys', { name: 'TEST read only', client: 'muse',
+      preset: 'read_only', expiryDays: 30 });
+    check('mcp key created, plaintext once', keyCreate.status === 201 &&
+      keyCreate.json.key.startsWith('wlk_') && keyCreate.json.item.preset === 'read_only');
+    const keyList = await aget('/mcp-keys');
+    check('mcp key list has no plaintext/hash', !JSON.stringify(keyList.json).includes(keyCreate.json.key) &&
+      !JSON.stringify(keyList.json).includes('"hash"'));
+    const roAuth = { Authorization: 'Bearer ' + keyCreate.json.key };
+    const roTools = await rpc('/mcp/private', 'tools/list', {}, roAuth);
+    check('read_only key authenticates, tools filtered',
+      JSON.stringify(roTools.json).includes('list_requests') &&
+      !JSON.stringify(roTools.json).includes('create_article_draft'));
+    const roWrite = await rpc('/mcp/private', 'tools/call',
+      { name: 'set_status', arguments: { focus: 'building' } }, roAuth);
+    check('read_only key write blocked', JSON.stringify(roWrite.json).includes('not allowed'));
+    const contentKey = await apost('/mcp-keys', { name: 'TEST content', client: 'claude', preset: 'content' });
+    const cAuth = { Authorization: 'Bearer ' + contentKey.json.key };
+    const cSettings = await rpc('/mcp/private', 'tools/call',
+      { name: 'update_now_log', arguments: { textEn: 'x', textAr: 'x' } }, cAuth);
+    check('content key settings tool blocked', JSON.stringify(cSettings.json).includes('not allowed'));
+    const cRead = await rpc('/mcp/private', 'tools/call', { name: 'list_requests', arguments: {} }, cAuth);
+    check('content key request read allowed', cRead.status === 200 &&
+      JSON.stringify(cRead.json).includes('requests'));
+    const keyList2 = await aget('/mcp-keys');
+    check('mcp key lastUsedAt recorded', keyList2.json.items
+      .find(k => k.id === keyCreate.json.item.id).lastUsedAt !== null);
+    await apost(`/mcp-keys/${keyCreate.json.item.id}/revoke`);
+    const revoked = await rpc('/mcp/private', 'tools/list', {}, roAuth);
+    check('revoked mcp key rejected', revoked.status === 401);
+    /* executor pin */
+    const execPin = await aput('/settings', { publishing: { executor: 'فارس' } });
+    check('executor pin saves + shown in system', execPin.json.publishing.executor === 'فارس' &&
+      (await aget('/system')).json.executor === 'فارس');
+    /* scheduled executor: due article publishes, due social simulated */
+    const dueArt = await apost('/articles', { title: 'Executor due', slug: 'executor-due',
+      lang: 'en', category: 'money', status: 'scheduled',
+      scheduledAt: new Date(Date.now() - 60000).toISOString(),
+      body: 'x'.repeat(300), seoTitle: 'T', seoDescription: 'D', answerSummary: 'A',
+      faq: [{ q: 'Q1', a: 'A1' }, { q: 'Q2', a: 'A2' }] });
+    const dueSoc = (await aget('/social')).json.find(p => p.id === reviewPost.json.id);
+    await apost(`/social/${dueSoc.id}/approve`);
+    await aput('/social/' + dueSoc.id, { scheduledAt: new Date(Date.now() - 60000).toISOString() });
+    await apost(`/social/${dueSoc.id}/schedule`);
+    const { runDue } = require('../lib/executor');
+    const store2 = require('../lib/store');
+    const summary = runDue(store2.load(), {});
+    store2.save();
+    check('executor publishes due article + social simulated',
+      summary.articlesPublished >= 1 && summary.socialPublished >= 1);
+    const artAfter = await aget('/articles/' + dueArt.json.id);
+    const socAfterExec = await aget('/social/' + dueSoc.id);
+    check('executor results persisted + labelled', artAfter.json.status === 'published' &&
+      socAfterExec.json.status === 'published_simulated' && socAfterExec.json.simulated === true);
+    const notif3 = await aget('/notifications');
+    check('executor creates published notifications',
+      notif3.json.items.some(n => n.type === 'content.published'));
+    /* analytics range + utm + journey */
+    await get('/en/?utm_source=newsletter&utm_medium=email&utm_campaign=launch');
+    await get('/en/capabilities/?utm_source=newsletter&utm_medium=email&utm_campaign=launch');
+    await get('/ar/blog/');
+    await get('/ar/agent/');
+    const stats7 = await aget('/statistics?days=7');
+    check('analytics range param', stats7.json.real.rangeDays === 7 && stats7.json.real.days.length === 7);
+    check('utm attribution captured', stats7.json.real.attribution
+      .some(a => a.source === 'newsletter' && a.campaign === 'launch' && a.visits >= 2));
+    check('visitor journey approximated + labelled', stats7.json.real.journey.approximate === true &&
+      stats7.json.real.journey.paths.some(p => p.from === '/en/' && p.to === '/ar/') && stats7.json.real.journey.entries.length > 0,
+      JSON.stringify(stats7.json.real.journey.paths));
+    const statsBad = await aget('/statistics?days=99');
+    check('analytics invalid range defaults 30', statsBad.json.real.rangeDays === 30);
+    /* clear mail key */
+    const cleared = await aput('/settings/mail', { clearKey: true });
+    check('mail key clear', cleared.json.apiKey.set === false && cleared.json.configured === false);
+  }
+
+  console.log('Emerald palette + contrast');
+  {
+    const css = ['public/css/site.css', 'public/css/admin.css', 'public/css/living.css']
+      .map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+    const viewsJs = fs.readFileSync(path.join(__dirname, '..', 'lib/views.js'), 'utf8');
+    check('no gold/champagne accent remnants in css/views',
+      !/#B98A2F|#D9A94A|#7C5816|--champagne|btn brass/i.test(css + viewsJs));
+    check('deep luxury emerald palette present', css.includes('--emerald-lux:#064E3B') &&
+      css.includes('--emerald-light:#34D399'));
+    const lum = h => { const rgb = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+      .map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+      return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+      return (x + 0.05) / (y + 0.05); };
+    check('emerald contrast >=7:1 light+dark+button',
+      ratio('#064E3B', '#F6F4EF') >= 7 && ratio('#FFFFFF', '#064E3B') >= 7 &&
+      ratio('#04402F', '#F6F4EF') >= 7 && ratio('#34D399', '#0A0F1E') >= 7);
+  }
 
   console.log('QR matrix');
   {

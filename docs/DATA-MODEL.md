@@ -109,3 +109,19 @@ wipes requests or non-demo items.
   `origin` (`article-share`), `reviewNote`; calendar `date` may be
   `null` (مواضيع بلا موعد). Media uploads are files in
   `DATA_DIR/media`, not store records.
+
+## Admin parity additions (2026-12-30)
+- `settings.mail {from, replyTo, customerFrom, inboundAddress,
+  notifyEmail, notifyOnNewRequest, apiKeyEnc, webhookSecretEnc}` —
+  secrets AES-256-GCM encrypted (key derived from `SESSION_SECRET`),
+  never returned unmasked. `settings.publishing.executor` — pinned
+  executor name.
+- `notifications[] {id, type, title, body, href, read, createdAt}`
+  (cap 500), `mailEvents[] {id, type, providerId, to, from, subject,
+  requestRef, error, at}` (cap 200),
+  `mcpKeys[] {id, name, client, preset, hash, prefix, createdAt,
+  expiresAt, revokedAt, lastUsedAt}` — new SQLite `documents`
+  collections, migrated/seeded empty on existing databases.
+- `requests[].messages[] {id, direction in|out, from, to, subject,
+  body, providerId, status, error, at}` — email thread.
+- `pageEvents[]` gains `utm {source, medium, campaign}` + `refParam`.
