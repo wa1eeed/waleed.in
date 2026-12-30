@@ -1330,7 +1330,8 @@ async function loadMcpKeys(body) {
           · <span class="mono" dir="ltr">${esc(k.prefix)}…</span></div>
           <div class="small muted">${k.lastUsedAt ? 'آخر نشاط: ' + fmtDate(k.lastUsedAt) : 'لا نشاط مسجل بعد'}
           · أُنشئ ${fmtDate(k.createdAt)} · ${k.expiresAt ? 'ينتهي ' + fmtDate(k.expiresAt) : 'بدون انتهاء'}</div></div>
-        ${k.active ? `<button class="btn sm danger" type="button" data-revoke="${k.id}">إلغاء المفتاح</button>` : ''}
+        ${k.active ? `<span class="row"><button class="btn sm" type="button" data-test-key="${k.id}">اختبار الاتصال</button>
+        <button class="btn sm danger" type="button" data-revoke="${k.id}">إلغاء المفتاح</button></span>` : ''}
       </div>`).join('')}</div>` : '<p class="muted">لا مفاتيح بعد. أنشئ مفتاحاً لكل مساعد تربطه.</p>'}
     </section>`;
   $('#key-preset', box).onchange = ev => { $('#key-preset-desc', box).textContent = MCP_PRESET_DESC[ev.target.value] || ''; };
@@ -1353,6 +1354,17 @@ async function loadMcpKeys(body) {
       loadMcpKeys(body);
     } catch (e) { showMsg($('#key-msg', box), e.message, false); }
   };
+  $$('[data-test-key]', box).forEach(b => b.onclick = async () => {
+    const pasted = prompt('الصق المفتاح أو رابط الموصل الكامل لاختبار اتصال حقيقي بنقطة المدونة/MCP. لن يُحفظ ولن يُسجل.');
+    if (!pasted) return;
+    b.disabled = true; b.textContent = 'جارٍ الاختبار…';
+    try {
+      const r = await api('POST', `/mcp-keys/${b.dataset.testKey}/test`, { key: pasted });
+      alert(r.ok ? r.message : ('فشل الاختبار: ' + (r.error || 'سبب غير معروف')));
+      if (r.ok) loadMcpKeys(body);
+    } catch (e) { alert('فشل الاختبار: ' + e.message); }
+    finally { b.disabled = false; b.textContent = 'اختبار الاتصال'; }
+  });
   $$('[data-revoke]', box).forEach(b => b.onclick = async () => {
     if (!confirm('إلغاء هذا المفتاح؟ أي ربط يستخدمه سيتوقف فوراً.')) return;
     await api('POST', `/mcp-keys/${b.dataset.revoke}/revoke`);

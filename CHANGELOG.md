@@ -1,5 +1,26 @@
 # Changelog
 
+## Blog connector real test + Cloudflare UA lesson — 2026-12-30
+
+- Mirrors the NX blog connector fix: a default library User-Agent can
+  be blocked by Cloudflare (403/1010) before reaching the app, looking
+  exactly like a rejected key. All outgoing server fetches (LLM, mail,
+  connector test) now carry an explicit `waleed-in/2.0` User-Agent.
+- New real key test in the connectors tab («اختبار الاتصال» per key):
+  paste the key or the full connector URL; the server makes an actual
+  HTTPS JSON-RPC `tools/list` call to `/mcp/private` and reports the
+  failure stage plainly (edge/Cloudflare block vs 401 key rejection vs
+  503 disabled vs network), plus whether the key opens blog tools.
+  The pasted value is never stored or logged. This replaces any
+  DB-status-only impression of a test.
+- A full connector URL pasted as the key is normalised to the key
+  itself (scheme/host/path, Bearer prefix, trailing slash stripped)
+  in authentication and in the test.
+- `/health` now reports MCP connector state (private enabled, active
+  keys, active blog-capable keys) with no secret values.
+- Regression tests: URL normalisation, real-test UA/auth/blog access,
+  Cloudflare stage reporting, admin wiring, outgoing UA, health shape.
+
 ## Blog connector card moved to connectors tab — 2026-12-30
 
 - The «موصل المدونة» (blog connector) card now lives in the connectors

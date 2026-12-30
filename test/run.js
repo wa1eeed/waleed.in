@@ -562,6 +562,37 @@ async function main() {
   check('mobile: connector/key fields stack full-width',
     adminCss.includes('.ct-row-m{min-width:0;width:100%}') &&
     adminCss.includes('.kv{grid-template-columns:minmax(0,1fr)'));
+  /* Blog connector real test (NX Cloudflare lesson, 2026-12-30): pasted
+     connector URL is normalised to the key, the admin test is a real
+     HTTPS tools/list call with an explicit User-Agent and a clear
+     failure stage, outgoing server fetches carry the app User-Agent,
+     /health reports connector state without secrets. */
+  const mcpLib = require('../lib/mcp');
+  check('connector URL pasted as key is normalised',
+    mcpLib.normalizeKeyInput('https://waleed.in/mcp/private/wlk_abc123/') === 'wlk_abc123' &&
+    mcpLib.normalizeKeyInput('Bearer wlk_abc123') === 'wlk_abc123' &&
+    mcpLib.normalizeKeyInput(' wlk_abc123 ') === 'wlk_abc123');
+  let seenUa = '', seenAuth = '';
+  const fakeFetch = async (url, opts) => { seenUa = opts.headers['user-agent']; seenAuth = opts.headers.authorization;
+    return { ok: true, status: 200, text: async () => JSON.stringify({ result: { tools: [{ name: 'create_article_draft' }] } }) }; };
+  const realTest = await mcpLib.testPresentedKey('https://waleed.in',
+    'https://waleed.in/mcp/private/wlk_abc123', fakeFetch);
+  check('real connector test: HTTPS tools/list, app UA, blog access reported',
+    realTest.ok === true && realTest.blogAccess === true &&
+    seenUa.includes('waleed-in/') && seenAuth === 'Bearer wlk_abc123');
+  const cfTest = await mcpLib.testPresentedKey('https://waleed.in', 'wlk_abc123',
+    async () => ({ ok: false, status: 403, text: async () => 'cloudflare error 1010' }));
+  check('Cloudflare 403/1010 reported as edge block, not key rejection',
+    cfTest.ok === false && cfTest.stage === 'edge');
+  check('admin test button + endpoint wired',
+    adminJs.includes('data-test-key') && adminJs.includes('اختبار الاتصال'));
+  const llmSrc = fs.readFileSync(path.join(__dirname, '..', 'lib/llm.js'), 'utf8');
+  const mailSrc = fs.readFileSync(path.join(__dirname, '..', 'lib/mail.js'), 'utf8');
+  check('outgoing server fetches carry explicit app User-Agent',
+    llmSrc.includes('waleed-in/2.0') && mailSrc.includes('waleed-in/2.0'));
+  check('health reports connector state without secrets',
+    health.mcp && typeof health.mcp.blogKeysActive === 'number' &&
+    !JSON.stringify(health).includes('wlk_'));
   console.log(`\n${passed} passed, ${failed} failed`);
   server.close();
 
