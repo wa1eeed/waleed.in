@@ -20,10 +20,10 @@ const { qrSvg } = require('./lib/qr');
 
 const PORT = process.env.PORT || 4173;
 const SITE_URL = process.env.SITE_URL || 'https://waleed.in';
-const ADMIN_USER = process.env.ADMIN_USER || 'admin';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || (process.env.NODE_ENV === 'production' ? '' : 'preview-only');
-const SESSION_SECRET = process.env.SESSION_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'preview-only-secret');
-if (process.env.NODE_ENV === 'production' && (!ADMIN_PASSWORD || !SESSION_SECRET)) { console.error('ADMIN_PASSWORD and SESSION_SECRET must be set in production'); process.exit(1); }
+const ADMIN_USER = process.env.ADMIN_USERNAME || process.env.ADMIN_USER || 'w@waleed.in';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const SESSION_SECRET = process.env.SESSION_SECRET || '';
+if (!ADMIN_PASSWORD || !SESSION_SECRET) { console.error('ADMIN_PASSWORD and SESSION_SECRET must be set via environment variables'); process.exit(1); }
 const PUBLIC = path.join(__dirname, 'public');
 const EXPERT_TITLE = 'Expert in trust and payments for regulated sectors';
 const QR_TITLE = 'Expert - Trust and Payments';
@@ -560,9 +560,8 @@ function loginPage(error = '') {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="stylesheet" href="/css/admin.css"></head>
 <body><div class="login-wrap"><form class="login-card" method="post" action="/admin/login">
-<div class="mark">W</div>
+<img class="mark-photo" src="/img/favicon-192.png" alt="وليد الحربي" width="72" height="72">
 <h1>لوحة إدارة waleed.in</h1>
-<p class="muted">معاينة محلية. بيانات الدخول الافتراضية موثقة في README وتُغيّر بمتغيرات البيئة.</p>
 <label class="f">المستخدم<input name="user" autocomplete="username" required></label>
 <label class="f">كلمة المرور<input name="password" type="password" autocomplete="current-password" required></label>
 <p class="login-err">${esc(error)}</p>

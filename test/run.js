@@ -6,8 +6,9 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'waleed-test-'));
-process.env.ADMIN_USER = 'admin';
-process.env.ADMIN_PASSWORD = 'waleed-preview';
+process.env.ADMIN_USERNAME = 'w@waleed.in';
+process.env.ADMIN_PASSWORD = require('crypto').randomBytes(18).toString('hex');
+process.env.SESSION_SECRET = require('crypto').randomBytes(18).toString('hex');
 process.env.MCP_PRIVATE_TOKEN = 'test-private-token';
 const http = require('http');
 const { handle } = require('../server');
@@ -151,9 +152,19 @@ async function main() {
   check('schedule_social lands in review (approval gate)', JSON.stringify(socMcp.json).includes('review'));
 
   console.log('Admin workflows');
+  const loginPage = await get('/admin/login');
+  check('login page shows circular photo, no credential hint', loginPage.text.includes('/img/favicon-192.png') && !loginPage.text.includes('بيانات الدخول الافتراضية') && !loginPage.text.includes('معاينة محلية. بيانات'));
+  const oldLogin = await fetch(base + '/admin/login', { method: 'POST', redirect: 'manual',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'user=admin&password=' + encodeURIComponent(process.env.ADMIN_PASSWORD) });
+  check('old admin username rejected', oldLogin.status === 401);
+  const credScanFiles = ['README.md', '.env.example', ...fs.readdirSync(path.join(__dirname, '..', 'docs')).filter(f => f.endsWith('.md')).map(f => 'docs/' + f)];
+  const credScan = credScanFiles.map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+  check('no credential values or hints in README/docs/env example',
+    !/waleed-preview|Preview admin login|بيانات الدخول الافتراضية|- (User|Password): `/.test(credScan) &&
+    !/^(ADMIN_USERNAME|ADMIN_PASSWORD|SESSION_SECRET)=.+$/m.test(fs.readFileSync(path.join(__dirname, '..', '.env.example'), 'utf8')));
   check('admin blocked without login', (await get('/api/admin/requests')).status === 401);
   const login = await fetch(base + '/admin/login', { method: 'POST', redirect: 'manual',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'user=admin&password=waleed-preview' });
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'user=' + encodeURIComponent('w@waleed.in') + '&password=' + encodeURIComponent(process.env.ADMIN_PASSWORD) });
   check('login cookie', login.status === 302 && (login.headers.get('set-cookie') || '').includes('waleed_admin='));
   const cookie = (login.headers.get('set-cookie') || '').split(';')[0];
   const aget = async p => { const r = await fetch(base + '/api/admin' + p, { headers: { Cookie: cookie } }); return { status: r.status, json: await r.json() }; };

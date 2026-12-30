@@ -37,8 +37,8 @@ Dockerfile decodes at image build, sha256-verified in tests),
 ## Pre-publish fixes applied during preparation
 
 - Production fail-closed: server exits if `ADMIN_PASSWORD` or
-  `SESSION_SECRET` is unset under `NODE_ENV=production` (preview
-  defaults exist only outside production; no real credential in repo).
+  `SESSION_SECRET` is unset (credentials are set via Coolify
+  environment variables; no credential values in repo).
 - CV PDF + portrait removed from `public/` (not served, not in repo).
 - `.gitignore`/`.dockerignore` cover preview, screenshots, data, env.
 - Secrets scan of package: no keys/tokens/private keys. The phone
@@ -69,7 +69,7 @@ In Coolify → project waleed.in → application waleed.in →
 Environment Variables, add (values he invents, never in chat):
 `ADMIN_PASSWORD` (strong), `SESSION_SECRET` (long random),
 `SITE_URL=https://waleed.in`, `MCP_PRIVATE_TOKEN` (long random),
-optionally `ADMIN_USER=admin`, `PORT=4173`, `DATA_DIR=/app/data`.
+`ADMIN_USERNAME=w@waleed.in`, `PORT=4173`, `DATA_DIR=/app/data`.
 Tell فارس when done. Nothing else — the persistent volume at
 `/app/data` can now be added by فارس via the Coolify MCP
 (`list_storages` / `manage_storage` allowlisted 2026-12-29), before
@@ -140,7 +140,7 @@ the admin password in Coolify environment variables. Executed:
   `waleed-in-data` mounted at `/app/data`; environment variables set in
   one bulk update (`ADMIN_PASSWORD`, `SESSION_SECRET`,
   `MCP_PRIVATE_TOKEN` generated crypto-random and stored only in
-  Coolify, plus `SITE_URL`, `ADMIN_USER`, `PORT`, `DATA_DIR`);
+  Coolify, plus `SITE_URL`, `ADMIN_USERNAME`, `PORT`, `DATA_DIR`);
   build_pack `static` -> `dockerfile`, ports_exposes `80` -> `4173`,
   health check enabled on `/health`.
 - Deployment `nljhb2bi0to3nmnon7211bik` finished on commit `650b91a`.

@@ -12,6 +12,11 @@ Porcelain `#F6F4EF`, Champagne `#B98A2F`, Signal Emerald `#0E9F7A`
 Every module is backed by `/api/admin/*` — see `docs/API.md` and
 `docs/DATA-MODEL.md`.
 
+Login username and password come only from Coolify environment
+variables (`ADMIN_USERNAME`, `ADMIN_PASSWORD`); changing either
+there and redeploying changes the login. The login form shows
+Waleed's circular photo as supplied and carries no credential hint.
+
 Source of the copy: the local NX checkout
 `~/workspace/projects/nx-website/backend/src/admin/public/admin.js`
 (NAV, SETTINGS, `viewCalendar`, `viewContentBlog`, `viewContentSocial`,

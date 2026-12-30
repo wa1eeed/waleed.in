@@ -72,8 +72,8 @@ Originals are gitignored; decode is sha256-verified in tests.
 ## Security notes
 
 - Admin session: HMAC-signed HttpOnly cookie, `SameSite=Lax`, secret from
-  `SESSION_SECRET`. Preview credentials are defaults only; production must
-  set `ADMIN_PASSWORD` and `SESSION_SECRET` in Coolify.
+  `SESSION_SECRET`. Credentials are set via Coolify environment variables; the
+  server refuses to start without them.
 - Contact form: honeypot field, per-IP rate limit, server-side validation.
   Submissions are stored locally; no email or webhook fires in preview.
 - Social publishing is approval-gated in code: approve (from review only)

@@ -29,7 +29,7 @@ label.f small{font-weight:400;color:var(--muted)}
 /* login */
 .login-wrap{min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--midnight)}
 .login-card{background:var(--card);border:1px solid var(--champagne);border-radius:18px;padding:32px;width:100%;max-width:420px;box-shadow:0 24px 64px rgba(0,0,0,.45)}
-.login-card .mark{width:56px;height:56px;border-radius:50%;background:var(--midnight);color:var(--champagne);display:grid;place-items:center;font-size:26px;font-weight:800;border:2px solid var(--champagne);margin-bottom:16px}
+.login-card .mark-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin-bottom:16px}
 .login-err{color:var(--danger);font-weight:700;min-height:24px}
 
 /* shell */

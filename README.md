@@ -13,10 +13,11 @@ authority engine with automated distribution behind an approval gate,
 Ask Waleed's Agent, partnership doors + fit-checker, MCP public/private
 faces, and a QR contact card. No public CV, employer names, job titles
 or employment achievements; English default, Arabic mirror. His photo
-appears only as the favicon and social share image (2026-12-30
-exception), never in the interface; it is not displayed in these docs.
-Preview: `node server.js` → http://localhost:4173/en/ (admin /admin/,
-preview credentials in .env.example defaults). Tests:
+appears only as the favicon, social share image, and admin login
+photo (2026-12-30 exceptions), never in the public interface; it
+is not displayed in these docs.
+Preview: set the environment variables below, then `node server.js`
+→ http://localhost:4173/en/ (admin /admin/). Tests:
 `node test/run.js` (103) and `node test/browser-check.js` (36).
 
 **Status: local preview only.** Nothing here is pushed to
@@ -35,10 +36,8 @@ node server.js
 # Admin panel:  http://localhost:4173/admin/
 ```
 
-Preview admin login (change via environment variables, see below):
-
-- User: `admin`
-- Password: `waleed-preview`
+Admin credentials are set via Coolify environment variables.
+For local preview, set the same variables in your shell first.
 
 ## Tests (local only, never touch live systems)
 
@@ -59,9 +58,9 @@ The browser check expects the preview server running on port 4173.
 | --- | --- | --- |
 | `PORT` | `4173` | Port the server listens on (Coolify sets this) |
 | `SITE_URL` | `https://waleed.in` | Canonical base URL for SEO files |
-| `ADMIN_USER` | `admin` | Admin login user |
-| `ADMIN_PASSWORD` | `waleed-preview` | Admin login password — **must change in production** |
-| `SESSION_SECRET` | local preview value | Signs the admin session cookie — **must change in production** |
+| `ADMIN_USERNAME` | — | Admin login username, set via Coolify environment variables (legacy `ADMIN_USER` also read) |
+| `ADMIN_PASSWORD` | — | Admin login password, set via Coolify environment variables |
+| `SESSION_SECRET` | — | Signs the admin session cookie, set via Coolify environment variables |
 | `DATA_DIR` | `./data` | Where the JSON data store lives (mount a volume in production) |
 
 No secrets are stored in this repository. Production values belong in
@@ -84,8 +83,8 @@ Coolify environment variables.
   until the design is finished. Exception granted 2026-12-30: the
   photo is used only as the site favicon — as supplied, inside
   its circular frame exactly as-is — and the
-  1200x630 social share image — not in hero or pages, and not
-  displayed in documentation files.
+  1200x630 social share image, and on the admin login form —
+  not in hero or public pages, and not displayed in docs.
   Default interface is English; Arabic mirror at `/ar/`. Three hero
   concepts for direction choice live in `preview/concepts/`.
 

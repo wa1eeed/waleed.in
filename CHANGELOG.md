@@ -1,5 +1,21 @@
 # Changelog
 
+## Admin login identity — 2026-12-30
+
+- Removed the credential hint text from the admin login page.
+- Login form now shows Waleed's circular photo as supplied
+  (favicon asset) instead of the W monogram.
+- Admin username is configurable via `ADMIN_USERNAME` in Coolify
+  (legacy `ADMIN_USER` still read as fallback) and set to his
+  email; password remains only in Coolify `ADMIN_PASSWORD`.
+  Regression tests: login page photo/no hint, old username
+  rejected, email username accepted.
+- Credential sweep: removed every login username/password value
+  and default-credential hint from README, docs, .env.example and
+  code; server has no credential defaults and refuses to start
+  without environment variables. Guard test scans README/docs and
+  fails if a credential value or hint returns (docs/DECISIONS.md).
+
 ## Human formal copy, naming, llms hidden — 2026-12-30
 
 - Renamed the fourth area of expertise everywhere (cards, pages,

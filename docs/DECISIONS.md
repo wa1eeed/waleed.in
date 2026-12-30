@@ -280,3 +280,13 @@ meta, llms content, agent and MCP; zero human-visible llms.txt
 mention on public pages; agent Arabic formalised; commitment
 note is now the quiet «القرارات النهائية عند وليد» only where
 needed. Regression tests guard all three.
+
+## 2026-12-30 — No credential values or hints anywhere in the repo
+
+Rule (Waleed, explicit): README, docs, code comments and the admin
+login page must never contain login usernames, passwords, default
+credentials, or hints pointing to them. The only permitted wording
+is that credentials are set via Coolify environment variables.
+A regression test scans README, docs and .env.example and fails if
+a credential value or hint returns. Server has no credential
+defaults and refuses to start without the environment variables.
