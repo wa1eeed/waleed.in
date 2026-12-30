@@ -417,6 +417,16 @@ async function adminApi(req, res, url) {
     }
     const key = d.mcpKeys.find(k => k.id === idPart);
     if (!key) return sendJson(res, 404, { error: 'غير موجود' });
+    if (req.method === 'POST' && action === 'test') {
+      /* Real test, not a DB status check: HTTPS tools/list to the private
+         MCP endpoint with the pasted key (or full connector URL), explicit
+         User-Agent, clear failure stage. Plaintext is never stored/logged. */
+      const pub = mcp.publicKey(key);
+      if (!pub.active) return sendJson(res, 200, { ok: false, stage: 'inactive',
+        error: key.revokedAt ? 'هذا المفتاح ملغى.' : 'هذا المفتاح منتهي.', item: pub });
+      const result = await mcp.testPresentedKey(SITE_URL, body.key || '');
+      return sendJson(res, 200, { ...result, item: pub });
+    }
     if ((req.method === 'POST' && action === 'revoke') || req.method === 'DELETE') {
       key.revokedAt = new Date().toISOString(); store.save();
       return sendJson(res, 200, { ok: true, item: mcp.publicKey(key) });
@@ -772,7 +782,7 @@ function adminShell() {
 <meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png">
 <link rel="stylesheet" href="/css/admin.css?v=2"></head>
 <body><div id="app"><p style="padding:24px">جارٍ التحميل…</p></div>
-<script src="/js/admin.js?v=2" defer></script></body></html>`;
+<script src="/js/admin.js?v=3" defer></script></body></html>`;
 }
 
 /* Defensive view dispatch: lib/views.js is being rewritten in parallel to
@@ -904,7 +914,11 @@ async function handle(req, res) {
       const f = path.join(PUBLIC, 'img', 'favicon.ico');
       if (fs.existsSync(f)) return send(res, 200, fs.readFileSync(f), 'image/x-icon', { 'Cache-Control': 'public, max-age=86400' });
     }
-    if (pathname === '/health') return sendJson(res, 200, { ok: true, preview: process.env.NODE_ENV !== 'production', version: '2.0.0', database: store.dbInfo().engine });
+    if (pathname === '/health') { const d = store.load(); const keys = d.mcpKeys || [];
+      return sendJson(res, 200, { ok: true, preview: process.env.NODE_ENV !== 'production', version: '2.0.0', database: store.dbInfo().engine,
+        mcp: { privateEnabled: !d.settings.mcp || d.settings.mcp.privateEnabled !== false,
+          blogKeysActive: keys.filter(k => mcp.publicKey(k).active && k.preset !== 'read_only').length,
+          keysActive: keys.filter(k => mcp.publicKey(k).active).length } }); }
 
     /* MCP: public agent face + private publishing/management surface */
     if (pathname === '/mcp/public' || pathname === '/mcp/private') {
