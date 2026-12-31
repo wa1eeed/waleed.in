@@ -7,7 +7,7 @@
   building the team and the products and technical solutions
   that help companies and establishments, through platform
   building, operations automation, technical integration with
-  government systems, compliance, modernisation and scale, in addition to strategic partnerships with organisations and companies.
+  government systems, compliance, modernisation and scale, in addition to strategic partnerships with government organisations and companies.
 - Sole-founder phrasing removed from home, projects, expertise,
   FAQ, metadata, llms/llms-full, resume, agent answers and MCP
   descriptions; short labels read co-founder / شارك في تأسيس.
