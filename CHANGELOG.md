@@ -1,5 +1,37 @@
 # Changelog
 
+## Refinement: payments naming, procedure depth, three visitor paths — 2026-12-31
+
+- Expertise area renamed «المدفوعات والمصرفية المفتوحة» / "Payments and
+  Open Banking" everywhere (URL unchanged), including metadata, agent,
+  MCP, admin labels and a database migration for persisted labels.
+- Regulated-sector simulation now shows a traditional procedure
+  systematised end to end: request, verification, approvals, payment
+  or amount held, signing/documentation, execution, follow-up, audit
+  record. Narrow car-transfer/property-contract examples removed.
+- Sector depth regrouped with narration (systems and operations;
+  trust and money; regulated sectors and services) plus a complete
+  capability-depth panel: twenty capability themes from insurance
+  operations and claims to agentic-economy readiness. Themes only:
+  no employers, job titles, dates, employment metrics or public CV.
+- Live-projects heading set on one line in both languages.
+- Project simulations show real capabilities: NX (procedure
+  automation, AI agents/MCP, open banking, split payments,
+  KYC/KYB/KYA verification, integration), Orbit (digital products
+  and services, orders/payment, isolated client accounts, content,
+  MCP agents, analytics), Business Hub (the establishment automated
+  front: presence, requests/bookings, payments, automatic publishing,
+  replies/follow-up, reports), NX Trust (KYC/KYB/KYA plus
+  intersection discovery: one customer behind two companies, shared
+  IBAN across companies, relationship picture).
+- Three visitor paths on the home page: a company considering a
+  senior leadership mandate, a business partner, and an establishment
+  needing a service through NX (new `service` request intent end to
+  end, formal institutional framing, never freelance execution).
+- Mobile navigation: full-width clear bar, circular photo centred as
+  the site logo, menu button on the right in Arabic and on the left
+  in English; desktop navigation unchanged.
+
 ## Five areas of expertise, KYA and sector depth — 2026-12-31
 
 - Agentic economy and agent readiness is now a distinct fifth area of

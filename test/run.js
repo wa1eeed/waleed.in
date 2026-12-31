@@ -53,14 +53,14 @@ async function main() {
   check('home: partnership doors', home.includes('data-door="venture"') && home.includes('data-door="media"'));
   check('home JSON-LD Person without jobTitle', home.includes('"@type":"Person"') && !home.includes('jobTitle'));
   check('hreflang + x-default English', home.includes('hreflang="ar"') && home.includes('hreflang="x-default" href="https://waleed.in/en/"'));
-  check('hero hybrid approved copy en', home.includes('Turning complex operations into') && home.includes('systems that run themselves') && home.includes('Areas of expertise spanning digital platforms, trust, money movement and operations automation, and preparing establishments to accept agents as customers in the agentic economy.') && home.includes('Introduce an opportunity') && home.includes('Explore areas of expertise'));
+  check('hero hybrid approved copy en', home.includes('Turning complex operations into') && home.includes('systems that run themselves') && home.includes('Areas of expertise spanning digital platforms, trust, payments and open banking and operations automation, and preparing establishments to accept agents as customers in the agentic economy.') && home.includes('Introduce an opportunity') && home.includes('Explore areas of expertise'));
   check('hero not narrowed to banking/payments/verification', !/identity checks, payments/.test(home.split('id="statement"')[0]));
-  check('hero hybrid approved copy ar', bodies['/ar/'].includes('أنظمة تعمل بنفسها') && bodies['/ar/'].includes('مجالات خبرة تشمل المنصات الرقمية والثقة وحركة المال وأتمتة العمليات، وتجهيز المنشآت لقبول الوكلاء عملاء في اقتصاد الوكلاء.') && bodies['/ar/'].includes('التعريف بفرصة') && bodies['/ar/'].includes('استعرض مجالات الخبرة'));
+  check('hero hybrid approved copy ar', bodies['/ar/'].includes('أنظمة تعمل بنفسها') && bodies['/ar/'].includes('مجالات خبرة تشمل المنصات الرقمية والثقة والمدفوعات والمصرفية المفتوحة وأتمتة العمليات، وتجهيز المنشآت لقبول الوكلاء عملاء في اقتصاد الوكلاء.') && bodies['/ar/'].includes('التعريف بفرصة') && bodies['/ar/'].includes('استعرض مجالات الخبرة'));
   check('formal CTA wording, no casual remnants', !/Work with me|See what I build|Partner with me|Talk to me|اعمل معي|شاهد ماذا أبني|شاركني البناء/.test(home + bodies['/ar/'] + bodies['/en/partner/'] + bodies['/ar/partner/']));
   check('NX card uses official white logo, not text word', home.includes('/img/nx-logo-white.png') && bodies['/en/projects/'].includes('/img/nx-logo-white.png'));
   check('hero hierarchy: name refined, headline is h1', home.includes('class="hero-name" id="heroName">Waleed Al Harbi</p>') && home.includes('<h1 class="hero-headline" id="heroSub">Turning complex operations into') && bodies['/ar/'].includes('class="hero-name" id="heroName">وليد الحربي</p>'));
-  check('nav brand link is Home/الرئيسية to home', home.includes('<a class="brand" href="/en/" aria-label="Home">Home</a>') &&
-    bodies['/ar/'].includes('<a class="brand" href="/ar/" aria-label="الرئيسية">الرئيسية</a>') &&
+  check('nav brand link is Home/الرئيسية to home + mobile photo logo', home.includes('<a class="brand" href="/en/" aria-label="Home"><span class="brand-text">Home</span><img class="brand-photo"') &&
+    bodies['/ar/'].includes('<a class="brand" href="/ar/" aria-label="الرئيسية"><span class="brand-text">الرئيسية</span><img class="brand-photo"') &&
     !home.includes('<a class="brand" href="/en/">Waleed Al Harbi</a>'));
   check('pull copy strategy en', home.includes('Strategic opportunities') && home.includes('considered selectively') && !home.includes('Start a partnership') && !home.includes('Discuss a partnership'));
   check('pull copy strategy ar + expertise rename', bodies['/ar/'].includes('فرص استراتيجية') && bodies['/ar/'].includes('مجالات الخبرة') && bodies['/ar/'].includes('التعريف بفرصة') && !bodies['/ar/'].includes('ناقش فرصة شراكة') && !bodies['/ar/'].includes('ابدأ شراكة'));
@@ -84,6 +84,25 @@ async function main() {
   check('expertise fields, no service catalogue names', home.includes('بناء المنصات الرقمية') === false &&
     bodies['/ar/'].includes('بناء المنصات الرقمية') && bodies['/ar/'].includes('جاهزية اقتصاد الوكلاء') &&
     !/NX Build|NX Automate|NX Connect|NX Upgrade|NX Scale/.test(allPublic));
+  check('payments and open banking naming, no money-movement remnants', allPublic.includes('Payments and Open Banking') &&
+    allPublic.includes('المدفوعات والمصرفية المفتوحة') && !/Money Movement|money movement|حركة المال|حركة الأموال/.test(allPublic));
+  check('regulated procedure simulation end-to-end, no narrow examples', bodies['/ar/'].includes('إجراء تقليدي يتحول إلى نظام') &&
+    bodies['/ar/'].includes('الدفع أو حجز المبلغ') && bodies['/ar/'].includes('سجل التدقيق') &&
+    !/نقل ملكية سيارة|عقد عقاري|Car ownership transfer|Property contract/.test(allPublic));
+  check('sector groups narration ar/en', bodies['/ar/'].includes('عشرة قطاعات،') && bodies['/ar/'].includes('الأنظمة والتشغيل') &&
+    bodies['/ar/'].includes('الثقة والمال') && home.includes('Ten sectors,') && home.includes('Systems and operations'));
+  check('live projects heading one line', bodies['/ar/'].includes('المشاريع الحية.') && home.includes('Live projects.'));
+  check('project cards show real capabilities', bodies['/ar/'].includes('تقسيم المدفوعات') && bodies['/ar/'].includes('وكلاء MCP') &&
+    bodies['/ar/'].includes('واجهة المنشأة المؤتمتة') && bodies['/ar/'].includes('تقاطع مكتشف') &&
+    bodies['/ar/'].includes('آيبان مشترك') && !/موقع ذكي|طلبات جديدة.*23|منتجات واشتراكات.*واجهة العميل حية/.test(allPublic));
+  check('three visitor paths home ar/en', bodies['/ar/'].includes('ثلاثة زوار،') && bodies['/ar/'].includes('شركة تدرس مهمة قيادية') &&
+    bodies['/ar/'].includes('منشأة تحتاج خدمة') && home.includes('Three visitors,') && home.includes('An establishment needing a service'));
+  check('service door through NX, formal', allPublic.includes('طلب خدمة عبر NX') && allPublic.includes('Service request through NX') &&
+    bodies['/ar/partner/'].includes('لا تنفيذ فردي بالساعة'));
+  check('capability depth complete, no CV framing', bodies['/ar/'].includes('عمق القدرات، بلا اختصار') &&
+    bodies['/ar/'].includes('عمليات التأمين والمطالبات') && bodies['/ar/'].includes('حوكمة التشغيل وأطر مؤشرات الأداء') &&
+    home.includes('Capability depth, in full') && home.includes('Insurance operations and claims') &&
+    !/MEDGULF|Al Rajhi|CARZ|CARVO|Total Loss Manager|Chief Executive/.test(allPublic));
   check('no awkward commitment phrasing in chat copy', !/يؤكده وليد بنفسه|يؤكدها وليد بنفسه|confirms anything binding himself/.test(allPublic));
   check('favicon + og photo assets in head', home.includes('/favicon.ico') && home.includes('favicon-180.png') && home.includes('site.webmanifest') && home.includes('/img/og-en.jpg') && bodies['/ar/'].includes('/img/og-ar.jpg'));
   check('seo meta complete en/ar', home.includes('rel="canonical"') && home.includes('hreflang="x-default"') && home.includes('name="robots"') && home.includes('og:image:width') && home.includes('"@type":"Person"') && bodies['/ar/'].includes('مجالات الخبرة'));

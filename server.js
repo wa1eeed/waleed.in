@@ -30,7 +30,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 if (!ADMIN_PASSWORD || !SESSION_SECRET) { console.error('ADMIN_PASSWORD and SESSION_SECRET must be set via environment variables'); process.exit(1); }
 const PUBLIC = path.join(__dirname, 'public');
-const EXPERT_TITLE = 'Expert in platforms, trust, money movement and the agentic economy';
+const EXPERT_TITLE = 'Expert in platforms, trust, payments and open banking and the agentic economy';
 const QR_TITLE = 'Expert - Platforms and Trust';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -99,7 +99,7 @@ function vCard(full = true) {
     `EMAIL;TYPE=WORK:${p.email}`,
     `URL:${SITE_URL}`];
   if (full) lines.push(`ADR;TYPE=WORK:;;${String(p.cityEn || 'Riyadh').split(',')[0]};;;Saudi Arabia`,
-    'NOTE:Areas of expertise: trust and compliance (KYC, KYB, KYA), money movement and open banking, regulated-sector platforms, AI operations automation, and agentic-economy readiness across ten sectors.');
+    'NOTE:Areas of expertise: trust and compliance (KYC, KYB, KYA), payments and open banking, regulated-sector platforms, AI operations automation, and agentic-economy readiness across ten sectors.');
   lines.push('END:VCARD');
   return lines.join('\r\n') + '\r\n';
 }
@@ -185,6 +185,9 @@ ${caps.map(c => `- ${c.name.en}: ${c.tagline.en.replace(/\.$/, '')}. ${SITE_URL}
 
 ## Fields of expertise
 ${agent.expertiseFields().map(f => `- ${f.en}`).join('\n')}
+
+## Capability depth (themes of practice, in full)
+${agent.capabilityThemes().map(f => `- ${f.en}`).join('\n')}
 
 ## Sector depth (context, not offers)
 ${agent.sectors().map(x => `- ${x.name.en}: ${x.note.en}`).join('\n')}
@@ -279,7 +282,7 @@ function resumeJson() {
 }
 
 /* ---------- validation / requests ---------- */
-const INTENTS = ['venture', 'market-entry', 'transform', 'collaboration', 'leadership', 'media'];
+const INTENTS = ['venture', 'market-entry', 'transform', 'collaboration', 'service', 'leadership', 'media'];
 const mapIntent = intent => store.LEGACY_INTENT_MAP[intent] || intent;
 const contactHits = new Map();
 function validateContact(b, ip) {

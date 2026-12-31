@@ -294,3 +294,15 @@ defaults and refuses to start without the environment variables.
 ## Five areas of expertise and KYA (2026-12-31)
 
 Agentic economy and agent readiness is a distinct fifth area of expertise with its own page and illustrative simulation (agent request, KYA identity/owner/authority check, permission scope, transaction, audit record). Sectors are context for expertise depth, never a service catalogue or price list; live venture work is translated into formal fields of expertise. No venture-builder wording in either language. Opportunity doors use formal selective naming. KYC/KYB are described through official channels and licensed providers as each sector requires; KYA is the agent identity, owner and authority layer.
+
+## Refinement and three audiences (2026-12-31)
+
+The site serves three visitors equally: a company considering a senior
+leadership mandate (capability depth evident, dignified door, never
+job-seeking), a business collaboration or partnership, and an
+establishment needing a service, routed formally through NX and its
+live platforms with a defined scope, never freelance execution.
+Capability themes drawn from practice are shown complete and explicit;
+they are themes only, with no employers, job titles, dates, employment
+achievements or public CV. The approved design and project-card
+interaction are preserved; depth is added within the current form.
