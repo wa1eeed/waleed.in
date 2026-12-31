@@ -32,20 +32,43 @@ label.f small{font-weight:400;color:var(--muted)}
 .login-card .mark-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin-bottom:16px}
 .login-err{color:var(--danger);font-weight:700;min-height:24px}
 
-/* shell */
-.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-.side{background:var(--midnight);color:var(--porcelain);padding:24px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
-.side .brand{font-weight:800;font-size:18px;margin-bottom:4px;color:var(--emerald-light)}
-.side .brand small{display:block;color:#A8AFC2;font-weight:500;font-size:12px}
-.side nav{display:grid;gap:4px;margin-top:24px}
-.side nav a{color:var(--porcelain);text-decoration:none;padding:12px;border-radius:8px;font-weight:500;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+/* shell — NX Admin Hub behaviour (owner 2026-12-31): the sidebar is
+   fixed in place with its own scroll, the content area scrolls
+   independently, and navigation updates only the content. The shell
+   DOM is built once (admin.js shell()); the nav is never re-rendered,
+   so its scroll position survives page changes. Brand and foot
+   (note + site/logout) stay visible; only the nav list scrolls. */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+.side{background:var(--midnight);color:var(--porcelain);padding:20px 16px 16px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.side .brand{font-weight:800;font-size:18px;color:var(--emerald-light);flex:none;padding-bottom:14px;border-bottom:1px solid var(--midnight-3)}
+.side .brand small{display:block;color:#C3CADB;font-weight:500;font-size:12px}
+.side nav{display:grid;gap:4px;align-content:start;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 2px 12px;scrollbar-width:thin;scrollbar-color:var(--midnight-3) transparent}
+.side nav a{color:var(--porcelain);text-decoration:none;padding:11px 12px;border-radius:8px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
 .side nav a:hover{background:var(--midnight-2)}
 .side nav a.active{background:var(--emerald-lux);color:#fff;font-weight:800}
-.side .badge{background:var(--emerald-lux);color:#fff;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800}
-.side .spacer{flex:1}
-.side .preview-flag{border:1px dashed #5A6478;border-radius:8px;padding:8px 12px;color:#C9CFDD;font-size:12px}
-.main{padding:24px;min-width:0}
-@media(max-width:839px){.shell{grid-template-columns:1fr}.side{position:static;height:auto}.side nav{grid-template-columns:1fr 1fr}.main{padding:16px}}
+.side .badge{background:var(--emerald-mid);color:#fff;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800;flex:none}
+.side nav a.active .badge{background:#fff;color:var(--emerald-ink)}
+.side-foot{flex:none;border-top:1px solid var(--midnight-3);padding-top:12px;display:grid;gap:10px}
+.side .preview-flag{border:1px dashed #7A8499;border-radius:8px;padding:8px 12px;color:#E6EAF2;background:var(--midnight-2);font-size:12px;margin:0}
+.side-foot .row .btn{flex:1}
+.topbar{display:none}
+.scrim{display:none}
+.main{padding:24px;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+/* tablet + mobile: NX drawer — fixed side panel over a scrim, opened
+   from a sticky topbar; content keeps its own scroll underneath. */
+@media(max-width:860px){
+  .shell{display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;gap:12px;flex:none;min-height:56px;padding:8px 16px;background:var(--midnight);color:var(--porcelain)}
+  .topbar .menu-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--midnight-3);border-radius:10px;background:var(--midnight-2);color:var(--porcelain);cursor:pointer;flex:none}
+  .topbar .tb-brand{font-weight:800;color:var(--emerald-light)}
+  .topbar .tb-brand small{display:block;color:#C3CADB;font-weight:500;font-size:11px}
+  .side{position:fixed;inset-block:0;inset-inline-start:0;width:min(86vw,300px);height:100vh;height:100dvh;z-index:40;transform:translateX(105%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.35);visibility:hidden}
+  html[dir=ltr] .side{transform:translateX(-105%)}
+  body.nav-open .side{transform:none;visibility:visible}
+  body.nav-open .scrim{display:block;position:fixed;inset:0;background:rgba(10,15,30,.55);z-index:30}
+  body.nav-open{overflow:hidden}
+  .main{flex:1;padding:16px}
+}
 .page-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 .page-head p{color:var(--muted);margin:4px 0 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(10,15,30,.04);padding:16px;margin-bottom:16px}
@@ -103,7 +126,7 @@ dialog::backdrop{background:rgba(10,15,30,.6)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* NX-copy components: grouped sidebar, tabs, review cards, settings menu */
-.snav-h{color:#8E97AD;font-size:12px;font-weight:800;letter-spacing:.04em;margin:16px 12px 4px}
+.snav-h{color:#A8B2C6;font-size:12px;font-weight:800;letter-spacing:.04em;margin:16px 12px 4px}
 .snav-h.dark{color:var(--muted);margin-inline:0}
 .side nav a .badge.soft{background:var(--midnight-3);color:var(--emerald-soft)}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:16px}

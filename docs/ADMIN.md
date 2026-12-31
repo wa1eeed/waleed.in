@@ -24,6 +24,20 @@ Source of the copy: the local NX checkout
 No NX secrets, client data or live CRM data were copied; nothing was
 written to live NX.
 
+## Sidebar behaviour (NX pattern, 2026-12-31)
+
+The shell DOM is built once; clicking a section updates only the
+page head and content area. The sidebar stays fixed in place, its
+nav list has its own scroll and keeps its scroll position across
+navigation, the active item is kept in view inside the nav, and
+the content area scrolls independently (reset to top only when the
+section changes). Brand and foot (simulation note, site/logout)
+stay visible; only the nav list scrolls. At 860px and below the
+sidebar becomes an NX-style drawer over a scrim, opened from a
+sticky topbar menu button, closing on selection, scrim tap or
+Escape. Guard tests cover shell-once rendering, independent
+scrolls, the drawer and the foot-note contrast.
+
 ## Page inventory (NX → waleed.in)
 
 | NX hub page | waleed.in page | Route | Notes |

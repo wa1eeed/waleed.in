@@ -1,5 +1,19 @@
 # Changelog
 
+## Admin sidebar discipline — 2026-12-31
+
+- Sidebar fixed in place like NX Admin Hub: shell built once,
+  navigation updates only the content area, nav keeps its scroll
+  position, active item stays in view, content scrolls
+  independently. Brand and foot (note, site/logout) always
+  visible; only the nav list scrolls.
+- Mobile/tablet (<=860px): NX drawer over a scrim from a sticky
+  topbar menu button; closes on selection, scrim tap or Escape.
+- Foot simulation note contrast fixed (light text on midnight-2);
+  asset versions bumped (admin.css v5, admin.js v6) so browsers
+  pick the fix up immediately. Guard tests added; docs updated.
+  No public page, llms or SEO surface changed (admin only).
+
 ## Co-founder phrasing, no daily-work copy — 2026-12-31
 
 - Waleed approved the humble canonical NX wording site-wide

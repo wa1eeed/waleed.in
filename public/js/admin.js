@@ -59,29 +59,84 @@ const NAV = [
   ['التسويق', [['analytics', 'التحليلات'], ['statistics', 'الإحصائيات']]],
   ['النظام', [['notifications', 'الإشعارات'], ['ai', 'الذكاء الاصطناعي والربط'], ['settings', 'الإعدادات']]]
 ];
+/* The shell is built ONCE and never re-rendered (owner 2026-12-31,
+   NX behaviour): clicking a section updates only the content area.
+   The sidebar stays fixed, its nav keeps its scroll position, the
+   content scrolls independently, and the active item is kept in
+   view inside the nav without moving the page. */
+let shellActive = null;
+const navBadge = k =>
+  (k === 'requests' && state.requestsNew) ? state.requestsNew :
+  (k === 'notifications' && state.notificationsUnread) ? state.notificationsUnread :
+  ((k === 'blog' || k === 'social') && state.reviewCount) ? state.reviewCount : 0;
+function updateNav(active) {
+  const nav = $('#side nav'); if (!nav) return;
+  $$('a[data-nav]', nav).forEach(a => {
+    const k = a.dataset.nav, on = k === active;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    let b = a.querySelector('.badge'); const n = navBadge(k);
+    if (n && !b) { b = document.createElement('span'); b.className = 'badge' + ((k === 'blog' || k === 'social') ? ' soft' : ''); a.appendChild(b); }
+    if (b) { if (n) b.textContent = n; else b.remove(); }
+  });
+  /* Keep the active item visible inside the nav's own scroll only. */
+  const cur = nav.querySelector('a.active');
+  if (cur) {
+    const nr = nav.getBoundingClientRect(), cr = cur.getBoundingClientRect();
+    if (cr.top < nr.top) nav.scrollTop -= (nr.top - cr.top) + 8;
+    else if (cr.bottom > nr.bottom) nav.scrollTop += (cr.bottom - nr.bottom) + 8;
+  }
+}
 function shell(active, title, sub, actionsHtml = '') {
+  const bell = `<a class="btn sm" href="#/notifications" aria-label="الإشعارات" title="الإشعارات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${state.notificationsUnread ? `<span class="badge" style="background:var(--emerald-lux);color:#fff;border-radius:999px;padding:0 8px;font-weight:800">${state.notificationsUnread}</span>` : ''}</a>`;
+  if ($('#side')) {
+    /* Navigation: sidebar untouched, only head + content update. */
+    updateNav(active);
+    $('#page-title').textContent = title;
+    const subEl = $('#page-sub');
+    subEl.textContent = sub || ''; subEl.hidden = !sub;
+    $('#page-actions').innerHTML = actionsHtml + bell;
+    $('#view').innerHTML = '<p class="muted">جارٍ التحميل…</p>';
+    if (active !== shellActive) $('.main').scrollTop = 0;
+    document.body.classList.remove('nav-open');
+    shellActive = active;
+    return;
+  }
   const nav = NAV.map(([group, links]) =>
     (group ? `<div class="snav-h">${group}</div>` : '') + links.map(([k, label]) =>
-      `<a href="#/${k}" class="${active === k ? 'active' : ''}">${label}` +
-      (k === 'requests' && state.requestsNew ? `<span class="badge">${state.requestsNew}</span>` : '') +
-      (k === 'notifications' && state.notificationsUnread ? `<span class="badge">${state.notificationsUnread}</span>` : '') +
-      ((k === 'blog' || k === 'social') && state.reviewCount ? `<span class="badge soft">${state.reviewCount}</span>` : '') +
-      `</a>`).join('')).join('');
+      `<a href="#/${k}" data-nav="${k}">${label}</a>`).join('')).join('');
   $('#app').innerHTML = `<div class="shell">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="فتح القائمة" aria-controls="side" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="tb-brand">وليد الحربي<small>waleed.in · لوحة الإدارة</small></div>
+    </header>
     <aside class="side" id="side">
       <div class="brand">وليد الحربي<small>waleed.in · لوحة الإدارة</small></div>
       <nav aria-label="القائمة الرئيسية">${nav}</nav>
-      <div class="spacer"></div>
-      <p class="preview-flag">النشر في السوشال محاكاة معلّمة حتى ربط المنصات؛ البريد عبر Resend عند ضبطه في الإعدادات.</p>
-      <div class="row"><a class="btn sm" href="/en/" target="_blank" rel="noopener">الموقع</a>
-      <button class="btn sm" id="logout" type="button">خروج</button></div>
+      <div class="side-foot">
+        <p class="preview-flag">النشر في السوشال محاكاة معلّمة حتى ربط المنصات؛ البريد عبر Resend عند ضبطه في الإعدادات.</p>
+        <div class="row"><a class="btn sm" href="/en/" target="_blank" rel="noopener">الموقع</a>
+        <button class="btn sm" id="logout" type="button">خروج</button></div>
+      </div>
     </aside>
-    <div class="main">
-      <div class="page-head"><div><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
-      <div class="row">${actionsHtml}<a class="btn sm" href="#/notifications" aria-label="الإشعارات" title="الإشعارات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${state.notificationsUnread ? `<span class="badge" style="background:var(--emerald-lux);border-radius:999px;padding:0 8px;font-weight:800">${state.notificationsUnread}</span>` : ''}</a></div></div>
+    <div class="scrim" id="scrim"></div>
+    <div class="main" id="main">
+      <div class="page-head"><div><h1 id="page-title">${esc(title)}</h1><p id="page-sub" ${sub ? '' : 'hidden'}>${esc(sub || '')}</p></div>
+      <div class="row" id="page-actions">${actionsHtml}${bell}</div></div>
       <div id="view"><p class="muted">جارٍ التحميل…</p></div>
     </div></div>`;
+  shellActive = active;
+  updateNav(active);
   $('#logout').onclick = async () => { await api('POST', '/logout'); location.href = '/admin/login'; };
+  const setNav = open => {
+    document.body.classList.toggle('nav-open', open);
+    $('#menu-btn').setAttribute('aria-expanded', String(open));
+    $('#menu-btn').setAttribute('aria-label', open ? 'إغلاق القائمة' : 'فتح القائمة');
+  };
+  $('#menu-btn').onclick = () => setNav(!document.body.classList.contains('nav-open'));
+  $('#scrim').onclick = () => setNav(false);
+  $$('#side nav a').forEach(a => a.addEventListener('click', () => setNav(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setNav(false); });
 }
 function showMsg(el, text, ok = true) { if (!el) return toast(text, ok); el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); }
 function dialog(html) {
@@ -1745,7 +1800,8 @@ async function route() {
     else await viewOverview();
   } catch (e) {
     if (String(e.message).includes('تسجيل الدخول')) { location.href = '/admin/login'; return; }
-    $('#app').innerHTML = `<div class="main"><div class="empty">تعذر التحميل: ${esc(e.message)}</div></div>`;
+    if ($('#view')) $('#view').innerHTML = `<div class="empty">تعذر التحميل: ${esc(e.message)}</div>`;
+    else $('#app').innerHTML = `<div class="main"><div class="empty">تعذر التحميل: ${esc(e.message)}</div></div>`;
   }
 }
 window.addEventListener('hashchange', route);

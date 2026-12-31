@@ -674,6 +674,23 @@ async function main() {
   check('mobile: connector/key fields stack full-width',
     adminCss.includes('.ct-row-m{min-width:0;width:100%}') &&
     adminCss.includes('.kv{grid-template-columns:minmax(0,1fr)'));
+  /* Sidebar discipline (owner 2026-12-31, NX behaviour): shell built
+     once, nav scroll preserved across navigation, content scrolls
+     independently, drawer + scrim on mobile, foot note readable. */
+  check('admin shell built once, navigation updates content only',
+    adminJs.includes("if ($('#side'))") && adminJs.includes('updateNav(active)') &&
+    adminJs.includes("$('.main').scrollTop = 0") && adminJs.includes('data-nav='));
+  check('sidebar nav own scroll, content independent scroll',
+    /\.side nav\{[^}]*overflow-y:auto/.test(adminCss) &&
+    /\.main\{[^}]*overflow-y:auto/.test(adminCss) &&
+    adminCss.includes('grid-template-columns:248px minmax(0,1fr)'));
+  check('mobile drawer + scrim + topbar menu (NX pattern)',
+    adminCss.includes('body.nav-open .side{transform:none') &&
+    adminCss.includes('body.nav-open .scrim') && adminJs.includes('id="menu-btn"') &&
+    adminJs.includes("classList.remove('nav-open')"));
+  check('sidebar foot note readable on dark',
+    adminCss.includes('.preview-flag{border:1px dashed #7A8499') &&
+    adminCss.includes('color:#E6EAF2;background:var(--midnight-2)'));
   /* Blog connector real test (NX Cloudflare lesson, 2026-12-30): pasted
      connector URL is normalised to the key, the admin test is a real
      HTTPS tools/list call with an explicit User-Agent and a clear
