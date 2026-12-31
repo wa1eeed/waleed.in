@@ -289,6 +289,14 @@ async function main() {
   await aput('/settings/mail', { customerFrom: 'Waleed <w@waleed.in>', from: 'Waleed <w@waleed.in>' });
   const mailOut = await apost('/requests/' + rid + '/email', { body: 'TEST reply body' });
   check('request email out via stub + thread', mailOut.status === 201 && mailOut.json.message.direction === 'out');
+  check('request detail mailSetup explains reply state', detail0.json.mailSetup &&
+    typeof detail0.json.mailSetup.hasKey === 'boolean' && typeof detail0.json.mailSetup.hasFrom === 'boolean');
+  const manualOut = await apost('/requests/' + rid + '/email-manual', { body: 'TEST manual reply from own mail' });
+  check('manual mailto reply logged honestly', manualOut.status === 201 &&
+    manualOut.json.message.status === 'manual' && manualOut.json.message.providerId === '');
+  const adminJsReply = fs.readFileSync(path.join(__dirname, '..', 'public/js/admin.js'), 'utf8');
+  check('reply box always rendered with mailto fallback', adminJsReply.includes("mail-mailto") &&
+    adminJsReply.includes("تسجيل الرد في المراسلات") && adminJsReply.includes("الرد من اللوحة نفسها يحتاج خطوة واحدة"));
   const detail1 = await aget('/requests/' + rid);
   check('request timeline records status/note/follow-up/email',
     ['status', 'note', 'follow_up', 'email-out'].every(k => detail1.json.events.some(e => e.kind === k)) &&

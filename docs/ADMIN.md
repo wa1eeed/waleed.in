@@ -190,3 +190,22 @@ Deliberately off (no personal-site equivalent, never theatre):
 محتوى هنا؛ المنفذ ينشر المعتمد المجدول فقط), إسناد الطلب لفريق,
 تتبع الزيارات وإحالة المسوقين على الطلب. المسؤول على الطلب هو
 وليد ثابتا، والمراسلات داخل صفحة الطلب كما في NX.
+
+## Request reply fix — 2026-12-31
+
+Diagnosis: the compose box only rendered when Resend was configured
+(`canEmail`), and Resend is not configured on waleed.in yet, so the
+request page showed no way to reply — unlike NX, where mail is
+configured and the box appears. Fix, NX workflow preserved: the
+compose box (to-line, optional subject, body) always renders when
+the requester left an email. When Resend is configured, send works
+as NX (thread, delivery status, sent record, status new→replied).
+When it is not, the page states the one missing step (key and/or
+sender) with a link to الإعدادات ← البريد, and offers الرد من بريدي
+الآن — a mailto opening his mail app prefilled with subject (ref
+included) and typed body — plus تسجيل الرد في المراسلات, which logs
+the reply in the thread honestly as `manual` (من بريد وليد), never
+as panel-sent. The email action refuses with 409 + setup guidance
+and records nothing when unconfigured, so no fake failed-send
+records. Ranked proposal for further NX modules:
+docs/ADMIN-TRANSFER-PROPOSAL.md (proposals only, unbuilt).

@@ -833,7 +833,7 @@ const ago = iso => { if (!iso) return ''; const s = (Date.now() - new Date(iso))
   if (s < 86400) return 'قبل ' + Math.round(s / 3600) + ' ساعة';
   return 'قبل ' + Math.round(s / 86400) + ' يوم'; };
 const initials = name => String(name || '؟').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-const MSG_ST = { sent: 'أُرسلت', delivered: 'وصلت', opened: 'فُتحت', clicked: 'ضُغط رابطها', bounced: 'ارتدت', failed: 'لم ترسل', received: 'وصلت اللوحة', delayed: 'تأخر التسليم', complained: 'علمت كمزعجة', suppressed: 'محظورة' };
+const MSG_ST = { sent: 'أُرسلت', delivered: 'وصلت', opened: 'فُتحت', clicked: 'ضُغط رابطها', bounced: 'ارتدت', failed: 'لم ترسل', received: 'وصلت اللوحة', delayed: 'تأخر التسليم', complained: 'علمت كمزعجة', suppressed: 'محظورة', manual: 'من بريد وليد' };
 const RQ_EV = { created: 'وصل الطلب', status: 'تغيرت الحالة', note: 'ملاحظة داخلية', 'email-out': 'أُرسلت رسالة', 'email-in': 'وصل رد', follow_up: 'موعد المتابعة', delete: 'حُذف الطلب', restore: 'استعيد الطلب' };
 
 /* Request detail: NX viewRequest layout and workflow, adapted only
@@ -898,19 +898,21 @@ async function viewRequestDetail(id) {
               <div dir="auto" class="pre">${esc(m.body || '')}</div>
               ${m.error ? `<div class="small msg err">${esc(m.error)}</div>` : ''}
             </div>`).join('')}</div>`
-          : '<p class="muted small">لا توجد رسائل بعد. أي رسالة ترسلها من هنا تصل لصاحب الطلب من بريدك، ورده يظهر هنا تلقائيا.</p>'}
-          ${r.canEmail ? `
+          : `<p class="muted small">${r.canEmail ? 'لا توجد رسائل بعد. أي رسالة ترسلها من هنا تصل لصاحب الطلب من بريدك، ورده يظهر هنا تلقائيا.' : 'لا توجد رسائل بعد. اكتب ردك أدناه وافتحه في بريدك، ثم سجله هنا ليبقى في سجل الطلب.'}</p>`}
+          ${r.email ? `
           <div class="rq-compose">
             <div class="small muted">إلى: <span class="mono">${esc(r.email)}</span> · رقم الطلب يضاف للموضوع تلقائيا</div>
+            ${r.canEmail ? '' : `<div class="msg info small">الرد من اللوحة نفسها يحتاج خطوة واحدة: ${r.mailSetup && !r.mailSetup.hasKey ? 'أضف مفتاح Resend' : ''}${r.mailSetup && !r.mailSetup.hasKey && !r.mailSetup.hasFrom ? ' و' : ''}${r.mailSetup && !r.mailSetup.hasFrom ? 'أضف بريد المرسل' : ''} في <a href="#/settings/email">الإعدادات ← البريد</a>. وحتى تكملها، اكتب ردك هنا وافتحه جاهزا في بريدك، ثم سجله في المراسلات.</div>`}
             <input id="mail-subject" type="text" placeholder="الموضوع (اختياري)" dir="auto">
             <textarea id="mail-body" rows="5" dir="auto" placeholder="اكتب ردك على ${esc(r.name || 'صاحب الطلب')}..."></textarea>
             <div class="row"><span class="spacer"></span>
-            <button class="btn accent" id="mail-send" type="button">إرسال لصاحب الطلب</button></div>
+            ${r.canEmail
+              ? '<button class="btn accent" id="mail-send" type="button">إرسال لصاحب الطلب</button>'
+              : `<a class="btn accent" id="mail-mailto" href="mailto:${esc(r.email)}">الرد من بريدي الآن</a>
+                 <button class="btn" id="mail-log" type="button">تسجيل الرد في المراسلات</button>`}</div>
             <p class="msg" id="mail-msg"></p>
           </div>`
-          : `<div class="msg info small">${r.email
-            ? 'لإرسال الرسائل من هنا أضف مفتاح Resend وبريد المرسل في <a href="#/settings/email">الإعدادات ← البريد</a>. أو رد من بريدك مباشرة.'
-            : 'صاحب الطلب لم يترك بريدا إلكترونيا. تواصل معه بالجوال أو واتساب.'}</div>`}
+          : '<div class="msg info small">صاحب الطلب لم يترك بريدا إلكترونيا. تواصل معه بالجوال أو واتساب.</div>'}
         </section>
         <section class="card"><h2>سجل الطلب</h2>
           <ol class="rq-tl">${events.slice().reverse().map(ev => `
@@ -968,6 +970,27 @@ async function viewRequestDetail(id) {
       toast('أُرسلت الرسالة'); reload();
     } catch (e) { showMsg($('#mail-msg'), e.message, false); ev.target.disabled = false; }
   };
+  /* Resend unconfigured: mailto opens his mail app prefilled with the
+     typed reply; logging records it honestly as sent from his mail. */
+  const mailtoBtn = $('#mail-mailto');
+  if (mailtoBtn) {
+    const syncMailto = () => {
+      const subject = $('#mail-subject').value.trim() || `Re: ${r.ref} — waleed.in`;
+      const full = subject.includes(r.ref) ? subject : `${subject} [${r.ref}]`;
+      mailtoBtn.href = `mailto:${r.email}?subject=${encodeURIComponent(full)}&body=${encodeURIComponent($('#mail-body').value)}`;
+    };
+    $('#mail-subject').oninput = syncMailto; $('#mail-body').oninput = syncMailto; syncMailto();
+    mailtoBtn.onclick = () => { if (!$('#mail-body').value.trim()) showMsg($('#mail-msg'), 'اكتب ردك هنا أولا، وسيفتح جاهزا في بريدك.', false); };
+    $('#mail-log').onclick = async ev => {
+      const body = $('#mail-body').value.trim();
+      if (!body) return showMsg($('#mail-msg'), 'اكتب نص الرد أولا.', false);
+      ev.target.disabled = true;
+      try {
+        await api('POST', `/requests/${id}/email-manual`, { subject: $('#mail-subject').value || undefined, body });
+        toast('سجل الرد في المراسلات'); reload();
+      } catch (e) { showMsg($('#mail-msg'), e.message, false); ev.target.disabled = false; }
+    };
+  }
   $('#note-add').onclick = async () => {
     const body = $('#note-body').value.trim(); if (!body) return;
     await api('POST', `/requests/${id}/notes`, { body });

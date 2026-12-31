@@ -1,5 +1,17 @@
 # Changelog
 
+## Request reply always available — 2026-12-31
+
+- Diagnosis: compose box hid unless Resend configured, and Resend
+  is not configured yet on waleed.in, so requests looked
+  unanswerable (NX works because its mail is configured).
+- Compose always renders with an email on the request. Configured:
+  NX send workflow unchanged. Unconfigured: page names the missing
+  step with a settings link, mailto fallback opens his mail app
+  prefilled, and تسجيل الرد logs it as manual in the thread.
+  Email action returns 409 setup guidance and records nothing.
+- Ranked NX module transfer proposal added
+  (docs/ADMIN-TRANSFER-PROPOSAL.md), proposals only.
 ## Admin parity audit vs NX Admin Hub — 2026-12-31
 
 - Request detail rebuilt to NX `viewRequest` layout and workflow:

@@ -668,8 +668,15 @@ async function adminApi(req, res, url) {
       const otherRequests = d.requests.filter(r => r.id !== item.id && !r.deletedAt &&
         ((item.email && r.email === item.email) || (item.phone && r.phone === item.phone)))
         .map(r => ({ id: r.id, ref: r.ref, intent: r.intent, status: r.status, createdAt: r.createdAt }));
+      const stub = process.env.MAIL_TRANSPORT === 'stub';
       return sendJson(res, 200, { ...item, otherRequests,
-        canEmail: !!(m.apiKeyEnc && (m.customerFrom || m.from)) || process.env.MAIL_TRANSPORT === 'stub' });
+        canEmail: !!(m.apiKeyEnc && (m.customerFrom || m.from)) || stub,
+        /* Why reply-from-panel may be off, so the page can say the one
+           missing step instead of hiding the reply box (NX parity:
+           compose always visible; sending needs Resend configured). */
+        mailSetup: { configured: !!(m.apiKeyEnc && (m.customerFrom || m.from)) || stub,
+          hasKey: !!m.apiKeyEnc || stub, hasFrom: !!(m.customerFrom || m.from) || stub,
+          from: m.customerFrom || m.from || '' } });
     }
     return sendJson(res, 200, item);
   }
@@ -747,6 +754,15 @@ async function adminApi(req, res, url) {
       const text = String(body.body || '').trim();
       if (!text) return sendJson(res, 400, { errors: ['نص الرسالة فارغ.'] });
       const m = mail.mailSettings(d);
+      /* Not configured: refuse plainly, record nothing. A failed-message
+         record here would look like a send attempt that never happened. */
+      if (process.env.MAIL_TRANSPORT !== 'stub' && !(m.apiKeyEnc && (m.customerFrom || m.from)))
+        return sendJson(res, 409, { ok: false, setupRequired: true, errors: [
+          'البريد من اللوحة غير مفعّل بعد: ' +
+          (!m.apiKeyEnc ? 'مفتاح Resend غير مضاف. ' : '') +
+          (!(m.customerFrom || m.from) ? 'بريد المرسل غير مضاف. ' : '') +
+          'أكمله في الإعدادات ← البريد، أو رد من بريدك مباشرة وسجل الرد هنا.'] });
+      if (!item.email) return sendJson(res, 400, { errors: ['صاحب الطلب لم يترك بريدا إلكترونيا.'] });
       const subject = String(body.subject || '').trim() ||
         `Re: ${item.ref} — waleed.in`;
       const fullSubject = subject.includes(item.ref) ? subject : `${subject} [${item.ref}]`;
@@ -767,6 +783,23 @@ async function adminApi(req, res, url) {
       store.save();
       return r.ok ? sendJson(res, 201, { ok: true, message: msg, request: item })
         : sendJson(res, 502, { ok: false, errors: [r.error], message: msg });
+    } else if (resource === 'requests' && action === 'email-manual') {
+      /* Reply sent from Waleed's own mail app (mailto fallback while
+         Resend is unconfigured): log it in the thread honestly as
+         manual, never as panel-sent. */
+      const text = String(body.body || '').trim();
+      if (!text) return sendJson(res, 400, { errors: ['نص الرسالة فارغ.'] });
+      const subject = String(body.subject || '').trim() || `Re: ${item.ref} — waleed.in`;
+      const fullSubject = subject.includes(item.ref) ? subject : `${subject} [${item.ref}]`;
+      item.messages = item.messages || [];
+      const msg = { id: store.id(), direction: 'out', from: '', to: item.email || '',
+        subject: fullSubject, body: text, providerId: '', status: 'manual',
+        error: '', at: new Date().toISOString() };
+      item.messages.push(msg);
+      reqEvent(item, 'email-out', text.slice(0, 200));
+      if (item.status === 'new') { reqEvent(item, 'status', '', { from: 'new', to: 'replied' }); item.status = 'replied'; }
+      store.save();
+      return sendJson(res, 201, { ok: true, message: msg, request: item });
     } else if (resource === 'requests' && action === 'notes') {
       if (!body.body || !String(body.body).trim()) return sendJson(res, 400, { errors: ['الملاحظة فارغة.'] });
       item.notes = item.notes || [];
@@ -802,7 +835,7 @@ async function adminApi(req, res, url) {
         reqEvent(item, 'status', String(body.statusNote || '').slice(0, 500), { from: item.status, to: merged.status });
       if ('followUpAt' in body && body.followUpAt !== item.followUpAt)
         reqEvent(item, 'follow_up', String(body.followUpNote || '').slice(0, 500), { to: body.followUpAt || null });
-      delete merged.otherRequests; delete merged.canEmail; delete merged.events;
+      delete merged.otherRequests; delete merged.canEmail; delete merged.mailSetup; delete merged.events;
     }
     Object.assign(item, merged);
     if (merged.status === 'review' && wasStatus !== 'review' &&
