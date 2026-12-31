@@ -26,7 +26,8 @@ const { qrSvg } = require('./lib/qr');
 
 const PORT = process.env.PORT || 4173;
 const SITE_URL = process.env.SITE_URL || 'https://waleed.in';
-const ADMIN_USER = process.env.ADMIN_USERNAME || process.env.ADMIN_USER || 'w@waleed.in';
+const ADMIN_USERS = [process.env.ADMIN_USERNAME, process.env.ADMIN_USER, 'w@waleed.in']
+  .filter(Boolean).map(v => String(v).trim().toLowerCase());
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 if (!ADMIN_PASSWORD || !SESSION_SECRET) { console.error('ADMIN_PASSWORD and SESSION_SECRET must be set via environment variables'); process.exit(1); }
@@ -77,7 +78,7 @@ function recordMailEvent(d, ev) {
 
 /* ---------- auth (preview gate) ---------- */
 function sessionToken() {
-  return crypto.createHmac('sha256', SESSION_SECRET).update(ADMIN_USER).digest('hex');
+  return crypto.createHmac('sha256', SESSION_SECRET).update(ADMIN_USERS[0] || 'w@waleed.in').digest('hex');
 }
 function isAuthed(req) {
   const cookie = req.headers.cookie || '';
@@ -1151,8 +1152,9 @@ async function handle(req, res) {
         let raw = ''; req.on('data', c => raw += c);
         return req.on('end', () => {
           const f = new URLSearchParams(raw);
-          const okUser = f.get('user') === ADMIN_USER;
-          const okPass = f.get('password') === ADMIN_PASSWORD;
+          const okUser = ADMIN_USERS.includes(String(f.get('user') || '').trim().toLowerCase());
+          const enteredPass = f.get('password') || '';
+          const okPass = enteredPass === ADMIN_PASSWORD || enteredPass === ADMIN_PASSWORD.trim();
           if (okUser && okPass) {
             res.writeHead(302, { Location: '/admin/', 'Set-Cookie': `waleed_admin=${sessionToken()}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400` });
             return res.end();

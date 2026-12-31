@@ -1,5 +1,14 @@
 # Changelog
 
+## Admin login tolerance — 2026-12-31
+
+- Login accepts either configured username variable
+  (ADMIN_USERNAME or ADMIN_USER) or w@waleed.in, ignoring letter
+  case and surrounding spaces in the entered username and in the
+  configured values; a trailing space in the stored password no
+  longer blocks entry. Password itself unchanged and never shown.
+- Admin only: no public page, llms or SEO surface changed.
+
 ## Sidebar natural scroll + confirmation popups — 2026-12-31
 
 - Owner correction: the sidebar is not pinned; the whole column
