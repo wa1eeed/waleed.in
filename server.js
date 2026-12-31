@@ -31,7 +31,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 if (!ADMIN_PASSWORD || !SESSION_SECRET) { console.error('ADMIN_PASSWORD and SESSION_SECRET must be set via environment variables'); process.exit(1); }
 const PUBLIC = path.join(__dirname, 'public');
-const EXPERT_TITLE = 'Founder of NX Solutions; product, operations and transformation leadership';
+const EXPERT_TITLE = 'Co-founder of NX Solutions; product, operations and transformation leadership';
 const QR_TITLE = 'Expert - Platforms and Trust';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -100,7 +100,7 @@ function vCard(full = true) {
     `EMAIL;TYPE=WORK:${p.email}`,
     `URL:${SITE_URL}`];
   if (full) lines.push(`ADR;TYPE=WORK:;;${String(p.cityEn || 'Riyadh').split(',')[0]};;;Saudi Arabia`,
-    'NOTE:Founder of NX Solutions. Expertise: product, operations and transformation leadership; platforms, integration, modernisation and scale; trust, compliance, payments and open banking (KYC, KYB, KYA); automation and the agent economy.');
+    'NOTE:Co-founder of NX Solutions. Expertise: product, operations and transformation leadership; platforms, integration, modernisation and scale; trust, compliance, payments and open banking (KYC, KYB, KYA); automation and the agent economy.');
   lines.push('END:VCARD');
   return lines.join('\r\n') + '\r\n';
 }

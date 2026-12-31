@@ -361,3 +361,13 @@ Expertise restructured into four leadership groups with detailed
 subfields; NX services (Build, Automate, Connect, Upgrade, Scale,
 agent-ready) appear as his expertise, never as offers. Sectors
 carry honest depth tiers. Old money/agent-ready URLs redirect.
+
+## Co-founder wording (2026-12-31)
+
+Waleed does not want sole-founder or daily-work phrasing. Canonical:
+«شارك وليد في تأسيس NX Solutions، وعمل فيها على تشكيل الفريق وبناء
+المنتجات والحلول التقنية التي تساعد الشركات والمنشآت، عبر بناء
+المنصات وأتمتة العمليات والربط التقني مع الأنظمة الحكومية والامتثال
+والتطوير والتوسع.» English equivalent uses co-founded and technical
+integration with government systems. Short labels: co-founder /
+شارك في تأسيس. Guard tests enforce it.

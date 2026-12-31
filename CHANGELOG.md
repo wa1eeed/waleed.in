@@ -1,5 +1,21 @@
 # Changelog
 
+## Co-founder phrasing, no daily-work copy — 2026-12-31
+
+- Waleed approved the humble canonical NX wording site-wide
+  (ar/en): he co-founded NX Solutions and worked there on
+  building the team and the products and technical solutions
+  that help companies and establishments, through platform
+  building, operations automation, technical integration with
+  government systems, compliance, modernisation and scale.
+- Sole-founder phrasing removed from home, projects, expertise,
+  FAQ, metadata, llms/llms-full, resume, agent answers and MCP
+  descriptions; short labels read co-founder / شارك في تأسيس.
+- Daily-work phrasing (كل يوم / يوميا / every day / daily work)
+  removed from public copy. Persisted settings migrate on boot;
+  guard tests cover both retirements. SEO descriptions and
+  llms regenerate from the updated copy in the same batch.
+
 ## Capability groups editorial redesign + humble copy — 2026-12-31
 
 - Capability groups section redesigned as a premium editorial

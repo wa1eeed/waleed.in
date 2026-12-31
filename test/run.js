@@ -52,9 +52,9 @@ async function main() {
   check('home: partnership doors', home.includes('data-door="venture"') && home.includes('data-door="media"'));
   check('home JSON-LD Person without jobTitle', home.includes('"@type":"Person"') && !home.includes('jobTitle'));
   check('hreflang + x-default English', home.includes('hreflang="ar"') && home.includes('hreflang="x-default" href="https://waleed.in/en/"'));
-  check('hero hybrid approved copy en', home.includes('Turning complex operations into') && home.includes('systems that run themselves') && home.includes('I lead product, operations and transformation at NX') && home.includes('Founder of NX Solutions') && home.includes('Tell me about the opportunity') && home.includes('Explore areas of expertise'));
+  check('hero hybrid approved copy en', home.includes('Turning complex operations into') && home.includes('systems that run themselves') && home.includes('I lead product, operations and transformation at NX') && home.includes('Co-founder of NX Solutions') && home.includes('Tell me about the opportunity') && home.includes('Explore areas of expertise'));
   check('hero not narrowed to banking/payments/verification', !/identity checks, payments/.test(home.split('id="statement"')[0]));
-  check('hero hybrid approved copy ar', bodies['/ar/'].includes('أنظمة تعمل بنفسها') && bodies['/ar/'].includes('أقود المنتج والتشغيل والتحول في NX') && bodies['/ar/'].includes('مؤسس NX Solutions') && bodies['/ar/'].includes('حدثني عن الفرصة') && bodies['/ar/'].includes('استعرض مجالات الخبرة'));
+  check('hero hybrid approved copy ar', bodies['/ar/'].includes('أنظمة تعمل بنفسها') && bodies['/ar/'].includes('أقود المنتج والتشغيل والتحول في NX') && bodies['/ar/'].includes('شارك في تأسيس NX Solutions') && bodies['/ar/'].includes('حدثني عن الفرصة') && bodies['/ar/'].includes('استعرض مجالات الخبرة'));
   check('formal CTA wording, no casual remnants', !/Work with me|See what I build|Partner with me|Talk to me|اعمل معي|شاهد ماذا أبني|شاركني البناء/.test(home + bodies['/ar/'] + bodies['/en/partner/'] + bodies['/ar/partner/']));
   check('NX card uses official white logo, not text word', home.includes('/img/nx-logo-white.png') && bodies['/en/projects/'].includes('/img/nx-logo-white.png'));
   check('hero hierarchy: name refined, headline is h1', home.includes('class="hero-name" id="heroName">Waleed Al Harbi</p>') && home.includes('<h1 class="hero-headline" id="heroSub">Turning complex operations into') && bodies['/ar/'].includes('class="hero-name" id="heroName">وليد الحربي</p>'));
@@ -79,7 +79,7 @@ async function main() {
   check('no site-works-the-same-way automation claim', !/وهذا الموقع يعمل بنفس الطريقة|النشر يتم عبر خطوات آلية|هذا الموقع مثال عملي|This site works that way too|publishing runs through an automated pipeline|working example/i.test(allPublic) &&
     bodies['/ar/capabilities/agentic/'].includes('يوظف وليد وكلاء الذكاء الاصطناعي') &&
     bodies['/en/capabilities/agentic/'].includes('Waleed puts AI agents to work'));
-  check('four groups + KYA present en/ar', allPublic.includes('Product, Operations and Transformation Leadership') && allPublic.includes('قيادة المنتج والتشغيل والتحول') && allPublic.includes('KYA') && bodies['/en/capabilities/agentic/'].includes('its owner') && bodies['/ar/capabilities/leadership/'].includes('أسس وليد'));
+  check('four groups + KYA present en/ar', allPublic.includes('Product, Operations and Transformation Leadership') && allPublic.includes('قيادة المنتج والتشغيل والتحول') && allPublic.includes('KYA') && bodies['/en/capabilities/agentic/'].includes('its owner') && bodies['/ar/capabilities/leadership/'].includes('شارك وليد في تأسيس NX Solutions'));
   check('simulations labelled illustrative, no fake precision', bodies['/en/capabilities/agentic/'].includes('Illustrative simulation') && bodies['/ar/capabilities/agentic/'].includes('محاكاة توضيحية') && !/166ms|284,000|269,800|0x7f3a/.test(allPublic));
   check('formal opportunity doors en/ar', ['Strategic partnerships', 'Senior leadership mandates',
       'Product and platform collaboration', 'Knowledge presence and training'].every(x => allPublic.includes(x)) &&
@@ -98,6 +98,7 @@ async function main() {
     bodies['/ar/'].includes('الدفع أو حجز المبلغ') && bodies['/ar/'].includes('سجل التدقيق') &&
     !/نقل ملكية سيارة|عقد عقاري|Car ownership transfer|Property contract/.test(allPublic));
   check('no boastful language public', !/عمق قيادي|Led in depth|قاد فيها وليد|أعمق عمله|أقوى الفرص|The strongest opportunities|عمق القيادة|عدد محدود|عددا محدودا|small number of|limited number/i.test(allPublic));
+  check('co-founder phrasing, no sole-founder or daily-work copy', bodies['/ar/projects/'].includes('شارك وليد في تأسيس NX Solutions، وعمل فيها على تشكيل الفريق') && bodies['/en/projects/'].includes('Waleed co-founded NX Solutions, where he has worked on building the team') && !/مؤسس NX|أسس وليد|أسسها وليد|أسست NX|(?<!Co-)Founder of NX|(?<!co-)founded NX|عمل هذه الصفحة يوميا|يجري عمل هذه الصفحة|كل يوم|يوميا|every day|daily work|daily operations|day to day|يوما بيوم|تشغيل يومي/.test(allPublic));
   check('sector tiers humble factual ar/en', bodies['/ar/'].includes('خبرة مباشرة') && bodies['/ar/'].includes('بناء وتكامل') && bodies['/ar/'].includes('بخبرة متفاوتة') && home.includes('Direct experience') && home.includes('different depths') && !/عمق قيادي|Led in depth|قاد فيها وليد/.test(bodies['/ar/'] + home));
   check('live projects heading one line', bodies['/ar/'].includes('المشاريع الحية.') && home.includes('Live projects.'));
   check('project cards show real capabilities', bodies['/ar/'].includes('تقسيم المدفوعات') && bodies['/ar/'].includes('وكلاء MCP') &&
