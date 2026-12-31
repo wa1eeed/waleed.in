@@ -1,5 +1,22 @@
 # Changelog
 
+## Sidebar natural scroll + confirmation popups — 2026-12-31
+
+- Owner correction: the sidebar is not pinned; the whole column
+  (brand, nav, foot) scrolls naturally, and clicking a section
+  never resets or moves its scroll position. Content still
+  scrolls independently; mobile drawer unchanged.
+- Logout and all destructive/state actions now open an NX-style
+  confirmation popup with clear Arabic consequence, cancel/confirm,
+  Escape/backdrop cancel and focus return; native confirm() removed
+  everywhere (request/article/topic/media delete, post cancel, MCP
+  revoke, Resend/webhook key delete, guide reject/restore, request
+  restore, follow-up clear, approvals).
+- Asset versions bumped (admin.css v6, admin.js v7). Guard tests
+  added; docs updated. Admin only: no public page, llms or SEO
+  surface changed.
+
+
 ## Admin sidebar discipline — 2026-12-31
 
 - Sidebar fixed in place like NX Admin Hub: shell built once,

@@ -79,13 +79,8 @@ function updateNav(active) {
     if (n && !b) { b = document.createElement('span'); b.className = 'badge' + ((k === 'blog' || k === 'social') ? ' soft' : ''); a.appendChild(b); }
     if (b) { if (n) b.textContent = n; else b.remove(); }
   });
-  /* Keep the active item visible inside the nav's own scroll only. */
-  const cur = nav.querySelector('a.active');
-  if (cur) {
-    const nr = nav.getBoundingClientRect(), cr = cur.getBoundingClientRect();
-    if (cr.top < nr.top) nav.scrollTop -= (nr.top - cr.top) + 8;
-    else if (cr.bottom > nr.bottom) nav.scrollTop += (cr.bottom - nr.bottom) + 8;
-  }
+  /* Scroll position is the owner's: navigation never moves the
+     sidebar (owner 2026-12-31). Only the active styling changes. */
 }
 function shell(active, title, sub, actionsHtml = '') {
   const bell = `<a class="btn sm" href="#/notifications" aria-label="الإشعارات" title="الإشعارات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${state.notificationsUnread ? `<span class="badge" style="background:var(--emerald-lux);color:#fff;border-radius:999px;padding:0 8px;font-weight:800">${state.notificationsUnread}</span>` : ''}</a>`;
@@ -127,7 +122,7 @@ function shell(active, title, sub, actionsHtml = '') {
     </div></div>`;
   shellActive = active;
   updateNav(active);
-  $('#logout').onclick = async () => { await api('POST', '/logout'); location.href = '/admin/login'; };
+  $('#logout').onclick = async () => { if (!await confirmAction({ title: 'تسجيل الخروج؟', body: 'ستخرج من لوحة التحكم، وتحتاج تسجيل الدخول من جديد للرجوع.', confirmLabel: 'تسجيل الخروج' })) return; await api('POST', '/logout'); location.href = '/admin/login'; };
   const setNav = open => {
     document.body.classList.toggle('nav-open', open);
     $('#menu-btn').setAttribute('aria-expanded', String(open));
@@ -143,6 +138,32 @@ function dialog(html) {
   let d = $('#dlg');
   if (!d) { d = document.createElement('dialog'); d.id = 'dlg'; document.body.appendChild(d); }
   d.innerHTML = html; d.showModal(); return d;
+}
+/* NX-style confirmation popup for logout and every destructive or
+   state-changing action (owner 2026-12-31): clear Arabic title and
+   consequence, إلغاء / confirm, Escape and backdrop cancel, focus
+   starts on إلغاء and returns to the button that opened it. Its own
+   dialog element so it stacks above editor dialogs. */
+function confirmAction({ title, body = '', confirmLabel = 'تأكيد', danger = false }) {
+  return new Promise(resolve => {
+    let d = $('#confirm-dlg');
+    if (!d) { d = document.createElement('dialog'); d.id = 'confirm-dlg'; d.className = 'confirm-dlg'; document.body.appendChild(d); }
+    const opener = document.activeElement;
+    d.innerHTML = `<div class="confirm-box" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+      <h2 id="confirm-title">${esc(title)}</h2>
+      ${body ? `<p id="confirm-body" class="confirm-body">${esc(body)}</p>` : '<p id="confirm-body" hidden></p>'}
+      <div class="row confirm-row"><button class="btn" type="button" data-confirm-no>إلغاء</button>
+      <span class="spacer"></span>
+      <button class="btn ${danger ? 'danger-solid' : 'accent'}" type="button" data-confirm-yes>${esc(confirmLabel)}</button></div></div>`;
+    let settled = false;
+    const done = v => { if (settled) return; settled = true; d.close(); if (opener && opener.focus) opener.focus(); resolve(v); };
+    $('[data-confirm-no]', d).onclick = () => done(false);
+    $('[data-confirm-yes]', d).onclick = () => done(true);
+    d.oncancel = e => { e.preventDefault(); done(false); };
+    d.onclick = e => { if (e.target === d) done(false); };
+    d.showModal();
+    $('[data-confirm-no]', d).focus();
+  });
 }
 /* NX ctTabs: page tabs with waiting-count badges. */
 const tabs = (base, list, cur) => `<nav class="tabs" aria-label="أقسام الصفحة">${list.map(([k, l, n]) =>
@@ -216,18 +237,18 @@ function bindGuides(refresh) {
       <div class="row"><button class="btn" type="button" id="gv-close">إغلاق</button></div></div>`);
     $('#gv-close', d).onclick = () => d.close();
     $$('[data-guide-restore]', d).forEach(x => x.onclick = async () => {
-      if (!confirm('استرجاع الإصدار ' + x.dataset.guideRestore + '؟')) return;
+      if (!await confirmAction({ title: 'استرجاع الإصدار ' + x.dataset.guideRestore + '؟', body: 'يصبح هذا الإصدار هو النص المعتمد، ويطبق من التشغيل القادم.', confirmLabel: 'استرجاع الإصدار' })) return;
       await api('POST', `/content/guides/${k}/restore`, { version: Number(x.dataset.guideRestore) });
       d.close(); toast('استرجع'); refresh();
     });
   });
   $$('[data-guide-accept]').forEach(b => b.onclick = async () => {
-    if (!confirm('اعتماد هذا النص؟ يطبق من التشغيل القادم.')) return;
+    if (!await confirmAction({ title: 'اعتماد هذا النص؟', body: 'يطبق من التشغيل القادم.', confirmLabel: 'اعتماد النص' })) return;
     await api('POST', `/content/guides/${b.dataset.guideAccept}/decide`, { accept: true });
     toast('اعتمد الإصدار الجديد'); refresh();
   });
   $$('[data-guide-reject]').forEach(b => b.onclick = async () => {
-    if (!confirm('رفض المقترح؟')) return;
+    if (!await confirmAction({ title: 'رفض المقترح؟', body: 'يبقى النص الحالي كما هو، ويحذف المقترح.', confirmLabel: 'رفض المقترح', danger: true })) return;
     await api('POST', `/content/guides/${b.dataset.guideReject}/decide`, { accept: false });
     toast('رفض المقترح'); refresh();
   });
@@ -446,7 +467,7 @@ function calForm(item, isNew = false) {
     </form>`);
   $('#cal-close', d).onclick = () => d.close();
   if (item?.id) {
-    $('#cal-del', d).onclick = async () => { if (confirm('حذف الموضوع من الخطة؟')) { await api('DELETE', '/calendar/' + item.id); d.close(); toast('حُذف من الخطة'); viewCalendar(); } };
+    $('#cal-del', d).onclick = async () => { if (await confirmAction({ title: 'حذف الموضوع من الخطة؟', body: 'يحذف الموضوع من خطة المحتوى، ولا يمكن التراجع.', confirmLabel: 'حذف الموضوع', danger: true })) { await api('DELETE', '/calendar/' + item.id); d.close(); toast('حُذف من الخطة'); viewCalendar(); } };
     $('#cal-advance', d).onclick = async () => {
       const next = CAL_FLOW[Math.min(CAL_FLOW.length - 1, CAL_FLOW.indexOf(item.status) + 1)];
       await api('PUT', '/calendar/' + item.id, { status: next });
@@ -553,7 +574,7 @@ async function viewBlog() {
     await api('PUT', '/articles/' + b.dataset.toreview, { status: 'review' }); toast('أُرسل للاعتماد'); viewBlog();
   });
   $$('[data-approve]').forEach(b => b.onclick = async () => {
-    if (!confirm('اعتماد المقال؟ يُنشر في موعده، أو الآن إذا لم يكن له موعد قادم.')) return;
+    if (!await confirmAction({ title: 'اعتماد المقال؟', body: 'يُنشر في موعده، أو الآن إذا لم يكن له موعد قادم.', confirmLabel: 'اعتماد المقال' })) return;
     try { const a = await api('POST', `/articles/${b.dataset.approve}/approve`); toast(a.status === 'published' ? 'اعتُمد ونُشر المقال' : 'اعتُمد المقال ومجدول لموعدِه'); viewBlog(); }
     catch (e) { showMsg($('#blog-msg'), e.message, false); }
   });
@@ -661,7 +682,7 @@ function articleForm(a) {
   };
   form.addEventListener('input', paint); paint();
   $('#art-close', d).onclick = () => d.close();
-  if (a) $('#art-del', d).onclick = async () => { if (confirm('حذف المقال؟')) { await api('DELETE', '/articles/' + a.id); d.close(); toast('حُذف المقال'); viewBlog(); } };
+  if (a) $('#art-del', d).onclick = async () => { if (await confirmAction({ title: 'حذف المقال؟', body: 'يحذف المقال من المدونة، ولا يمكن التراجع.', confirmLabel: 'حذف المقال', danger: true })) { await api('DELETE', '/articles/' + a.id); d.close(); toast('حُذف المقال'); viewBlog(); } };
   form.onsubmit = async ev => {
     ev.preventDefault();
     const data = Object.fromEntries(new FormData(ev.target).entries());
@@ -718,7 +739,7 @@ function postDialog(p, refresh) {
   $('#post-close', d).onclick = () => d.close();
   $$('[data-act]', d).forEach(b => b.onclick = async () => {
     if (b.dataset.act === 'cancel') {
-      if (!confirm('إلغاء المنشور؟')) return;
+      if (!await confirmAction({ title: 'إلغاء المنشور؟', body: 'يخرج المنشور من الجدولة ولن يُنشر.', confirmLabel: 'إلغاء المنشور', danger: true })) return;
       await api('POST', `/social/${p.id}/cancel`); d.close(); toast('أُلغي المنشور'); refresh(); return;
     }
     if (b.dataset.act === 'return') {
@@ -834,7 +855,7 @@ async function viewSocial() {
   $('#plan-add').onclick = () => calForm({ channel: 'x', status: 'idea' }, true);
   $$('[data-plan]').forEach(b => b.onclick = () => calForm(cal.find(x => x.id === b.dataset.plan)));
   $$('[data-plan-del]').forEach(b => b.onclick = async () => {
-    if (!confirm('حذف الموضوع من خطة السوشال؟')) return;
+    if (!await confirmAction({ title: 'حذف الموضوع من خطة السوشال؟', body: 'يحذف الموضوع من الخطة، ولا يمكن التراجع.', confirmLabel: 'حذف الموضوع', danger: true })) return;
     await api('DELETE', '/calendar/' + b.dataset.planDel); toast('حُذف من الخطة'); viewSocial(); });
   $$('[data-when]').forEach(b => b.onclick = () => { socWhen = b.dataset.when; viewSocial(); });
   $$('[data-ch]').forEach(b => b.onclick = () => { socChannel = b.dataset.ch; viewSocial(); });
@@ -1163,16 +1184,18 @@ async function viewRequestDetail(id) {
   };
   const fuClear = $('#fu-clear');
   if (fuClear) fuClear.onclick = async () => {
+    if (!await confirmAction({ title: 'إلغاء موعد المتابعة؟', body: 'يحذف الموعد وملاحظته من هذا الطلب.', confirmLabel: 'إلغاء الموعد', danger: true })) return;
     await api('PUT', '/requests/' + id, { followUpAt: null, followUpNote: '' });
     toast('أُلغي موعد المتابعة'); reload();
   };
   const del = $('#req-delete');
   if (del) del.onclick = async () => {
-    if (!confirm('حذف هذا الطلب؟ يختفي من القوائم والإحصاءات ويمكن استعادته من المحذوفات.')) return;
+    if (!await confirmAction({ title: 'حذف هذا الطلب؟', body: 'يختفي من القوائم والإحصاءات، ويمكن استعادته من المحذوفات.', confirmLabel: 'حذف الطلب', danger: true })) return;
     await api('POST', `/requests/${id}/delete`); toast('حُذف الطلب'); location.hash = '#/requests?deleted=1';
   };
   const restore = $('#req-restore');
   if (restore) restore.onclick = async () => {
+    if (!await confirmAction({ title: 'استعادة هذا الطلب؟', body: 'يرجع الطلب إلى القوائم والإحصاءات كما كان.', confirmLabel: 'استعادة الطلب' })) return;
     await api('POST', `/requests/${id}/restore`); toast('استعيد الطلب'); reload();
   };
 }
@@ -1218,7 +1241,7 @@ async function viewMedia() {
     catch { toast(location.origin + b.dataset.copy); }
   });
   $$('[data-del]').forEach(b => b.onclick = async () => {
-    if (confirm('حذف الصورة من المكتبة؟')) { await api('DELETE', '/media/' + encodeURIComponent(b.dataset.del)); toast('حُذفت'); viewMedia(); }
+    if (await confirmAction({ title: 'حذف الصورة من المكتبة؟', body: 'تحذف الصورة من المكتبة، وأي صفحة تستخدمها ستفقدها.', confirmLabel: 'حذف الصورة', danger: true })) { await api('DELETE', '/media/' + encodeURIComponent(b.dataset.del)); toast('حُذفت'); viewMedia(); }
   });
   $('#media-upload').onchange = async ev => {
     const file = ev.target.files[0]; if (!file) return;
@@ -1513,12 +1536,12 @@ async function settingsEmail(body) {
   };
   const clearBtn = $('#mail-clear', body);
   if (clearBtn) clearBtn.onclick = async () => {
-    if (!confirm('حذف مفتاح Resend؟ سيتوقف إرسال البريد.')) return;
+    if (!await confirmAction({ title: 'حذف مفتاح Resend؟', body: 'سيتوقف إرسال البريد من اللوحة حتى تضيف مفتاحاً جديداً.', confirmLabel: 'حذف المفتاح', danger: true })) return;
     await api('PUT', '/settings/mail', { clearKey: true }); toast('حُذف المفتاح'); settingsEmail(body);
   };
   const clearSec = $('#mail-clear-secret', body);
   if (clearSec) clearSec.onclick = async () => {
-    if (!confirm('حذف مفتاح توقيع الـ Webhook؟ لن تُتحقق التوقيعات بعدها.')) return;
+    if (!await confirmAction({ title: 'حذف مفتاح توقيع الـ Webhook؟', body: 'لن تُتحقق توقيعات الأحداث الواردة بعدها.', confirmLabel: 'حذف مفتاح التوقيع', danger: true })) return;
     await api('PUT', '/settings/mail', { clearWebhookSecret: true }); toast('حُذف مفتاح التوقيع'); settingsEmail(body);
   };
   $('#webhook-copy', body).onclick = async () => {
@@ -1661,7 +1684,7 @@ async function loadMcpKeys(body) {
     finally { b.disabled = false; b.textContent = 'اختبار الاتصال'; }
   });
   $$('[data-revoke]', box).forEach(b => b.onclick = async () => {
-    if (!confirm('إلغاء هذا المفتاح؟ أي ربط يستخدمه سيتوقف فوراً.')) return;
+    if (!await confirmAction({ title: 'إلغاء مفتاح MCP هذا؟', body: 'أي ربط يستخدمه سيتوقف فوراً، ولا يمكن إعادة تفعيله.', confirmLabel: 'إلغاء المفتاح', danger: true })) return;
     await api('POST', `/mcp-keys/${b.dataset.revoke}/revoke`);
     toast('أُلغي المفتاح'); loadMcpKeys(body);
   });

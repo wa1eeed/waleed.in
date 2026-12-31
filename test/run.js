@@ -680,10 +680,19 @@ async function main() {
   check('admin shell built once, navigation updates content only',
     adminJs.includes("if ($('#side'))") && adminJs.includes('updateNav(active)') &&
     adminJs.includes("$('.main').scrollTop = 0") && adminJs.includes('data-nav='));
-  check('sidebar nav own scroll, content independent scroll',
-    /\.side nav\{[^}]*overflow-y:auto/.test(adminCss) &&
+  check('whole sidebar scrolls naturally, content independent scroll',
+    /\.side\{[^}]*overflow-y:auto/.test(adminCss) &&
+    !/\.side nav\{[^}]*overflow/.test(adminCss) &&
     /\.main\{[^}]*overflow-y:auto/.test(adminCss) &&
     adminCss.includes('grid-template-columns:248px minmax(0,1fr)'));
+  check('navigation never moves sidebar scroll',
+    !adminJs.includes('nav.scrollTop') && adminJs.includes("Scroll position is the owner's"));
+  check('confirmation popup: logout + destructive actions, no native confirm',
+    adminJs.includes('function confirmAction') && adminJs.includes("title: 'تسجيل الخروج؟'") &&
+    adminJs.includes("title: 'حذف هذا الطلب؟'") && adminJs.includes("title: 'إلغاء مفتاح MCP هذا؟'") &&
+    adminJs.includes("title: 'حذف مفتاح Resend؟'") && adminJs.includes('data-confirm-no') &&
+    adminJs.includes('d.oncancel') && !/(?<![A-Za-z])confirm\(/.test(adminJs) &&
+    adminCss.includes('dialog.confirm-dlg'));
   check('mobile drawer + scrim + topbar menu (NX pattern)',
     adminCss.includes('body.nav-open .side{transform:none') &&
     adminCss.includes('body.nav-open .scrim') && adminJs.includes('id="menu-btn"') &&

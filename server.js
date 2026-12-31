@@ -923,7 +923,7 @@ async function adminApi(req, res, url) {
 function loginPage(error = '') {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="stylesheet" href="/css/admin.css?v=5"></head>
+<title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="stylesheet" href="/css/admin.css?v=6"></head>
 <body><div class="login-wrap"><form class="login-card" method="post" action="/admin/login">
 <img class="mark-photo" src="/img/favicon-192.png" alt="وليد الحربي" width="72" height="72">
 <h1>لوحة إدارة waleed.in</h1>
@@ -938,9 +938,9 @@ function adminShell() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إدارة waleed.in | وليد الحربي</title>
 <meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png">
-<link rel="stylesheet" href="/css/admin.css?v=5"></head>
+<link rel="stylesheet" href="/css/admin.css?v=6"></head>
 <body><div id="app"><p style="padding:24px">جارٍ التحميل…</p></div>
-<script src="/js/admin.js?v=6" defer></script></body></html>`;
+<script src="/js/admin.js?v=7" defer></script></body></html>`;
 }
 
 /* Defensive view dispatch: lib/views.js is being rewritten in parallel to

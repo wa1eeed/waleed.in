@@ -32,23 +32,23 @@ label.f small{font-weight:400;color:var(--muted)}
 .login-card .mark-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin-bottom:16px}
 .login-err{color:var(--danger);font-weight:700;min-height:24px}
 
-/* shell — NX Admin Hub behaviour (owner 2026-12-31): the sidebar is
-   fixed in place with its own scroll, the content area scrolls
-   independently, and navigation updates only the content. The shell
-   DOM is built once (admin.js shell()); the nav is never re-rendered,
-   so its scroll position survives page changes. Brand and foot
-   (note + site/logout) stay visible; only the nav list scrolls. */
+/* shell — NX Admin Hub behaviour (owner 2026-12-31): the whole
+   sidebar scrolls naturally as one column, brand, nav and foot
+   together; nothing is pinned. The shell DOM is built once
+   (admin.js shell()) and navigation updates only the content, so
+   clicking a section never resets or moves the sidebar scroll.
+   The content area scrolls independently. */
 .shell{display:grid;grid-template-columns:248px minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
-.side{background:var(--midnight);color:var(--porcelain);padding:20px 16px 16px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.side{background:var(--midnight);color:var(--porcelain);padding:20px 16px 16px;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--midnight-3) transparent}
 .side .brand{font-weight:800;font-size:18px;color:var(--emerald-light);flex:none;padding-bottom:14px;border-bottom:1px solid var(--midnight-3)}
 .side .brand small{display:block;color:#C3CADB;font-weight:500;font-size:12px}
-.side nav{display:grid;gap:4px;align-content:start;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 2px 12px;scrollbar-width:thin;scrollbar-color:var(--midnight-3) transparent}
+.side nav{display:grid;gap:4px;align-content:start;flex:none;padding:8px 2px 12px}
 .side nav a{color:var(--porcelain);text-decoration:none;padding:11px 12px;border-radius:8px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
 .side nav a:hover{background:var(--midnight-2)}
 .side nav a.active{background:var(--emerald-lux);color:#fff;font-weight:800}
 .side .badge{background:var(--emerald-mid);color:#fff;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800;flex:none}
 .side nav a.active .badge{background:#fff;color:var(--emerald-ink)}
-.side-foot{flex:none;border-top:1px solid var(--midnight-3);padding-top:12px;display:grid;gap:10px}
+.side-foot{flex:none;margin-top:auto;border-top:1px solid var(--midnight-3);padding-top:12px;display:grid;gap:10px}
 .side .preview-flag{border:1px dashed #7A8499;border-radius:8px;padding:8px 12px;color:#E6EAF2;background:var(--midnight-2);font-size:12px;margin:0}
 .side-foot .row .btn{flex:1}
 .topbar{display:none}
@@ -246,3 +246,18 @@ a.card:hover{border-color:var(--emerald-lux)}
 .ct-draft{border:1.5px solid var(--warn,#0e6b4f);border-radius:14px;padding:14px;margin:12px 0}
 .ct-run summary{display:flex;gap:10px;align-items:center;cursor:pointer;padding:10px 0;flex-wrap:wrap}
 .ct-run-b{padding:4px 0 12px}
+
+/* NX confirmation popup (owner 2026-12-31): logout + destructive
+   actions. Bottom sheet feel on phones, centred card on desktop. */
+dialog.confirm-dlg{width:min(440px,94vw);padding:24px;border-radius:18px}
+.confirm-box h2{margin-bottom:8px;font-size:20px}
+.confirm-body{color:var(--muted);margin:0 0 20px;line-height:1.7}
+.confirm-row .btn{min-height:48px;padding-inline:22px}
+.btn.danger-solid{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.danger-solid:hover{background:#7F1414;border-color:#7F1414}
+@media(max-width:560px){
+  dialog.confirm-dlg{width:94vw;padding:20px}
+  .confirm-row{display:grid;grid-template-columns:1fr 1fr}
+  .confirm-row .spacer{display:none}
+  .confirm-row .btn{width:100%}
+}
