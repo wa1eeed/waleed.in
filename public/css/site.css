@@ -876,11 +876,6 @@ body.chat-open{overflow:hidden}
 .sector-group-head p{margin-top:8px}
 @media(min-width:901px){.nav .menu-btn{display:none!important}}
 @media(max-width:900px){.nav{height:66px;border-radius:999px}.nav .brand-photo{width:44px;height:44px}}
-.capability-themes{margin-top:52px;background:var(--ink);color:#F6F4EF;border-radius:var(--r-lg);padding:clamp(28px,4vw,48px)}
-.capability-themes h3{font-size:clamp(24px,3vw,34px);font-weight:750;letter-spacing:-.02em}
-.capability-themes p{color:var(--grey-l);font-size:16.5px;line-height:1.7;margin-top:12px;max-width:52em}
-.capability-themes ul{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;list-style:none;padding:0}
-.capability-themes li{border:1px solid rgba(246,244,239,.28);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:600}
 
 /* 2026-12-31 nav fix (Waleed correction): hamburger widths swap sides.
    Arabic: menu button right, circular photo logo left, no brand text,
@@ -962,3 +957,39 @@ body.chat-open{overflow:hidden}
 .sim-dark .check.on .sub{color:#D6DBE8}
 .sim-ok{color:#04402F}
 .sim-dark .sim-ok{color:#34D399}
+
+/* 2026-12-31 capability groups: premium editorial index (Waleed: pills/tags
+   shape rejected). Numbered groups, hairline rows, concrete one-line
+   descriptions. Body text on ink >= 7:1 (#D8DCE8 on #0A0F1E ~ 12:1). */
+.capability-themes{margin-top:64px;background:var(--ink);color:#F6F4EF;border-radius:var(--r-lg);
+  padding:clamp(36px,5vw,72px) clamp(24px,5vw,72px)}
+.ct-head{max-width:44em;margin-bottom:clamp(40px,5vw,64px)}
+.ct-kicker{color:#34D399;font-size:13px;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+html[lang="ar"] .ct-kicker{letter-spacing:0;font-size:14px}
+.ct-head h3{font-size:clamp(36px,5vw,58px);font-weight:760;line-height:1.12;letter-spacing:-.02em;
+  margin-top:16px;white-space:pre-line}
+html[lang="ar"] .ct-head h3{letter-spacing:0;line-height:1.25}
+.ct-intro{color:#D8DCE8;font-size:17.5px;line-height:1.75;margin-top:20px;max-width:38em}
+.ct-group{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:clamp(24px,4vw,64px);
+  padding:clamp(32px,4vw,48px) 0;border-top:1px solid rgba(246,244,239,.16)}
+.ct-group:last-child{padding-bottom:8px}
+.ct-num{color:#34D399;font-size:14px;font-weight:750;letter-spacing:.12em}
+.ct-group-head h4{font-size:clamp(23px,2.6vw,30px);font-weight:740;line-height:1.3;margin-top:10px}
+.ct-group-intro{color:#D8DCE8;font-size:16px;line-height:1.7;margin-top:12px;max-width:24em}
+.ct-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;
+  column-gap:clamp(28px,4vw,56px)}
+.ct-list li{padding:18px 0;border-top:1px solid rgba(246,244,239,.12)}
+.ct-list li:nth-child(-n+2){border-top:0;padding-top:4px}
+.ct-list strong{display:block;font-size:16.5px;font-weight:700;line-height:1.45;color:#F6F4EF}
+.ct-list span{display:block;color:#D8DCE8;font-size:15px;line-height:1.65;margin-top:6px}
+@media(max-width:900px){
+  .ct-group{grid-template-columns:1fr;gap:20px}
+  .ct-group-intro{max-width:36em}
+}
+@media(max-width:640px){
+  .capability-themes{padding:36px 22px;border-radius:24px}
+  .ct-list{grid-template-columns:1fr}
+  .ct-list li:nth-child(2){border-top:1px solid rgba(246,244,239,.12);padding-top:18px}
+  .ct-list li{padding:16px 0}
+  .ct-intro{font-size:16.5px}
+}

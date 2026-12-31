@@ -116,7 +116,9 @@
   /* ---------- island + nav glass (works with or without GSAP) ---------- */
   var nav = $('#nav'), island = $('#island');
   var islandShown = false;
+  var islandSuppressed = 0; // sections the island must not cover (capability index, footer)
   function showIsland(on) {
+    if (on && islandSuppressed > 0) on = false;
     if (!island || on === islandShown) return;
     islandShown = on;
     island.style.pointerEvents = on ? 'auto' : 'none';
@@ -142,12 +144,18 @@
   }
   addEventListener('scroll', onScrollChrome, { passive: true });
   onScrollChrome();
-  var footerEl = $('.footer');
-  if (footerEl && island && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) {
-      island.style.visibility = es[0].isIntersecting ? 'hidden' : '';
-      if (es[0].isIntersecting) showIsland(false);
-    }, { threshold: 0.08 }).observe(footerEl);
+  if (island && 'IntersectionObserver' in window) {
+    $$('.footer, #capabilityGroups').forEach(function (el) {
+      var inside = false;
+      new IntersectionObserver(function (es) {
+        var now = es[0].isIntersecting;
+        if (now === inside) return;
+        inside = now;
+        islandSuppressed += now ? 1 : -1;
+        if (islandSuppressed < 0) islandSuppressed = 0;
+        if (now) showIsland(false); else onScrollChrome();
+      }, { threshold: 0.04 }).observe(el);
+    });
   }
 
   /* ---------- globe: 2D dotted fallback, Three.js upgrade ---------- */

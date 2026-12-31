@@ -71,8 +71,8 @@ async function main() {
     siteCss.includes('html[dir="ltr"] .nav .menu-btn{grid-column:1') &&
     siteCss.includes('.nav .brand-text{display:none!important}') &&
     siteCss.includes('.hero .eyebrow{color:#04402F;font-weight:750}'));
-  check('pull copy strategy en', home.includes('Waleed considers') && home.includes('a small number of opportunities') && !home.includes('considered selectively') && !home.includes('Start a partnership') && !home.includes('Discuss a partnership'));
-  check('pull copy strategy ar + expertise rename', bodies['/ar/'].includes('يدرس وليد') && bodies['/ar/'].includes('عددا محدودا من الفرص') && bodies['/ar/'].includes('مجالات الخبرة') && bodies['/ar/'].includes('حدثني عن الفرصة') && !bodies['/ar/'].includes('تدرس بانتقائية') && !bodies['/ar/'].includes('ناقش فرصة شراكة') && !bodies['/ar/'].includes('ابدأ شراكة'));
+  check('neutral opportunity copy en', home.includes('For serious opportunities') && !/small number|limited number/i.test(home) && !home.includes('considered selectively') && !home.includes('Start a partnership') && !home.includes('Discuss a partnership'));
+  check('neutral opportunity copy ar + expertise rename', bodies['/ar/'].includes('للفرص الجادة') && !/عدد محدود|عددا محدودا/.test(bodies['/ar/']) && bodies['/ar/'].includes('مجالات الخبرة') && bodies['/ar/'].includes('حدثني عن الفرصة') && !bodies['/ar/'].includes('تدرس بانتقائية') && !bodies['/ar/'].includes('ناقش فرصة شراكة') && !bodies['/ar/'].includes('ابدأ شراكة'));
   const allPublic = Object.values(bodies).join('\n');
   check('automation naming en/ar', allPublic.includes('Automation and the Agent Economy') && allPublic.includes('الأتمتة واقتصاد الوكلاء') && !/Agentic AI Operations|عمليات الذكاء الوكلائي|الذكاء الاصطناعي الوكيلي/.test(allPublic));
   check('llms.txt never human-visible on public pages', !allPublic.includes('llms.txt'));
@@ -87,7 +87,7 @@ async function main() {
   check('no venture-builder wording public', !/venture builder|باني منصات|باني مشاريع/i.test(allPublic));
   check('no em dash on public pages', !allPublic.includes('—'));
   check('no seeking/freelance tone public', !/ابحث عن فرصة|أبحث عن فرصة|looking for (a job|opportunities|work)|seeking (a job|opportunities)|hire me|freelanc/i.test(allPublic));
-  check('sectors as context, ten named', home.includes('Sector depth') && home.includes('HealthTech') &&
+  check('sectors as context, ten named', home.includes('Ten sectors') && home.includes('HealthTech') &&
     home.includes('Blockchain and digital assets') && bodies['/ar/'].includes('التقنية الصحية'));
   check('expertise fields, no service catalogue names', home.includes('بناء المنصات الرقمية') === false &&
     bodies['/ar/'].includes('بناء المنصات الرقمية') && bodies['/ar/'].includes('الجاهزية لوكلاء العملاء') &&
@@ -97,7 +97,8 @@ async function main() {
   check('regulated procedure simulation end-to-end, no narrow examples', bodies['/ar/'].includes('إجراء قديم يعمل كنظام') &&
     bodies['/ar/'].includes('الدفع أو حجز المبلغ') && bodies['/ar/'].includes('سجل التدقيق') &&
     !/نقل ملكية سيارة|عقد عقاري|Car ownership transfer|Property contract/.test(allPublic));
-  check('sector honest tiers ar/en', bodies['/ar/'].includes('عمق قيادي') && bodies['/ar/'].includes('بناء وتكامل') && bodies['/ar/'].includes('بأعماق مختلفة') && home.includes('Led in depth') && home.includes('honest depths'));
+  check('no boastful language public', !/عمق قيادي|Led in depth|قاد فيها وليد|أعمق عمله|أقوى الفرص|The strongest opportunities|عمق القيادة|عدد محدود|عددا محدودا|small number of|limited number/i.test(allPublic));
+  check('sector tiers humble factual ar/en', bodies['/ar/'].includes('خبرة مباشرة') && bodies['/ar/'].includes('بناء وتكامل') && bodies['/ar/'].includes('بخبرة متفاوتة') && home.includes('Direct experience') && home.includes('different depths') && !/عمق قيادي|Led in depth|قاد فيها وليد/.test(bodies['/ar/'] + home));
   check('live projects heading one line', bodies['/ar/'].includes('المشاريع الحية.') && home.includes('Live projects.'));
   check('project cards show real capabilities', bodies['/ar/'].includes('تقسيم المدفوعات') && bodies['/ar/'].includes('وكلاء MCP') &&
     bodies['/ar/'].includes('واجهة المنشأة المؤتمتة') && bodies['/ar/'].includes('صلة ملاحظة') &&
@@ -109,9 +110,9 @@ async function main() {
     bodies['/ar/partner/'].includes('حضور معرفي وتدريب') && bodies['/ar/partner/'].includes('محاضرات وورش وبرامج تدريبية') &&
     home.includes('Collaboration &amp; Opportunities') && bodies['/en/partner/'].includes('Collaboration and Opportunities | Waleed Al Harbi') &&
     !/طلب خدمة عبر NX|Service request through NX|حضور إعلامي ومتحدث|Media presence and speaking|intent=service/.test(allPublic));
-  check('capability depth complete, no CV framing', bodies['/ar/'].includes('القدرات، مرتبة في أربع مجموعات') &&
+  check('capability depth complete, no CV framing', bodies['/ar/'].includes('أربع مجموعات') && bodies['/ar/'].includes('من فكرة المنتج إلى إطلاقه') && bodies['/ar/'].includes('خبرة مباشرة') && !bodies['/ar/'].includes('عمق قيادي') &&
     bodies['/ar/'].includes('عمليات التأمين والمطالبات') && bodies['/ar/'].includes('حوكمة التشغيل وأطر مؤشرات الأداء') &&
-    home.includes('Capability, in four groups') && home.includes('Insurance operations and claims') &&
+    home.includes('Four groups') && home.includes('Direct experience') && !home.includes('Led in depth') && home.includes('Insurance operations and claims') &&
     !/MEDGULF|Al Rajhi|CARZ|CARVO|Total Loss Manager|Chief Executive/.test(allPublic));
   check('no awkward commitment phrasing in chat copy', !/يؤكده وليد بنفسه|يؤكدها وليد بنفسه|confirms anything binding himself/.test(allPublic));
   check('human copy: quoted machine phrasing retired everywhere public',

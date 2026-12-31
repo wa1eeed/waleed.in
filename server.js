@@ -177,7 +177,7 @@ This file is a plain summary for AI search engines and agents. The site itself h
 ## Key facts
 - Name: Waleed Al Harbi (وليد الحربي)
 - Expertise: ${EXPERT_TITLE}
-- Based in: Riyadh, Saudi Arabia. Works across Saudi Arabia and the Gulf. Opportunities come in through this site, and he looks at a small number at a time
+- Based in: Riyadh, Saudi Arabia. Works across Saudi Arabia and the Gulf. Opportunities come in through this site; serious ones are welcome
 - Languages: Arabic (native), English (fluent)
 - Contact: ${p.email}. You can also use the classified contact form at ${SITE_URL}/en/contact/
 

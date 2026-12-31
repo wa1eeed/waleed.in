@@ -1,5 +1,21 @@
 # Changelog
 
+## Capability groups editorial redesign + humble copy — 2026-12-31
+
+- Capability groups section redesigned as a premium editorial
+  index: numbered groups with intro, hairline rows, one concrete
+  line per capability (ar/en). Pills/tags removed. Body text on
+  ink #D8DCE8 (>= 7:1). Floating island hides over the section
+  and footer so it never covers content.
+- Boastful/selectivity language removed site-wide: sector tiers
+  are now direct experience / built and integrated / applied;
+  limited-number opportunity phrasing replaced with neutral
+  wording (للفرص الجادة / For serious opportunities) on home,
+  collaboration, footer, island, FAQ, metadata, llms and MCP.
+  Guard tests cover the retired phrases.
+- llms/llms-full/resume regenerate from the updated copy; SEO
+  descriptions refreshed where they carried retired phrasing.
+
 ## Expertise restructure: four leadership groups — 2026-12-31
 
 - Critique + Waleed: five areas narrowed him to trust/payments.
