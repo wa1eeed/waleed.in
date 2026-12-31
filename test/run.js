@@ -36,7 +36,7 @@ async function main() {
 
   console.log('Public pages');
   const pages = ['/en/', '/ar/', '/en/capabilities/', '/ar/capabilities/',
-    '/en/capabilities/trust/', '/en/capabilities/money/', '/ar/capabilities/platforms/', '/en/capabilities/agentic/',
+    '/en/capabilities/trust/', '/en/capabilities/money/', '/ar/capabilities/platforms/', '/en/capabilities/agentic/', '/ar/capabilities/agentic/',
     '/en/capabilities/agent-ready/', '/ar/capabilities/agent-ready/',
     '/en/projects/', '/ar/projects/', '/en/blog/', '/ar/blog/', '/en/partner/', '/ar/partner/',
     '/en/agent/', '/ar/agent/', '/en/contact/', '/ar/contact/'];
@@ -77,6 +77,9 @@ async function main() {
   const allPublic = Object.values(bodies).join('\n');
   check('AI operations automation naming en/ar', allPublic.includes('AI Operations Automation') && allPublic.includes('أتمتة العمليات بالذكاء الاصطناعي') && !/Agentic AI Operations|عمليات الذكاء الوكلائي|الذكاء الاصطناعي الوكيلي/.test(allPublic));
   check('llms.txt never human-visible on public pages', !allPublic.includes('llms.txt'));
+  check('no site-works-the-same-way automation claim', !/وهذا الموقع يعمل بنفس الطريقة|النشر يتم عبر خطوات آلية|هذا الموقع مثال عملي|This site works that way too|publishing runs through an automated pipeline|working example/i.test(allPublic) &&
+    bodies['/ar/capabilities/agentic/'].includes('تشمل خبرة وليد الحربي تصميم أتمتة العمليات') &&
+    bodies['/en/capabilities/agentic/'].includes('expertise includes designing AI operations automation'));
   check('five areas + KYA present en/ar', allPublic.includes('Agentic Economy and Agent-Ready') &&
     allPublic.includes('اقتصاد الوكلاء والجاهزية لهم') && allPublic.includes('KYA') &&
     bodies['/en/capabilities/agent-ready/'].includes('agent identity, its owner') &&

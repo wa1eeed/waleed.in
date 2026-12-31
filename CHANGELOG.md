@@ -1,5 +1,22 @@
 # Changelog
 
+## AI operations copy without site-automation claim — 2026-12-31
+
+- Removed the disliked description claiming this site works the same
+  way, with people reading pages, an agent answering from approved
+  material, and publishing through automated steps, plus the English
+  equivalent and the "working example" point. The AI Operations
+  Automation area now uses a formal expertise description: specialised
+  agents for defined tasks, set permissions, human approval for
+  important or binding decisions, an execution record, and defined
+  interfaces including MCP, with responsibility and oversight remaining
+  with people.
+- The single content source feeds the capability page, metadata,
+  structured data, llms/llms-full, resume.json, agent answers and MCP
+  descriptions, so the rewrite propagates to every surface in the
+  same batch (standing documentation/llms/SEO-AEO-GEO rule). A
+  regression test guards the removed phrasing in both languages.
+
 ## Navigation bar placement and eyebrow contrast — 2026-12-31
 
 - At hamburger widths (<=900px) the bar placement is explicit and

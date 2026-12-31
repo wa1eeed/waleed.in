@@ -306,3 +306,13 @@ Capability themes drawn from practice are shown complete and explicit;
 they are themes only, with no employers, job titles, dates, employment
 achievements or public CV. The approved design and project-card
 interaction are preserved; depth is added within the current form.
+
+## No site-as-automation-proof claim (2026-12-31)
+
+Waleed rejected copy presenting this site itself as proof of the
+automation expertise ("this site works that way too", agent answering
+from approved material, publishing through automated steps): a visitor
+does not see that automation, so the claim exposes a gap instead of
+proving strength. AI Operations Automation is described formally as
+expertise with controls, permissions, human approval and records,
+without presenting the personal site as a working example.
