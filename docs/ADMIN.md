@@ -209,3 +209,15 @@ as panel-sent. The email action refuses with 409 + setup guidance
 and records nothing when unconfigured, so no fake failed-send
 records. Ranked proposal for further NX modules:
 docs/ADMIN-TRANSFER-PROPOSAL.md (proposals only, unbuilt).
+
+## Content instructions, run log, tracked share (2026-12-31)
+
+- Blog tabs: المقالات / النشر في السوشال / التعليمات / السجل /
+  الإعدادات. Social tabs: الجدول / التعليمات / السجل / الإعدادات.
+  NX `ctGuides`/`ctRuns` workflow: versioned instructions per stream,
+  proposed edit decided with line diff, restore, run log with
+  stream/origin/status/report/error.
+- No audit log, no messaging centre, no per-door forms, no manual
+  campaigns page (Waleed decisions, docs/ADMIN-TRANSFER-PROPOSAL.md).
+- Share buttons auto-generate `/s/<code>` tracked links; التحليلات
+  lists them with clicks and attributed requests.

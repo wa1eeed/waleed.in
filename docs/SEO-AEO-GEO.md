@@ -92,3 +92,9 @@ FAQ schema, llms/llms-full, resume.json and MCP descriptions carry
 the human-copy sweep wording from the same content source, so search
 and answer engines quote the same plain sentences people read.
 Retired machine phrasing is test-guarded across all of them.
+
+## Tracked share links (2026-12-31)
+
+Share buttons generate `/s/<code>` short links redirecting with UTM
+params. Short links are not in sitemap, llms or structured data and
+carry no indexable content; canonical URLs stay clean.

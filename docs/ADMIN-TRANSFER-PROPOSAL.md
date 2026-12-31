@@ -1,3 +1,29 @@
+# NX Admin Hub → waleed.in: transfer decisions (2026-12-31)
+
+Waleed decided each item on 2026-12-31. Implemented in the same batch:
+
+- **تعليمات وسجل تشغيل المحتوى: YES, transferred.** Blog tabs
+  المقالات / النشر في السوشال / التعليمات / السجل / الإعدادات and
+  social tabs الجدول / التعليمات / السجل / الإعدادات, NX workflow:
+  versioned instructions per stream (blog, blog_social, social),
+  proposed edits wait for his decision with a diff, every save is a
+  new version, any version restorable; run log records executor and
+  manual runs (approved/scheduled/published/held at gate/returned/
+  cancelled) with report and error.
+- **روابط التتبع: no manual campaigns page.** Every share action
+  (article and page share buttons: X, LinkedIn, WhatsApp, copy link)
+  auto-generates a tracked short link `/s/<code>` carrying
+  utm_source/medium/campaign; clicks, visits and attributed requests
+  show in التحليلات and on the request source card. Article share
+  posts queued for approval carry the tracked link per channel.
+- **سجل التدقيق: NO.** Personal site, no employees.
+- **مركز المراسلات: NO.** He will not commercially target people.
+- **نماذج لكل باب: NO.** One unified contact form stays.
+
+Original ranked proposal kept below for the record.
+
+---
+
 # NX Admin Hub → waleed.in: ranked transfer proposal (2026-12-31)
 
 Proposals only. Nothing below is built until Waleed approves it.

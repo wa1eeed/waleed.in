@@ -20,6 +20,7 @@ const llm = require('./lib/llm');
 const mail = require('./lib/mail');
 const { notify } = require('./lib/notifications');
 const { runDue } = require('./lib/executor');
+const contentOps = require('./lib/content-ops');
 const agentRate = new Map(); // ip -> [timestamps], 1h window
 const { qrSvg } = require('./lib/qr');
 
@@ -376,6 +377,61 @@ async function adminApi(req, res, url) {
   const body = ['POST', 'PUT', 'PATCH'].includes(req.method) ? await readBody(req) : {};
   const coll = { calendar: 'calendar', articles: 'articles', social: 'social', requests: 'requests' }[resource];
 
+  if (resource === 'content') {
+    contentOps.ensure(d);
+    if (idPart === 'guides' && req.method === 'GET' && !action)
+      return sendJson(res, 200, { items: contentOps.GUIDE_KEYS.map(k => contentOps.publicGuide(d.settings.contentGuides[k])) });
+    if (idPart === 'runs' && req.method === 'GET') {
+      const stream = url.searchParams.get('stream') || '';
+      const items = (d.contentRuns || []).filter(r => !stream || stream.split(',').includes(r.stream));
+      return sendJson(res, 200, { items: items.slice(0, 100) });
+    }
+    if (idPart === 'share-links' && req.method === 'GET')
+      return sendJson(res, 200, { items: (d.shareLinks || []).map(l => ({ ...l, shortUrl: SITE_URL + '/s/' + l.code,
+        requests: d.requests.filter(r => !r.deletedAt && r.utm && r.utm.utm_source === l.source && r.utm.utm_campaign === l.campaign).length })) });
+    if (idPart === 'guides' && action && contentOps.GUIDE_KEYS.includes(action)) {
+      const g = d.settings.contentGuides[action];
+      const sub = parts[3] || '';
+      if (req.method === 'GET' && sub === 'versions')
+        return sendJson(res, 200, { items: g.versions.slice().reverse() });
+      if (req.method === 'PUT' && !sub) {
+        const text = String(body.body || '').trim();
+        if (!text) return sendJson(res, 400, { errors: ['نص التعليمات فارغ.'] });
+        const cur = g.versions[g.versions.length - 1];
+        if (body.expected_version !== undefined && Number(body.expected_version) !== cur.version)
+          return sendJson(res, 409, { errors: ['تغيرت التعليمات منذ فتحها. حدث الصفحة ثم عدل.'] });
+        g.versions.push({ version: cur.version + 1, body: text.slice(0, 30000),
+          note: String(body.note || '').slice(0, 300), at: new Date().toISOString() });
+        g.draft = null; store.save();
+        return sendJson(res, 200, contentOps.publicGuide(g));
+      }
+      if (req.method === 'POST' && sub === 'propose') {
+        const text = String(body.body || '').trim();
+        if (!text) return sendJson(res, 400, { errors: ['نص المقترح فارغ.'] });
+        g.draft = { body: text.slice(0, 30000), note: String(body.note || '').slice(0, 300), at: new Date().toISOString() };
+        notify(d, { type: 'content.review', title: 'مقترح تعديل تعليمات ينتظر اعتمادك', body: g.title, href: '#/blog?tab=guides' });
+        store.save(); return sendJson(res, 201, contentOps.publicGuide(g));
+      }
+      if (req.method === 'POST' && sub === 'decide') {
+        if (!g.draft) return sendJson(res, 400, { errors: ['لا مقترح بانتظار القرار.'] });
+        if (body.accept) {
+          const cur = g.versions[g.versions.length - 1];
+          g.versions.push({ version: cur.version + 1, body: g.draft.body, note: g.draft.note || 'مقترح معتمد', at: new Date().toISOString() });
+        }
+        g.draft = null; store.save();
+        return sendJson(res, 200, contentOps.publicGuide(g));
+      }
+      if (req.method === 'POST' && sub === 'restore') {
+        const v = g.versions.find(x => x.version === Number(body.version));
+        if (!v) return sendJson(res, 404, { error: 'إصدار غير موجود' });
+        const cur = g.versions[g.versions.length - 1];
+        g.versions.push({ version: cur.version + 1, body: v.body, note: 'استرجاع الإصدار ' + v.version, at: new Date().toISOString() });
+        store.save(); return sendJson(res, 200, contentOps.publicGuide(g));
+      }
+    }
+    return sendJson(res, 404, { error: 'غير موجود' });
+  }
+
   if (resource === 'logout' && req.method === 'POST') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': 'waleed_admin=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax' });
     return res.end('{"ok":true}');
@@ -605,7 +661,9 @@ async function adminApi(req, res, url) {
         journey, days: series, days14: series.slice(-14), requestsByStatus: byStatus,
         articlesByStatus: countBy(d.articles), socialByStatus: countBy(d.social),
         calendarByStatus: countBy(d.calendar),
-        publishedArticles: d.articles.filter(a => a.status === 'published').length } });
+        publishedArticles: d.articles.filter(a => a.status === 'published').length,
+        shareLinks: (d.shareLinks || []).map(l => ({ ...l, shortUrl: SITE_URL + '/s/' + l.code,
+          requests: d.requests.filter(r => !r.deletedAt && r.utm && r.utm.utm_source === l.source && r.utm.utm_campaign === l.campaign).length })) } });
   }
   if (resource === 'media') {
     /* NX مكتبة الصور والمقاطع, personal-site scale: built-in public/img
@@ -706,13 +764,16 @@ async function adminApi(req, res, url) {
     if (resource === 'social' && action === 'approve') {
       if (item.status !== 'review') return sendJson(res, 400, { errors: ['الاعتماد من حالة «ينتظر اعتمادك» فقط.'] });
       item.status = 'approved'; item.approvedBy = 'Waleed (preview)'; item.approvedAt = new Date().toISOString();
+      contentOps.logRun(d, { stream: item.origin === 'article-share' ? 'blog_social' : 'social', status: 'approved', origin: 'manual', title: String(item.text||'').slice(0,120), report: 'اعتمد وليد المنشور من اللوحة.' });
     } else if (resource === 'social' && action === 'schedule') {
       if (item.status !== 'approved') return sendJson(res, 400, { errors: ['الجدولة بعد الاعتماد فقط.'] });
       item.status = 'scheduled';
+      contentOps.logRun(d, { stream: item.origin === 'article-share' ? 'blog_social' : 'social', status: 'scheduled', origin: 'manual', title: String(item.text||'').slice(0,120), report: 'جدول وليد المنشور المعتمد.' });
     } else if (resource === 'social' && action === 'publish-simulated') {
       if (item.status !== 'scheduled') return sendJson(res, 400, { errors: ['النشر بعد الجدولة فقط.'] });
       item.status = 'published_simulated'; item.publishedAt = new Date().toISOString();
       item.simulated = true;
+      contentOps.logRun(d, { stream: item.origin === 'article-share' ? 'blog_social' : 'social', status: 'published', origin: 'manual', title: String(item.text||'').slice(0,120), report: 'نشر يدوي من اللوحة (محاكاة معلمة).' });
     } else if (resource === 'articles' && action === 'approve') {
       /* NX review card: اعتماد publishes (gate enforced) or schedules. */
       if (item.status !== 'review' && item.status !== 'draft') return sendJson(res, 400, { errors: ['الاعتماد من المسودة أو بانتظار الاعتماد فقط.'] });
@@ -721,9 +782,11 @@ async function adminApi(req, res, url) {
       if (errors.length) return sendJson(res, 400, { errors });
       item.status = target;
       if (target === 'published') item.publishedAt = new Date().toISOString();
+      contentOps.logRun(d, { stream: 'blog', status: target, origin: 'manual', title: item.title, report: target === 'published' ? 'اعتمد وليد المقال ونشره من اللوحة.' : 'اعتمد وليد المقال وجدوله من اللوحة.' });
     } else if (resource === 'articles' && action === 'return') {
       if (!['review', 'scheduled'].includes(item.status)) return sendJson(res, 400, { errors: ['الإعادة من بانتظار الاعتماد أو المجدول فقط.'] });
       item.status = 'draft'; item.reviewNote = String(body.note || '').slice(0, 1000);
+      contentOps.logRun(d, { stream: 'blog', status: 'returned', origin: 'manual', title: item.title, report: 'أعاد وليد المقال للتعديل.' });
     } else if (resource === 'articles' && action === 'share') {
       /* NX «النشر في السوشال»: queue share posts for approval, never direct. */
       if (item.status !== 'published') return sendJson(res, 400, { errors: ['المشاركة بعد نشر المقال فقط.'] });
@@ -733,11 +796,12 @@ async function adminApi(req, res, url) {
       const made = channels.map(ch => {
         const post = { id: store.id(), createdAt: new Date().toISOString(), channel: ch, status: 'review',
           origin: 'article-share', articleSlug: item.slug, articleId: item.id,
-          text: `${item.title} ${SITE_URL}/${item.lang}/blog/${item.slug}/`,
+          text: `${item.title} ${contentOps.trackedShare(d, { path: `/${item.lang}/blog/${item.slug}/`, channel: ch, siteUrl: SITE_URL }).shortUrl}`,
           variants: { x: '', linkedin: '', instagram: '' },
           scheduledAt: new Date(Date.now() + delayH * 36e5).toISOString(), approvedBy: null };
         d.social.unshift(post); return post.id;
       });
+      contentOps.logRun(d, { stream: 'blog_social', status: 'queued', origin: 'manual', title: item.title, report: 'جهزت منشورات مشاركة المقال بروابط متتبعة، وتنتظر اعتماد وليد.' });
       notify(d, { type: 'content.review', title: 'منشورات مشاركة تنتظر اعتمادك',
         body: item.title, href: '#/blog?tab=social' });
       store.save(); return sendJson(res, 201, { ok: true, created: made });
@@ -746,6 +810,7 @@ async function adminApi(req, res, url) {
       if (!['review', 'approved', 'scheduled', 'drafting'].includes(item.status))
         return sendJson(res, 400, { errors: ['الإلغاء من بانتظار الاعتماد أو المعتمد أو المجدول فقط.'] });
       item.status = 'cancelled'; item.approvedBy = null; item.approvedAt = null;
+      contentOps.logRun(d, { stream: item.origin === 'article-share' ? 'blog_social' : 'social', status: 'cancelled', origin: 'manual', title: String(item.text||'').slice(0,120), report: 'ألغي المنشور من اللوحة.' });
     } else if (resource === 'social' && action === 'return') {
       if (!['review', 'approved', 'scheduled'].includes(item.status)) return sendJson(res, 400, { errors: ['الرفض من بانتظار الاعتماد أو المعتمد أو المجدول فقط.'] });
       item.status = 'drafting'; item.reviewNote = String(body.note || '').slice(0, 1000);
@@ -858,7 +923,7 @@ async function adminApi(req, res, url) {
 function loginPage(error = '') {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="stylesheet" href="/css/admin.css?v=3"></head>
+<title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="stylesheet" href="/css/admin.css?v=4"></head>
 <body><div class="login-wrap"><form class="login-card" method="post" action="/admin/login">
 <img class="mark-photo" src="/img/favicon-192.png" alt="وليد الحربي" width="72" height="72">
 <h1>لوحة إدارة waleed.in</h1>
@@ -873,9 +938,9 @@ function adminShell() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إدارة waleed.in | وليد الحربي</title>
 <meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png">
-<link rel="stylesheet" href="/css/admin.css?v=3"></head>
+<link rel="stylesheet" href="/css/admin.css?v=4"></head>
 <body><div id="app"><p style="padding:24px">جارٍ التحميل…</p></div>
-<script src="/js/admin.js?v=4" defer></script></body></html>`;
+<script src="/js/admin.js?v=5" defer></script></body></html>`;
 }
 
 /* Defensive view dispatch: lib/views.js is being rewritten in parallel to
@@ -1093,6 +1158,22 @@ async function handle(req, res) {
           return send(res, 401, loginPage('بيانات الدخول غير صحيحة.'));
         });
       }
+    }
+    if (pathname === '/api/share' && req.method === 'POST') {
+      const body = await readBody(req).catch(() => ({}));
+      try {
+        const r = contentOps.trackedShare(d, { path: body.path, channel: body.channel, siteUrl: SITE_URL });
+        store.save();
+        return sendJson(res, 200, { url: r.shortUrl, source: r.link.source, medium: r.link.medium, campaign: r.link.campaign });
+      } catch { return sendJson(res, 400, { errors: ['رابط مشاركة غير صالح.'] }); }
+    }
+    const shortM = pathname.match(/^\/s\/([A-Za-z0-9_-]{4,32})$/);
+    if (shortM && req.method === 'GET') {
+      contentOps.ensure(d);
+      const link = (d.shareLinks || []).find(l => l.code === shortM[1]);
+      if (!link) return renderNotFound(res, 'en', settings);
+      link.clicks = (link.clicks || 0) + 1; link.lastClickAt = new Date().toISOString(); store.save();
+      return redirect(res, 302, link.path + '?utm_source=' + link.source + '&utm_medium=' + link.medium + '&utm_campaign=' + link.campaign);
     }
     if (pathname.startsWith('/api/admin/')) {
       if (!isAuthed(req)) return sendJson(res, 401, { error: 'يلزم تسجيل الدخول' });

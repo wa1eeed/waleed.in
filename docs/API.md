@@ -129,3 +129,12 @@ shows as-is.
 - Scheduled executor runs in-process (boot + 60s): due scheduled
   articles publish (gate rechecked), due social →
   `published_simulated`, calendar sync, notifications created.
+
+## Content ops + share (2026-12-31)
+
+- Admin: `GET /content/guides`, `PUT /content/guides/:key`
+  (expected_version guard), `POST /content/guides/:key/propose|decide|restore`,
+  `GET /content/guides/:key/versions`, `GET /content/runs?stream=`,
+  `GET /content/share-links`.
+- Public: `POST /api/share {path, channel}` → tracked short URL;
+  `GET /s/<code>` counts the click and 302s with UTM params.

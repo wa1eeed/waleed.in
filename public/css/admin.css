@@ -214,3 +214,12 @@ a.card:hover{border-color:var(--emerald-lux)}
 .pre{white-space:pre-wrap}
 .w-100{width:100%}
 @media(max-width:900px){.rq-layout{grid-template-columns:1fr}.rq-hero-meta{grid-template-columns:repeat(2,1fr)}.rq-bubble{max-width:100%}}
+
+/* NX guides/runs transfer */
+.ct-diff{font-family:ui-monospace,monospace;font-size:13px;line-height:1.7;background:var(--surface-2,#f4f1ea);border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.ct-diff .add{background:#e2f2e9;color:#0b5c3f}
+.ct-diff .del{background:#fbe7e4;color:#8c2b1d}
+.ct-body{white-space:pre-wrap;word-break:break-word;background:var(--surface-2,#f4f1ea);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.8}
+.ct-draft{border:1.5px solid var(--warn,#0e6b4f);border-radius:14px;padding:14px;margin:12px 0}
+.ct-run summary{display:flex;gap:10px;align-items:center;cursor:pointer;padding:10px 0;flex-wrap:wrap}
+.ct-run-b{padding:4px 0 12px}

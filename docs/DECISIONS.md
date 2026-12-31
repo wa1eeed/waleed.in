@@ -346,3 +346,10 @@ settings, llms or MCP descriptions. Same batch, from his screenshot:
 illustrative simulation cards must never show pale text; every
 simulation state carries explicit colours at 4.5:1 or better on its
 own card, light and dark, in both languages.
+
+## 2026-12-31 — NX module transfer decisions
+
+No audit log (no employees), no messaging centre (no commercial
+targeting), no per-door forms (one unified form), no manual
+campaigns page (share links auto-tracked instead). Content
+instructions + run log transferred with NX workflow.

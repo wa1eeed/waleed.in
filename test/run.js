@@ -710,6 +710,36 @@ async function main() {
   check('health reports connector state without secrets',
     health2.mcp && typeof health2.mcp.blogKeysActive === 'number' &&
     !JSON.stringify(health2).includes('wlk_'));
+
+  /* Content instructions + run log + auto-tracked share (2026-12-31
+     decisions: no audit log, no messaging centre, no per-door forms). */
+  const guides = await aget('/content/guides');
+  check('content guides: three streams seeded versioned',
+    guides.json.items.length === 3 && guides.json.items.every(g => g.version >= 1 && g.body.length > 50));
+  const gEdit = await aput('/content/guides/blog', { body: guides.json.items[0].body + '\nسطر اختبار.', note: 'اختبار', expected_version: guides.json.items[0].version });
+  check('guide edit saves as new version', gEdit.json.version === guides.json.items[0].version + 1);
+  const gProp = await apost('/content/guides/social/propose', { body: 'مقترح تعليمات اختبار', note: 'اختبار' });
+  check('guide proposal waits for decision, not applied', !!gProp.json.draft && gProp.json.body !== 'مقترح تعليمات اختبار');
+  const gDecide = await apost('/content/guides/social/decide', { accept: true });
+  check('guide proposal approval applies as version', gDecide.json.body === 'مقترح تعليمات اختبار' && !gDecide.json.draft);
+  const runs = await aget('/content/runs?stream=blog,social,blog_social');
+  check('content run log records executor/manual runs', Array.isArray(runs.json.items));
+  const share1 = await post('/api/share', { path: '/ar/blog/test-article/', channel: 'whatsapp' });
+  const share2 = await post('/api/share', { path: '/ar/blog/test-article/', channel: 'whatsapp' });
+  check('share auto-generates tracked short link, reused per page+channel',
+    share1.json.url.includes('/s/') && share1.json.url === share2.json.url &&
+    share1.json.source === 'whatsapp' && share1.json.campaign === 'article-test-article');
+  const shortPath = new URL(share1.json.url).pathname;
+  const shortRes = await get(shortPath);
+  check('short link redirects with UTM attribution',
+    shortRes.status === 302 && (shortRes.headers.get('location')||'').includes('utm_source=whatsapp') &&
+    (shortRes.headers.get('location')||'').includes('utm_campaign=article-test-article'));
+  const shareLinks = await aget('/content/share-links');
+  check('share link clicks counted for analytics',
+    shareLinks.json.items.some(l => l.source === 'whatsapp' && l.clicks >= 1));
+  const blogPageHtml = await get('/ar/blog/');
+  check('share row with copy link on public pages',
+    blogPageHtml.text.includes('data-share-channel="whatsapp"') && blogPageHtml.text.includes('data-share-channel="copy"'));
   console.log(`\n${passed} passed, ${failed} failed`);
   server.close();
 

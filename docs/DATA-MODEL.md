@@ -125,3 +125,12 @@ wipes requests or non-demo items.
 - `requests[].messages[] {id, direction in|out, from, to, subject,
   body, providerId, status, error, at}` — email thread.
 - `pageEvents[]` gains `utm {source, medium, campaign}` + `refParam`.
+
+## Content ops collections (2026-12-31)
+
+- `settings.contentGuides{blog,blog_social,social}` — versions[]
+  {version, body, note, at} + optional proposed draft.
+- `contentRuns[]` — {stream, status, origin, title, report, error,
+  createdAt}, capped 300.
+- `shareLinks[]` — {code, path, source, medium, campaign, clicks,
+  createdAt, lastClickAt}; one per page+channel.

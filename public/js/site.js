@@ -791,6 +791,37 @@
     if (suggestRow) $$('[data-suggest]', suggestRow).forEach(bindChip);
   }
 
+
+  /* ---------- auto-tracked share links ----------
+     Clicking any share button asks the server for the tracked short
+     link for this page + channel, then shares that. Copy puts the
+     short link on the clipboard. UTM hrefs remain the fallback. */
+  $$('[data-share-row]').forEach(function (row) {
+    var path = row.getAttribute('data-share-path') || location.pathname;
+    var title = row.getAttribute('data-share-title') || document.title;
+    $$('[data-share-channel]', row).forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        var channel = btn.getAttribute('data-share-channel');
+        e.preventDefault();
+        postJSON('/api/share', { path: path, channel: channel }).then(function (r) {
+          var url = r.url;
+          if (channel === 'copy') {
+            var done = function () { var old = btn.textContent; btn.textContent = row.getAttribute('data-copied') || 'Copied'; setTimeout(function () { btn.textContent = old; }, 1800); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, done);
+            else done();
+            return;
+          }
+          var target = channel === 'x' ? 'https://x.com/intent/post?text=' + encodeURIComponent(title) + '&url=' + encodeURIComponent(url)
+            : channel === 'linkedin' ? 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url)
+            : 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + url);
+          window.open(target, '_blank', 'noopener');
+        }).catch(function () {
+          if (btn.href) window.open(btn.href, '_blank', 'noopener');
+        });
+      });
+    });
+  });
+
   /* ---------- classified contact form ---------- */
   var contactForm = $('#contactForm');
   if (contactForm) {

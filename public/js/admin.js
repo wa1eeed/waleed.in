@@ -95,6 +95,101 @@ const tabs = (base, list, cur) => `<nav class="tabs" aria-label="أقسام ال
 const tabOf = () => new URLSearchParams((location.hash.split('?')[1] || '')).get('tab') || '';
 const howStrip = text => `<div class="card how"><strong>كيف تعمل؟</strong> ${text}</div>`;
 
+
+/* ---------- NX التعليمات + سجل التشغيل (transferred 2026-12-31) ----------
+   Same workflow as NX Admin Hub ctGuides/ctRuns: versioned instructions
+   per stream, proposed edits wait for Waleed's decision with a diff,
+   every save is a new version and any version can be restored; the run
+   log lists executor and manual runs with status and report. */
+const RUN_ST = { published: ['نُشر', 'done'], scheduled: ['مجدول', 'ok'], approved: ['اعتُمد', 'info'], queued: ['في الانتظار', 'warn'], held: ['أُوقف عند البوابة', 'bad'], failed: ['فشل', 'bad'], returned: ['أُعيد للتعديل', 'warn'], cancelled: ['ملغي', ''] };
+const STREAM_AR = { blog: 'كتابة مقال', blog_social: 'مشاركة مقال', social: 'محتوى السوشال' };
+function lineDiff(a, b) {
+  const A = String(a || '').split('\n'), B = String(b || '').split('\n');
+  const out = [];
+  const max = Math.max(A.length, B.length);
+  for (let i = 0; i < max; i++) {
+    if (A[i] === B[i]) { if (A[i]) out.push(`<div>${esc(A[i])}</div>`); }
+    else { if (A[i]) out.push(`<div class="del">- ${esc(A[i])}</div>`); if (B[i]) out.push(`<div class="add">+ ${esc(B[i])}</div>`); }
+  }
+  return `<div class="ct-diff" dir="auto">${out.join('') || '<div>لا فرق</div>'}</div>`;
+}
+async function guidesHtml(keys) {
+  const { items } = await api('GET', '/content/guides');
+  const note = howStrip('مكان التعليمات هذه الصفحة فقط. يقرأ المنفذ آخر نسخة معتمدة كاملة قبل كل عمل، فلا تحتاج تغيير شيء فيه. التعديل يطبق من التشغيل القادم، وكل حفظ إصدار جديد تقدر ترجع لأي إصدار سابق. المقترحات تنتظر قرارك ولا تطبق وحدها.');
+  return note + keys.map(k => {
+    const g = items.find(x => x.key === k); if (!g) return '';
+    return `<section class="card"><div class="row"><div style="flex:1"><h2>${esc(g.title)}</h2>
+      <p class="small muted">الإصدار ${num(g.version)} · ${fmtDate(g.updatedAt)}${g.note ? ' · ' + esc(g.note) : ''}</p></div>
+      <button class="btn sm" type="button" data-guide-versions="${k}">الإصدارات</button>
+      <button class="btn sm accent" type="button" data-guide-edit="${k}">تعديل</button></div>
+      ${g.draft ? `<div class="ct-draft"><b>تعديل مقترح ينتظر قرارك</b>
+        <p class="small muted">${fmtDate(g.draft.at)}${g.draft.note ? ' · ' + esc(g.draft.note) : ''}</p>
+        ${lineDiff(g.body, g.draft.body)}
+        <div class="row"><button class="btn sm accent" type="button" data-guide-accept="${k}">اعتماد ونشر</button>
+        <button class="btn sm danger" type="button" data-guide-reject="${k}">رفض</button></div></div>` : ''}
+      <details><summary class="small">عرض النص الحالي</summary><pre class="ct-body" dir="auto">${esc(g.body)}</pre></details>
+    </section>`;
+  }).join('');
+}
+function bindGuides(refresh) {
+  $$('[data-guide-edit]').forEach(b => b.onclick = async () => {
+    const { items } = await api('GET', '/content/guides');
+    const g = items.find(x => x.key === b.dataset.guideEdit);
+    const d = dialog(`<form id="guide-form" class="dlg-form"><h2>${esc(g.title)}</h2>
+      <label class="f">نص التعليمات<textarea name="body" rows="16" dir="auto" required>${esc(g.body)}</textarea></label>
+      <label class="f">ماذا غيرت؟<input name="note" maxlength="300" placeholder="مثال: منع الصياغات المعلبة"></label>
+      <p class="msg"></p><div class="row"><button class="btn accent" type="submit">حفظ كإصدار جديد</button>
+      <button class="btn" type="button" id="guide-cancel">إلغاء</button></div></form>`);
+    $('#guide-cancel', d).onclick = () => d.close();
+    $('#guide-form', d).onsubmit = async ev => {
+      ev.preventDefault(); const f = new FormData(ev.target);
+      try { await api('PUT', '/content/guides/' + g.key, { body: f.get('body'), note: f.get('note'), expected_version: g.version });
+        d.close(); toast('حفظ كإصدار جديد'); refresh(); }
+      catch (e) { showMsg($('.msg', d), e.message, false); }
+    };
+  });
+  $$('[data-guide-versions]').forEach(b => b.onclick = async () => {
+    const k = b.dataset.guideVersions;
+    const { items } = await api('GET', `/content/guides/${k}/versions`);
+    const d = dialog(`<div class="dlg-form"><h2>إصدارات التعليمات</h2><div class="ct-list">
+      ${items.map((v, i) => `<details class="ct-run"><summary><b>الإصدار ${num(v.version)}</b>
+        <span class="small muted">${fmtDate(v.at)}${v.note ? ' · ' + esc(v.note) : ''}</span>
+        ${i === 0 ? '<span class="tag ok">الحالي</span>' : ''}</summary>
+        ${items[i + 1] ? lineDiff(items[i + 1].body, v.body) : `<pre class="ct-body" dir="auto">${esc(v.body)}</pre>`}
+        ${i !== 0 ? `<button class="btn sm" type="button" data-guide-restore="${v.version}">استرجاع هذا الإصدار</button>` : ''}
+      </details>`).join('')}</div>
+      <div class="row"><button class="btn" type="button" id="gv-close">إغلاق</button></div></div>`);
+    $('#gv-close', d).onclick = () => d.close();
+    $$('[data-guide-restore]', d).forEach(x => x.onclick = async () => {
+      if (!confirm('استرجاع الإصدار ' + x.dataset.guideRestore + '؟')) return;
+      await api('POST', `/content/guides/${k}/restore`, { version: Number(x.dataset.guideRestore) });
+      d.close(); toast('استرجع'); refresh();
+    });
+  });
+  $$('[data-guide-accept]').forEach(b => b.onclick = async () => {
+    if (!confirm('اعتماد هذا النص؟ يطبق من التشغيل القادم.')) return;
+    await api('POST', `/content/guides/${b.dataset.guideAccept}/decide`, { accept: true });
+    toast('اعتمد الإصدار الجديد'); refresh();
+  });
+  $$('[data-guide-reject]').forEach(b => b.onclick = async () => {
+    if (!confirm('رفض المقترح؟')) return;
+    await api('POST', `/content/guides/${b.dataset.guideReject}/decide`, { accept: false });
+    toast('رفض المقترح'); refresh();
+  });
+}
+async function runsHtml(streams) {
+  const { items } = await api('GET', '/content/runs?stream=' + streams);
+  const why = { schedule: 'تلقائي', manual: 'من اللوحة', chat: 'من الشات' };
+  return `<section class="card"><h2>سجل التشغيل</h2>
+    ${items.length ? `<div class="ct-list">${items.map(x => `<details class="ct-run"><summary>
+      <span class="ct-row-d"><bdi>${fmtDate(x.createdAt)}</bdi></span><b>${esc(STREAM_AR[x.stream] || x.stream)}</b>
+      <span class="small muted">${esc(why[x.origin] || x.origin || '')}</span><span class="spacer"></span>${tag(RUN_ST, x.status)}</summary>
+      <div class="ct-run-b">${x.title ? `<p><b>${esc(x.title)}</b></p>` : ''}
+      ${x.error ? `<div class="msg err small">${esc(x.error)}</div>` : ''}
+      ${x.report ? `<p dir="auto">${esc(x.report)}</p>` : ''}</div></details>`).join('')}</div>`
+    : '<p class="muted">لم يعمل بعد. أول تشغيل مجدول أو يدوي سيظهر هنا.</p>'}</section>`;
+}
+
 /* ---------- overview (NX نظرة عامة) ---------- */
 async function viewOverview() {
   shell('overview', 'نظرة عامة', 'حالة المحتوى والطلبات والربط في مكان واحد');
@@ -325,8 +420,10 @@ async function viewBlog() {
   $('#art-new').onclick = () => articleForm(null);
   $('#art-topic').onclick = () => calForm({ channel: 'blog', status: 'idea' }, true);
   const head = howStrip('المقالات تُكتب مسودات، وتصلك هنا للاعتماد. الاعتماد ينشرها في موعدها أو الآن، وبوابة النشر تمنع أي مقال ناقص SEO/AEO. بعد النشر تُشارك في السوشال من تبويب «النشر في السوشال» وباعتمادك أيضاً.')
-    + tabs('blog', [['', 'المقالات', review.length], ['social', 'النشر في السوشال', soc.filter(p => p.origin === 'article-share' && p.status === 'review').length], ['settings', 'الإعدادات']], tab);
+    + tabs('blog', [['', 'المقالات', review.length], ['social', 'النشر في السوشال', soc.filter(p => p.origin === 'article-share' && p.status === 'review').length], ['guides', 'التعليمات'], ['runs', 'السجل'], ['settings', 'الإعدادات']], tab);
 
+  if (tab === 'guides') { view().innerHTML = head + await guidesHtml(['blog', 'blog_social']); bindGuides(viewBlog); return; }
+  if (tab === 'runs') { view().innerHTML = head + await runsHtml('blog,blog_social'); return; }
   if (tab === 'settings') {
     view().innerHTML = head + streamSettingsCard('blog', settings)
       + `<section class="card"><div class="row"><div style="flex:1"><h2>موصل المدونة</h2>
@@ -627,7 +724,9 @@ async function viewSocial() {
   const [posts, cal, settings] = await Promise.all([api('GET', '/social'), api('GET', '/calendar'), api('GET', '/settings')]);
   $('#soc-new').onclick = () => socialForm(null);
   const head = howStrip('المواضيع المخططة تُنفَّذ أولاً، وكل منشور يصلك للاعتماد قبل جدولة أو نشر. القنوات غير مربوطة في المعاينة؛ الربط الحقيقي خطوة لاحقة بمفاتيح في بيئة الاستضافة لا في الكود.')
-    + tabs('social', [['', 'الجدول', posts.filter(p => p.status === 'review').length], ['settings', 'الإعدادات']], tab);
+    + tabs('social', [['', 'الجدول', posts.filter(p => p.status === 'review').length], ['guides', 'التعليمات'], ['runs', 'السجل'], ['settings', 'الإعدادات']], tab);
+  if (tab === 'guides') { view().innerHTML = head + await guidesHtml(['social']); bindGuides(viewSocial); return; }
+  if (tab === 'runs') { view().innerHTML = head + await runsHtml('social,blog_social'); return; }
   if (tab === 'settings') {
     view().innerHTML = head + `
       <section class="card"><h2>ربط المنصات</h2>
@@ -738,6 +837,12 @@ async function viewAnalytics() {
       ${(r.attribution || []).length ? `<div class="table-wrap"><table><thead><tr><th>المصدر</th><th>الوسيط</th><th>الحملة</th><th>الزيارات</th></tr></thead>
       <tbody>${r.attribution.map(a => `<tr><td dir="ltr">${esc(a.source)}</td><td dir="ltr">${esc(a.medium || '—')}</td><td dir="ltr">${esc(a.campaign || '—')}</td><td class="mono">${num(a.visits)}</td></tr>`).join('')}</tbody></table></div>`
       : '<p class="muted">لا بيانات إسناد بعد. الروابط بـ utm_source وutm_medium وutm_campaign تظهر هنا.</p>'}
+    </section>
+    <section class="card"><h2>روابط المشاركة المتتبعة</h2>
+      <p class="small muted">كل زر مشاركة في الموقع يولد رابطه القصير تلقائيا بمصدره وحملته، بلا صفحة حملات يدوية. النقرات والطلبات المنسوبة تظهر هنا.</p>
+      ${(r.shareLinks || []).length ? `<div class="table-wrap"><table><thead><tr><th>الرابط</th><th>الصفحة</th><th>المصدر</th><th>الحملة</th><th>النقرات</th><th>الطلبات</th></tr></thead>
+      <tbody>${r.shareLinks.map(l => `<tr><td class="mono" dir="ltr">${esc(l.shortUrl)}</td><td class="mono" dir="ltr">${esc(l.path)}</td><td dir="ltr">${esc(l.source)}</td><td class="mono" dir="ltr">${esc(l.campaign)}</td><td class="mono">${num(l.clicks)}</td><td class="mono">${num(l.requests)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<p class="muted">لا روابط بعد. أول مشاركة من أي صفحة أو مقال ستولد رابطها هنا.</p>'}
     </section>
     <span class="demo-flag">بيانات تجريبية (Demo) أدناه — للمعاينة فقط، تُستبدل بقياس حقيقي بعد الإطلاق</span>
     <div class="grid c4">

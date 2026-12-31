@@ -1,5 +1,22 @@
 # Changelog
 
+## Content instructions, run log, auto-tracked share — 2026-12-31
+
+- Waleed decisions: no audit log (personal, no employees), no
+  messaging centre (no commercial targeting), no per-door forms
+  (one unified form), no manual tracking-campaigns page.
+- تعليمات المحتوى transferred with NX workflow: التعليمات + السجل
+  tabs on blog (blog + blog_social guides/runs) and social (social
+  guides/runs). Versioned guides, proposed edits decided with diff,
+  restore any version; run log records executor and manual runs
+  incl. held-at-gate with the gate errors.
+- Every share button (X/LinkedIn/WhatsApp/copy, article + expertise
+  + projects + blog pages) auto-generates a tracked short link
+  /s/<code> (utm_source/medium/campaign), reused per page+channel,
+  clicks counted; التحليلات shows links with clicks and attributed
+  requests; request UTM attribution unchanged. Article share posts
+  carry the tracked link. llms/SEO checked: share links are
+  noindex-by-absence (redirect only, not in sitemap/llms).
 ## Request reply always available — 2026-12-31
 
 - Diagnosis: compose box hid unless Resend configured, and Resend
