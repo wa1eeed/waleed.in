@@ -1,5 +1,21 @@
 # Changelog
 
+## Navigation bar placement and eyebrow contrast — 2026-12-31
+
+- At hamburger widths (<=900px) the bar placement is explicit and
+  physical, per Waleed correction: Arabic menu button right, circular
+  photo logo left (tap goes home, no brand text beside it); English
+  mirrored (menu left, logo right). Contact button removed from the
+  mobile bar; it lives inside the opened menu. Desktop unchanged.
+- Stylesheet/script URLs carry a version query (`ASSET_V` in
+  `lib/views.js`, bump on css/js changes) so browsers cannot serve a
+  stale cached stylesheet with the old clustered bar.
+- Hero eyebrow line set to deep emerald ink at weight 750 for clear
+  contrast on porcelain.
+- Checked in the same batch per standing rule: llms files and
+  SEO/AEO/GEO surfaces need no change (no copy, claim, route or
+  metadata change); documentation updated here and in DESIGN-MOTION.
+
 ## Refinement: payments naming, procedure depth, three visitor paths — 2026-12-31
 
 - Expertise area renamed «المدفوعات والمصرفية المفتوحة» / "Payments and

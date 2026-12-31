@@ -206,3 +206,13 @@ and pointer lean, expertise tile lean with emerald light, staggered
 agent terminal, lit-window closing grid, press 100ms / return
 400-500ms. Reduced motion disables all. Project stack cards
 unchanged. Full record: `docs/LIVING-LAYER.md`.
+
+
+## Navigation bar (2026-12-31)
+Hamburger widths (<=900px): explicit physical grid — Arabic menu
+button right, circular photo logo left (tap goes home, no brand
+text); English mirrored (menu left, logo right). No contact button
+in the mobile bar; contact is inside the opened menu. Desktop
+(>900px) full nav unchanged.
+CSS/JS URLs are versioned (`ASSET_V`) against stale-cache bars.
+Hero eyebrow: deep emerald ink #04402F, weight 750.

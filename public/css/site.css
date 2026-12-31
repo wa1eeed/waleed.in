@@ -877,3 +877,23 @@ body.chat-open{overflow:hidden}
 .capability-themes p{color:var(--grey-l);font-size:16.5px;line-height:1.7;margin-top:12px;max-width:52em}
 .capability-themes ul{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;list-style:none;padding:0}
 .capability-themes li{border:1px solid rgba(246,244,239,.28);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:600}
+
+/* 2026-12-31 nav fix (Waleed correction): hamburger widths swap sides.
+   Arabic: menu button right, circular photo logo left, no brand text,
+   no contact button in the bar (contact lives inside the opened menu).
+   English mirrored: menu left, logo right. Logo tap goes home.
+   direction:ltr on the bar makes grid columns physical in both languages. */
+.hero .eyebrow{color:#04402F;font-weight:750}
+@media(max-width:900px){
+  html[dir="rtl"] .nav,html[dir="ltr"] .nav{direction:ltr}
+  .nav{left:12px;right:12px;transform:none;max-width:none;
+    display:grid;grid-template-columns:1fr auto;align-items:center}
+  .nav .brand-text{display:none!important}
+  .nav .brand-photo{display:block!important;width:44px;height:44px;border-radius:50%;object-fit:cover}
+  .nav .btn{display:none!important}
+  .nav .brand,.nav .menu-btn{grid-row:1}
+  html[dir="rtl"] .nav .brand{grid-column:1;justify-self:start}
+  html[dir="rtl"] .nav .menu-btn{grid-column:2;justify-self:end}
+  html[dir="ltr"] .nav .menu-btn{grid-column:1;justify-self:start}
+  html[dir="ltr"] .nav .brand{grid-column:2;justify-self:end}
+}

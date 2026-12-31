@@ -62,6 +62,16 @@ async function main() {
   check('nav brand link is Home/الرئيسية to home + mobile photo logo', home.includes('<a class="brand" href="/en/" aria-label="Home"><span class="brand-text">Home</span><img class="brand-photo"') &&
     bodies['/ar/'].includes('<a class="brand" href="/ar/" aria-label="الرئيسية"><span class="brand-text">الرئيسية</span><img class="brand-photo"') &&
     !home.includes('<a class="brand" href="/en/">Waleed Al Harbi</a>'));
+  check('nav assets versioned against stale cache', home.includes('/css/site.css?v=') && home.includes('/js/site.js?v='));
+  const siteCss = fs.readFileSync(path.join(__dirname, '..', 'public/css/site.css'), 'utf8');
+  check('mobile nav swap: ar menu right logo left / en mirrored, no brand text, no contact in bar',
+    siteCss.includes('html[dir="rtl"] .nav .menu-btn{grid-column:2;justify-self:end}') &&
+    siteCss.includes('html[dir="rtl"] .nav .brand{grid-column:1;justify-self:start}') &&
+    siteCss.includes('html[dir="ltr"] .nav .brand{grid-column:2;justify-self:end}') &&
+    siteCss.includes('.nav .btn{display:none!important}') &&
+    siteCss.includes('html[dir="ltr"] .nav .menu-btn{grid-column:1') &&
+    siteCss.includes('.nav .brand-text{display:none!important}') &&
+    siteCss.includes('.hero .eyebrow{color:#04402F;font-weight:750}'));
   check('pull copy strategy en', home.includes('Strategic opportunities') && home.includes('considered selectively') && !home.includes('Start a partnership') && !home.includes('Discuss a partnership'));
   check('pull copy strategy ar + expertise rename', bodies['/ar/'].includes('فرص استراتيجية') && bodies['/ar/'].includes('مجالات الخبرة') && bodies['/ar/'].includes('التعريف بفرصة') && !bodies['/ar/'].includes('ناقش فرصة شراكة') && !bodies['/ar/'].includes('ابدأ شراكة'));
   const allPublic = Object.values(bodies).join('\n');

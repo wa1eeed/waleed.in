@@ -390,7 +390,6 @@
     if ($('#hero')) {
       var intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
       intro.from('#nav', { y: -70, opacity: 0, duration: .9 }, 0.1)
-        .from('#hero .eyebrow', { y: 26, opacity: 0, duration: .8 }, 0.25)
         .from('#heroName', { y: 70, opacity: 0, duration: 1.15, ease: 'power4.out' }, 0.35)
         .from('#hero .hero-meta, #hero .hero-cta', { y: 34, opacity: 0, duration: .9, stagger: .12 }, 0.75)
         .from('#globeWrap', { opacity: 0, scale: .94, duration: 1.6, ease: 'power2.out' }, 0.4);
