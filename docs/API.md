@@ -59,7 +59,7 @@ shows as-is.
 - `POST /api/contact` intents: venture, market-entry, transform,
   collaboration, leadership, media (legacy intents mapped). Blog
   categories: trust, money, platforms, agentic, agent-ready, general.
-  Public MCP get_capabilities returns five areas plus sectors and
+  Public MCP get_capabilities returns four expertise groups with subfields, sector depth tiers and
   expertise fields.
 - MCP public `POST /mcp/public` (JSON-RPC): get_capabilities,
   get_projects, search_blog, get_partnership_paths, submit_request

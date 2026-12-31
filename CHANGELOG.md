@@ -1,5 +1,34 @@
 # Changelog
 
+## Expertise restructure: four leadership groups — 2026-12-31
+
+- Critique + Waleed: five areas narrowed him to trust/payments.
+  Expertise is now four groups, each with six detailed subfields:
+  product/operations/transformation leadership; platforms,
+  integration, modernisation and scale (NX Build/Connect/Upgrade/
+  Scale as expertise, never a service catalogue); trust,
+  compliance, payments and open banking; automation and the agent
+  economy (NX Automate + agent readiness, KYA).
+- Founder/leadership line on home hero, statement, metadata,
+  llms/MCP/agent/FAQ. Leadership door rewritten as pull copy with
+  clear scope; decision FAQs added (mandate scope, partnership
+  limits, training audience); contact CTA humanised
+  (حدثني عن الفرصة / Tell me about the opportunity).
+- Sectors in honest tiers: led in depth (insurance, logistics,
+  automotive, finance), built and integrated (property, ERP,
+  blockchain), applied (health, commerce, on-demand). Capability
+  themes grouped under the four groups.
+- Every project shows role, problem and what was built; NX card no
+  longer lists services. Simulation fake precision removed
+  (millisecond timings, invented amounts/hashes/counts); blog
+  empty state no longer defensive (drafts stay in admin until
+  approved, nothing published); agent label honest without
+  preview apology.
+- Old capability URLs 301: money -> trust, agent-ready -> agentic.
+  Blog categories/pillars remapped by migration; SEO title and
+  descriptions refreshed when carrying the old narrow positioning.
+  llms/llms-full/resume/sitemap regenerate from the four groups.
+
 ## Content instructions, run log, auto-tracked share — 2026-12-31
 
 - Waleed decisions: no audit log (personal, no employees), no

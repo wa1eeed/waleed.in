@@ -73,7 +73,7 @@ machine-readable file (test-asserted).
 - Naming and positioning in llms/structured data follow the pull
   copy strategy and "Areas of Expertise" / «مجالات الخبرة».
 
-2026-12-31: metadata, knowsAbout, llms files and resume.json carry the five areas, KYA, ten-sector depth and expertise fields; persisted SEO labels are refreshed by migration when they still carry the older narrow positioning.
+2026-12-31: metadata, knowsAbout, llms files and resume.json carry the four expertise groups, KYA, ten-sector depth tiers and expertise fields; persisted SEO labels are refreshed by migration when they still carry the older narrow positioning.
 
 2026-12-31: the AI Operations Automation answer text was rewritten
 without the site-works-the-same-way claim; because metadata,

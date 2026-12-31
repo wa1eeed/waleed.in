@@ -93,10 +93,9 @@ async function main() {
     publicPages.push(
       [`home-${lang}`, `/${lang}/`], [`capabilities-${lang}`, `/${lang}/capabilities/`],
       [`capability-trust-${lang}`, `/${lang}/capabilities/trust/`],
-      [`capability-money-${lang}`, `/${lang}/capabilities/money/`],
+      [ `capability-leadership-${lang}`, `/${lang}/capabilities/leadership/`],
       [`capability-platforms-${lang}`, `/${lang}/capabilities/platforms/`],
       [`capability-agentic-${lang}`, `/${lang}/capabilities/agentic/`],
-      [`capability-agent-ready-${lang}`, `/${lang}/capabilities/agent-ready/`],
       [`projects-${lang}`, `/${lang}/projects/`], [`blog-${lang}`, `/${lang}/blog/`],
       [`partner-${lang}`, `/${lang}/partner/`], [`agent-${lang}`, `/${lang}/agent/`],
       [`contact-${lang}`, `/${lang}/contact/`]);

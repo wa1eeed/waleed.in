@@ -31,7 +31,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 if (!ADMIN_PASSWORD || !SESSION_SECRET) { console.error('ADMIN_PASSWORD and SESSION_SECRET must be set via environment variables'); process.exit(1); }
 const PUBLIC = path.join(__dirname, 'public');
-const EXPERT_TITLE = 'Expert in platforms, trust, payments, open banking and customer agents';
+const EXPERT_TITLE = 'Founder of NX Solutions; product, operations and transformation leadership';
 const QR_TITLE = 'Expert - Platforms and Trust';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -100,7 +100,7 @@ function vCard(full = true) {
     `EMAIL;TYPE=WORK:${p.email}`,
     `URL:${SITE_URL}`];
   if (full) lines.push(`ADR;TYPE=WORK:;;${String(p.cityEn || 'Riyadh').split(',')[0]};;;Saudi Arabia`,
-    'NOTE:Areas of expertise: trust and compliance (KYC, KYB, KYA), payments and open banking, platforms for regulated sectors, operations automation, and preparing establishments for customer agents, across ten sectors.');
+    'NOTE:Founder of NX Solutions. Expertise: product, operations and transformation leadership; platforms, integration, modernisation and scale; trust, compliance, payments and open banking (KYC, KYB, KYA); automation and the agent economy.');
   lines.push('END:VCARD');
   return lines.join('\r\n') + '\r\n';
 }
@@ -356,8 +356,8 @@ function articlePublishGate(a) {
   const errors = [];
   if (!a.title) errors.push('العنوان مطلوب.');
   if (!/^[a-z0-9-]+$/.test(a.slug || '')) errors.push('الرابط slug بحروف إنجليزية صغيرة وشرطات فقط.');
-  if (a.category && !['trust', 'money', 'platforms', 'agentic', 'agent-ready', 'general'].includes(a.category)) {
-    errors.push('تصنيف المقال يجب أن يكون أحد مجالات الخبرة الخمسة أو general.');
+  if (a.category && !['leadership', 'platforms', 'trust', 'agentic', 'general'].includes(a.category)) {
+    errors.push('تصنيف المقال يجب أن يكون إحدى مجموعات الخبرة الأربع أو general.');
   }
   if (a.status === 'published' || a.status === 'scheduled') {
     if (!a.seoTitle) errors.push('بوابة النشر: عنوان SEO مطلوب.');
@@ -965,7 +965,7 @@ function renderNotFound(res, lang, settings) {
 /* Legacy URL map. A tailored capability pack replaces the old public
    document: /cv/ goes to the partner path, where the pack is prepared
    per opportunity through the partner/agent flow. */
-const EXPERTISE_MAP = { insurance: 'platforms', logistics: 'platforms', automotive: 'platforms', financial: 'money', ai: 'agentic', 'agentic-economy': 'agent-ready', kya: 'agent-ready' };
+const EXPERTISE_MAP = { insurance: 'leadership', logistics: 'leadership', automotive: 'leadership', financial: 'trust', ai: 'agentic', 'agentic-economy': 'agentic', kya: 'agentic', money: 'trust', 'agent-ready': 'agentic' };
 function legacyRedirect(pathname) {
   const fixed = {
     '/cv': '/en/partner/', '/cv/': '/en/partner/',
@@ -985,6 +985,8 @@ function legacyRedirect(pathname) {
     '/assets/Waleed-Al-Harbi.vcf': '/waleed-al-harbi.vcf'
   };
   if (fixed[pathname]) return fixed[pathname];
+  const capLegacy = pathname.match(/^\/(en|ar)\/capabilities\/(money|agent-ready)\/?$/);
+  if (capLegacy) return `/${capLegacy[1]}/capabilities/${capLegacy[2] === 'money' ? 'trust' : 'agentic'}/`;
   const m = pathname.match(/^\/(en|ar)\/(cv|ventures|expertise|ideas|work-with-me)(\/([a-z0-9-]+))?\/?$/);
   if (!m) return null;
   const [, lang, section, , slug] = m;

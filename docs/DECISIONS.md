@@ -353,3 +353,11 @@ No audit log (no employees), no messaging centre (no commercial
 targeting), no per-door forms (one unified form), no manual
 campaigns page (share links auto-tracked instead). Content
 instructions + run log transferred with NX workflow.
+
+## Four expertise groups, founder first (2026-12-31)
+
+Waleed rejected five areas as narrowing him to trust and payments.
+Expertise restructured into four leadership groups with detailed
+subfields; NX services (Build, Automate, Connect, Upgrade, Scale,
+agent-ready) appear as his expertise, never as offers. Sectors
+carry honest depth tiers. Old money/agent-ready URLs redirect.
