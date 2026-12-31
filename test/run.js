@@ -87,8 +87,8 @@ async function main() {
   check('agent-ready simulation labelled illustrative', bodies['/en/capabilities/agent-ready/'].includes('Illustrative simulation') &&
     bodies['/ar/capabilities/agent-ready/'].includes('محاكاة توضيحية'));
   check('formal opportunity doors en/ar', ['Strategic partnerships', 'Senior leadership mandates',
-      'Product and platform collaboration', 'Media presence and speaking'].every(x => allPublic.includes(x)) &&
-    ['شراكات استراتيجية', 'مهام قيادية عليا', 'تعاون في بناء منتج ومنصة', 'حضور إعلامي ومتحدث'].every(x => allPublic.includes(x)));
+      'Product and platform collaboration', 'Knowledge presence and training'].every(x => allPublic.includes(x)) &&
+    ['شراكات استراتيجية', 'مهام قيادية عليا', 'تعاون في بناء منتج ومنصة', 'حضور معرفي وتدريب'].every(x => allPublic.includes(x)));
   check('no venture-builder wording public', !/venture builder|باني منصات|باني مشاريع/i.test(allPublic));
   check('no em dash on public pages', !allPublic.includes('—'));
   check('no seeking/freelance tone public', !/ابحث عن فرصة|أبحث عن فرصة|looking for (a job|opportunities|work)|seeking (a job|opportunities)|hire me|freelanc/i.test(allPublic));
@@ -109,9 +109,12 @@ async function main() {
     bodies['/ar/'].includes('واجهة المنشأة المؤتمتة') && bodies['/ar/'].includes('تقاطع مكتشف') &&
     bodies['/ar/'].includes('آيبان مشترك') && !/موقع ذكي|طلبات جديدة.*23|منتجات واشتراكات.*واجهة العميل حية/.test(allPublic));
   check('three visitor paths home ar/en', bodies['/ar/'].includes('ثلاثة زوار،') && bodies['/ar/'].includes('شركة تدرس مهمة قيادية') &&
-    bodies['/ar/'].includes('منشأة تحتاج خدمة') && home.includes('Three visitors,') && home.includes('An establishment needing a service'));
-  check('service door through NX, formal', allPublic.includes('طلب خدمة عبر NX') && allPublic.includes('Service request through NX') &&
-    bodies['/ar/partner/'].includes('لا تنفيذ فردي بالساعة'));
+    bodies['/ar/'].includes('جهة تدعو إلى حضور معرفي وتدريب') && home.includes('Three visitors,') && home.includes('An organisation inviting knowledge and training'));
+  check('collaboration page: three classifications, no service door', bodies['/ar/partner/'].includes('التعاون والفرص | وليد الحربي') &&
+    bodies['/ar/partner/'].includes('مهام قيادية عليا') && bodies['/ar/partner/'].includes('شراكات وتعاون تجاري') &&
+    bodies['/ar/partner/'].includes('حضور معرفي وتدريب') && bodies['/ar/partner/'].includes('محاضرات وورش عمل وبرامج تدريبية') &&
+    home.includes('Collaboration &amp; Opportunities') && bodies['/en/partner/'].includes('Collaboration and Opportunities | Waleed Al Harbi') &&
+    !/طلب خدمة عبر NX|Service request through NX|حضور إعلامي ومتحدث|Media presence and speaking|intent=service/.test(allPublic));
   check('capability depth complete, no CV framing', bodies['/ar/'].includes('عمق القدرات، بلا اختصار') &&
     bodies['/ar/'].includes('عمليات التأمين والمطالبات') && bodies['/ar/'].includes('حوكمة التشغيل وأطر مؤشرات الأداء') &&
     home.includes('Capability depth, in full') && home.includes('Insurance operations and claims') &&

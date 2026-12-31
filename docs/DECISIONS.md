@@ -316,3 +316,17 @@ does not see that automation, so the claim exposes a gap instead of
 proving strength. AI Operations Automation is described formally as
 expertise with controls, permissions, human approval and records,
 without presenting the personal site as a working example.
+
+## Collaboration and Opportunities classifications (2026-12-31)
+
+The opportunities page is named «التعاون والفرص» / "Collaboration and
+Opportunities" and organised in three primary classifications:
+senior leadership mandates; business partnerships and collaboration
+(market entry, operational transformation, product and platform
+collaboration beneath it); and knowledge presence and training
+(lectures, workshops and training programmes, formal, never course
+selling). The service-request-through-NX door was removed entirely:
+a recruiting company seeing a service-via-company door may hesitate,
+and services belong to NX surfaces, not the personal site. Legacy
+service intents map to operational transformation so old links and
+records do not break.

@@ -80,3 +80,9 @@ without the site-works-the-same-way claim; because metadata,
 structured data, llms/llms-full, resume.json, agent answers and MCP
 descriptions all derive from the single content source, the new
 wording propagates to every SEO/AEO/GEO surface in the same batch.
+
+2026-12-31: page name, navigation, metadata, llms headings, agent
+knowledge and MCP door descriptions follow the three classifications
+(leadership mandates; business partnerships and collaboration;
+knowledge presence and training) under «التعاون والفرص» /
+"Collaboration and Opportunities", with no service-request door.

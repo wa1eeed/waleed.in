@@ -195,7 +195,7 @@ ${agent.sectors().map(x => `- ${x.name.en}: ${x.note.en}`).join('\n')}
 ## Projects
 ${agent.projects().map(pr => `- ${pr.name.en}: ${pr.tagline.en}`).join('\n')}
 
-## Opportunities he considers
+## Collaboration and opportunities he considers
 ${agent.doors().map(d => `- ${d.name.en}: ${d.headline.en.replace(/\.$/, '')}. Introduce at ${SITE_URL}/en/contact/?intent=${d.id}`).join('\n')}
 
 ## Now
@@ -206,7 +206,7 @@ ${agent.nowItems(db().settings, 'en').map(n => `- ${n}`).join('\n')}
 - Areas of expertise: ${SITE_URL}/en/capabilities/
 - Projects: ${SITE_URL}/en/projects/
 - Blog: ${SITE_URL}/en/blog/
-- Opportunities: ${SITE_URL}/en/partner/
+- Collaboration and Opportunities: ${SITE_URL}/en/partner/
 - Agent: ${SITE_URL}/en/agent/
 - Contact (QR business card + classified form): ${SITE_URL}/en/contact/
 - Machine-readable profile: ${SITE_URL}/resume.json
@@ -222,7 +222,7 @@ ${caps.map(c => `### ${c.name.en}\n${c.answer.en}\n${c.points.en.map(pt => `- ${
 ## Project detail
 ${agent.projects().map(pr => `### ${pr.name.en}\n${pr.tagline.en.replace(/\.$/, '')}. ${pr.body.en}`).join('\n\n')}
 
-## Opportunities in detail
+## Collaboration and opportunities in detail
 ${agent.doors().map(d => `### ${d.name.en}\n${d.headline.en.replace(/\.$/, '')}. ${d.body.en}`).join('\n\n')}
 
 ## Published articles
@@ -282,7 +282,7 @@ function resumeJson() {
 }
 
 /* ---------- validation / requests ---------- */
-const INTENTS = ['venture', 'market-entry', 'transform', 'collaboration', 'service', 'leadership', 'media'];
+const INTENTS = ['leadership', 'venture', 'market-entry', 'transform', 'collaboration', 'media'];
 const mapIntent = intent => store.LEGACY_INTENT_MAP[intent] || intent;
 const contactHits = new Map();
 function validateContact(b, ip) {
@@ -807,7 +807,7 @@ function render(res, names, lang, settings, ...args) {
   return send(res, 200, `<!DOCTYPE html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
 <title>Waleed Al Harbi | ${esc(EXPERT_TITLE)}</title></head><body>
 <h1>${ar ? 'وليد الحربي' : 'Waleed Al Harbi'}</h1><p>${esc(agent.profile().positioning[lang])}</p>
-<p><a href="/${lang}/partner/">${ar ? 'الفرص' : 'Opportunities'}</a> ·
+<p><a href="/${lang}/partner/">${ar ? 'التعاون والفرص' : 'Collaboration and Opportunities'}</a> ·
 <a href="/${lang}/contact/">${ar ? 'تواصل' : 'Contact'}</a></p></body></html>`);
 }
 function renderNotFound(res, lang, settings) {

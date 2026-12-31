@@ -1,5 +1,23 @@
 # Changelog
 
+## Collaboration and Opportunities restructure — 2026-12-31
+
+- Page renamed «التعاون والفرص» / "Collaboration and Opportunities"
+  in navigation, footer, title and metadata, organised in three
+  primary classifications: senior leadership mandates; business
+  partnerships and collaboration (Saudi and Gulf market entry,
+  operational transformation, product and platform collaboration
+  beneath it); and knowledge presence and training.
+- «حضور إعلامي ومتحدث» renamed «حضور معرفي وتدريب» / "Knowledge
+  presence and training", covering lectures, workshops and training
+  programmes in formal wording, never course selling.
+- The «طلب خدمة عبر NX» door removed entirely from the page, home
+  three-visitors section, contact intents, agent, llms, metadata and
+  MCP; legacy service intents map to operational transformation.
+  Fit evaluator stays after the doors.
+- Documentation, llms and SEO/AEO/GEO updated in the same batch;
+  regression tests guard the removed door and old naming.
+
 ## AI operations copy without site-automation claim — 2026-12-31
 
 - Removed the disliked description claiming this site works the same
