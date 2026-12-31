@@ -21,6 +21,7 @@ const mail = require('./lib/mail');
 const { notify } = require('./lib/notifications');
 const { runDue } = require('./lib/executor');
 const contentOps = require('./lib/content-ops');
+const analytics = require('./lib/analytics');
 const agentRate = new Map(); // ip -> [timestamps], 1h window
 const { qrSvg } = require('./lib/qr');
 
@@ -600,6 +601,12 @@ async function adminApi(req, res, url) {
         pageEvents: (d.pageEvents || []).length }
     });
   }
+  if (resource === 'analytics' && req.method === 'GET') {
+    if (idPart === 'visitors' && action) return sendJson(res, 200, analytics.visitorJourney(d, decodeURIComponent(action)));
+    const out = analytics.overview(d, Object.fromEntries(url.searchParams));
+    out.shareLinks = out.shareLinks.map(l => ({ ...l, shortUrl: SITE_URL + '/s/' + l.code }));
+    return sendJson(res, 200, out);
+  }
   if (resource === 'statistics' && req.method === 'GET') {
     const byIntent = {};
     for (const i of INTENTS) byIntent[i] = d.requests.filter(r => mapIntent(r.intent) === i).length;
@@ -924,7 +931,7 @@ async function adminApi(req, res, url) {
 function loginPage(error = '') {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="stylesheet" href="/css/admin.css?v=6"></head>
+<title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="stylesheet" href="/css/admin.css?v=7"></head>
 <body><div class="login-wrap"><form class="login-card" method="post" action="/admin/login">
 <img class="mark-photo" src="/img/favicon-192.png" alt="وليد الحربي" width="72" height="72">
 <h1>لوحة إدارة waleed.in</h1>
@@ -939,9 +946,9 @@ function adminShell() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إدارة waleed.in | وليد الحربي</title>
 <meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png">
-<link rel="stylesheet" href="/css/admin.css?v=6"></head>
+<link rel="stylesheet" href="/css/admin.css?v=7"></head>
 <body><div id="app"><p style="padding:24px">جارٍ التحميل…</p></div>
-<script src="/js/admin.js?v=7" defer></script></body></html>`;
+<script src="/js/admin.js?v=8" defer></script></body></html>`;
 }
 
 /* Defensive view dispatch: lib/views.js is being rewritten in parallel to
@@ -1212,7 +1219,8 @@ async function handle(req, res) {
     if (pathname === '/') return redirect(res, 302, '/en/');
     const m = pathname.match(/^\/(en|ar)(\/.*)?$/);
     if (m && req.method === 'GET') {
-      /* Real local statistics: path/lang/referrer-host only, no IP or UA. */
+      /* Real local analytics: path/lang/referrer/UTM + anonymous visitor
+       and session ids + parsed device; no IP, raw UA is not stored. */
       try {
         let ref = '';
         if (req.headers.referer) { const h = new URL(req.headers.referer).hostname; if (h && !h.includes('waleed.in') && h !== 'localhost') ref = h; }
@@ -1220,7 +1228,14 @@ async function handle(req, res) {
         const utm = { source: (url.searchParams.get('utm_source') || '').slice(0, 80),
           medium: (url.searchParams.get('utm_medium') || '').slice(0, 80),
           campaign: (url.searchParams.get('utm_campaign') || '').slice(0, 120) };
-        d.pageEvents.push({ path: pathname, lang: m[1], ref, utm,
+        const cookies = Object.fromEntries(String(req.headers.cookie || '').split(';').map(x => x.trim().split('=')).filter(x => x[0]));
+        const vid = /^[a-f0-9]{32}$/.test(cookies.wid || '') ? cookies.wid : crypto.randomBytes(16).toString('hex');
+        const sid = /^[a-f0-9]{32}$/.test(cookies.wsid || '') ? cookies.wsid : crypto.randomBytes(16).toString('hex');
+        res.setHeader('Set-Cookie', [
+          `wid=${vid}; Path=/; Max-Age=${365 * 86400}; SameSite=Lax`,
+          `wsid=${sid}; Path=/; Max-Age=1800; SameSite=Lax`]);
+        d.pageEvents.push({ path: pathname, lang: m[1], ref, utm, vid, sid,
+          ...analytics.parseUa(req.headers['user-agent'] || ''),
           refParam: (url.searchParams.get('ref') || '').slice(0, 80),
           at: new Date().toISOString() });
         if (d.pageEvents.length > 5000) d.pageEvents = d.pageEvents.slice(-5000);

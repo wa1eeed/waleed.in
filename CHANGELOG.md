@@ -1,5 +1,33 @@
 # Changelog
 
+## Unified analytics page (NX copy) — 2026-12-31
+
+- Owner direction: statistics + analytics are ONE page, exact copy
+  of NX Admin Hub التحليلات as installed in Orbit. Same six tabs
+  (نظرة شاملة، الصفحات، المصادر والحملات، الزيارات لحظة بلحظة،
+  الجمهور والأجهزة، القمع والتحويل), same toolbar (today/7/30/90/365
+  presets, date range, previous-period comparison, channel/kind/
+  device/language selects), drill-down filter chips, KPI cards with
+  trend pills, daily trend chart with metric switch and dashed
+  previous period, channels, top pages/sources, live visits with
+  رحلة الزائر dialog, audience bars + Riyadh heatmap, funnel and
+  breakdown by page/source/device/day, CSV export.
+- Former الإحصائيات page and nav item removed; `#/statistics`
+  redirects to `#/analytics`. Its content (requests by intent/status,
+  blog/social/calendar by status) lives in القمع والتحويل.
+- Real tracked data only, no demo figures on the page. Tracking now
+  records anonymous first-party visitor/session cookie ids and parsed
+  device/browser/os (no IP, raw UA not stored), so visits, unique/
+  new/returning visitors, bounce, session duration, entry pages and
+  per-visitor journeys are measured, not approximated. Country/city
+  are not measured (no IP) and say so. Legacy events count as
+  single-page visits.
+- New `lib/analytics.js` + `GET /api/admin/analytics/overview` and
+  `/analytics/visitors/{id}`; legacy `/statistics` endpoint retained.
+  Asset versions bumped (admin.css v7, admin.js v8). Guard tests
+  added; docs updated. Admin only: no public page, llms or SEO
+  surface changed (tracking cookies are first-party measurement).
+
 ## Admin login tolerance — 2026-12-31
 
 - Login accepts either configured username variable

@@ -56,7 +56,7 @@ const NAV = [
   [null, [['overview', 'نظرة عامة']]],
   ['المحتوى', [['calendar', 'تقويم المحتوى'], ['blog', 'المدونة'], ['social', 'السوشال ميديا'], ['media', 'مكتبة الصور والمقاطع']]],
   ['الطلبات', [['requests', 'الطلبات والاستفسارات']]],
-  ['التسويق', [['analytics', 'التحليلات'], ['statistics', 'الإحصائيات']]],
+  ['التسويق', [['analytics', 'التحليلات']]],
   ['النظام', [['notifications', 'الإشعارات'], ['ai', 'الذكاء الاصطناعي والربط'], ['settings', 'الإعدادات']]]
 ];
 /* The shell is built ONCE and never re-rendered (owner 2026-12-31,
@@ -862,110 +862,352 @@ async function viewSocial() {
   bindPostRows(posts, viewSocial);
 }
 
-/* ---------- analytics (NX التحليلات) + statistics (الإحصائيات) ----------
-   NX hub has one التحليلات page; waleed.in keeps it as «التحليلات» (visits,
-   pages, sources — real local page events) and «الإحصائيات» (content and
-   requests performance). Demo figures are flagged and never mixed as real. */
-const barRows = (rows, max) => rows.map(x => `<div class="bar-row"><span>${esc(x.name)}</span>
-  <span class="bar"><i style="width:${max ? Math.round(x.visits / max * 100) : 0}%"></i></span>
-  <span class="mono">${num(x.visits)}</span></div>`).join('');
-let anaDays = 30;
-async function viewAnalytics() {
-  shell('analytics', 'التحليلات', 'الزيارات لحظة بلحظة من قياس محلي حقيقي: الصفحة واللغة ومصدر الإحالة وUTM فقط، بلا IP ولا بصمة جهاز');
-  const s = await api('GET', '/statistics?days=' + anaDays);
-  const r = s.real;
-  const series = r.days || r.days14;
-  const maxDay = Math.max(1, ...series.map(d => d.views));
-  const j = r.journey || { paths: [], entries: [] };
-  view().innerHTML = `
-    <div class="chips" role="group" aria-label="الفترة">${[7, 14, 30].map(d =>
-      `<button type="button" class="chip ${anaDays === d ? 'active' : ''}" data-days="${d}">آخر ${d} يوماً</button>`).join('')}</div>
-    <div class="grid c4">
-      <div class="card kpi"><strong data-kpi="pageviews-real">${num(r.pageViews30d)}</strong><span>مشاهدة صفحة حقيقية (آخر ${anaDays} يوماً)</span></div>
-      <div class="card kpi"><strong>${num(r.pageViewsTotal)}</strong><span>مشاهدات منذ بدء القياس المحلي</span></div>
-      <div class="card kpi"><strong>${num(r.topPages.length)}</strong><span>صفحة زارها أحد</span></div>
-      <div class="card kpi"><strong>${num(s.requestsTotal)}</strong><span>طلبات في الصندوق</span></div>
-    </div>
-    <section class="card"><h2>مشاهدات آخر ${anaDays} يوماً</h2>
-      <div class="day-chart">${series.map(d => `<div class="day-col" title="${d.day}: ${d.views}">
-        <i style="height:${Math.max(3, Math.round(d.views / maxDay * 100))}%"></i>
-        <span>${Number(d.day.slice(8))}</span></div>`).join('')}</div>
-      ${r.pageViewsTotal ? '' : '<p class="muted">لا بيانات بعد. تصفّح الموقع العام وستظهر المشاهدات هنا فوراً.</p>'}
-    </section>
-    <div class="grid c2">
-      <section class="card"><h2>أداء الصفحات (آخر ${anaDays} يوماً)</h2>
-        ${r.topPages.length ? `<div class="table-wrap"><table><thead><tr><th>الصفحة</th><th>المشاهدات</th></tr></thead>
-        <tbody>${r.topPages.map(p => `<tr><td class="mono" dir="ltr">${esc(p.path)}</td><td class="mono">${num(p.views)}</td></tr>`).join('')}</tbody></table></div>`
-        : '<p class="muted">لا بيانات بعد.</p>'}</section>
-      <section class="card"><h2>مصادر الزيارات الحقيقية</h2>
-        ${r.sources.length ? barRows(r.sources, Math.max(...r.sources.map(x => x.visits))) : '<p class="muted">لا بيانات بعد.</p>'}
-        <p class="small muted">المصدر هو نطاق الموقع المُحيل فقط؛ الزيارة المباشرة تظهر Direct.</p></section>
-    </div>
-    <section class="card ct-review"><h2>رحلة الزائر</h2>
-      <p class="small muted">${esc(j.note || '')} أكثر مسار: صفحة الدخول ثم الصفحة التالية.</p>
-      ${j.paths.length ? `<div class="ct-list">${j.paths.slice(0, 10).map(x => `<div class="ct-row">
-        <div class="ct-row-m"><span class="mono" dir="ltr">${esc(x.from)}</span> ← <span class="mono" dir="ltr">${esc(x.to)}</span></div>
-        <span class="tag ok">${num(x.visits)}</span></div>`).join('')}</div>`
-      : '<p class="muted">لا رحلات بعد. تصفّح صفحتين متتاليتين في الموقع وستظهر هنا.</p>'}
-      ${j.entries.length ? `<p class="small muted">صفحات الدخول: ${j.entries.map(e => `<span class="mono" dir="ltr">${esc(e.path)}</span> (${num(e.visits)})`).join(' · ')}</p>` : ''}
-    </section>
-    <section class="card"><h2>الإسناد والحملات (UTM)</h2>
-      ${(r.attribution || []).length ? `<div class="table-wrap"><table><thead><tr><th>المصدر</th><th>الوسيط</th><th>الحملة</th><th>الزيارات</th></tr></thead>
-      <tbody>${r.attribution.map(a => `<tr><td dir="ltr">${esc(a.source)}</td><td dir="ltr">${esc(a.medium || '—')}</td><td dir="ltr">${esc(a.campaign || '—')}</td><td class="mono">${num(a.visits)}</td></tr>`).join('')}</tbody></table></div>`
-      : '<p class="muted">لا بيانات إسناد بعد. الروابط بـ utm_source وutm_medium وutm_campaign تظهر هنا.</p>'}
-    </section>
-    <section class="card"><h2>روابط المشاركة المتتبعة</h2>
-      <p class="small muted">كل زر مشاركة في الموقع يولد رابطه القصير تلقائيا بمصدره وحملته، بلا صفحة حملات يدوية. النقرات والطلبات المنسوبة تظهر هنا.</p>
-      ${(r.shareLinks || []).length ? `<div class="table-wrap"><table><thead><tr><th>الرابط</th><th>الصفحة</th><th>المصدر</th><th>الحملة</th><th>النقرات</th><th>الطلبات</th></tr></thead>
-      <tbody>${r.shareLinks.map(l => `<tr><td class="mono" dir="ltr">${esc(l.shortUrl)}</td><td class="mono" dir="ltr">${esc(l.path)}</td><td dir="ltr">${esc(l.source)}</td><td class="mono" dir="ltr">${esc(l.campaign)}</td><td class="mono">${num(l.clicks)}</td><td class="mono">${num(l.requests)}</td></tr>`).join('')}</tbody></table></div>`
-      : '<p class="muted">لا روابط بعد. أول مشاركة من أي صفحة أو مقال ستولد رابطها هنا.</p>'}
-    </section>
-    <span class="demo-flag">بيانات تجريبية (Demo) أدناه — للمعاينة فقط، تُستبدل بقياس حقيقي بعد الإطلاق</span>
-    <div class="grid c4">
-      <div class="card kpi"><strong data-kpi="visits">${num(s.visits30d)}</strong><span>زيارة تجريبية (30 يوماً)</span></div>
-      <div class="card kpi"><strong>${num(s.visitors30d)}</strong><span>زائر تجريبي</span></div>
-      <div class="card kpi"><strong>${Math.floor(s.avgSessionSec / 60)}:${String(s.avgSessionSec % 60).padStart(2, '0')}</strong><span>متوسط مدة الجلسة (تجريبي)</span></div>
-      <div class="card kpi"><strong data-kpi="requests">${num(s.requestsTotal)}</strong><span>طلبات في الصندوق (حقيقي)</span></div>
-    </div>
-    <div class="grid c2">
-      <section class="card"><h2>مصادر الزيارات (تجريبي)</h2>${barRows(s.sources, Math.max(...s.sources.map(x => x.visits)))}</section>
-      <section class="card"><h2>أكثر الصفحات (تجريبي)</h2><div class="table-wrap"><table>
-        <thead><tr><th>الصفحة</th><th>المشاهدات</th></tr></thead>
-        <tbody>${s.topPages.map(p => `<tr><td class="mono" dir="ltr">${esc(p.path)}</td><td class="mono">${num(p.views)}</td></tr>`).join('')}</tbody></table></div></section>
-    </div>`;
-  $$('[data-days]').forEach(b => b.onclick = () => { anaDays = Number(b.dataset.days); viewAnalytics(); });
+/* ---------- التحليلات: NX Admin Hub page, unified (owner 2026-12-31) ----------
+   One page, same six tabs, toolbar, drill-down filters, KPI cards with
+   previous-period trend, trend chart, channels, pages, sources tree,
+   live visits with visitor journey, audience, funnel/conversion as NX
+   (and Orbit). Data is personal-site real tracked data only: page
+   events, requests, share links. No demo figures on this page.
+   Former «الإحصائيات» content lives in the conversion tab. */
+const AN_TABS = [['overview', 'نظرة شاملة'], ['pages', 'الصفحات'], ['sources', 'المصادر والحملات'],
+  ['visits', 'الزيارات لحظة بلحظة'], ['audience', 'الجمهور والأجهزة'], ['conversion', 'القمع والتحويل']];
+const AN_CH = { direct: 'مباشر', search: 'بحث', social: 'تواصل اجتماعي', referral: 'مواقع محيلة',
+  campaign: 'حملات UTM أخرى', email: 'بريد إلكتروني', paid: 'إعلانات مدفوعة' };
+const AN_DEV = { mobile: 'جوال', desktop: 'كمبيوتر', tablet: 'جهاز لوحي' };
+const AN_KIND = { site: 'صفحات الموقع', blog: 'المدونة' };
+const AN_FIL = { source: 'المصدر', medium: 'الوسيط', campaign: 'الحملة', channel: 'القناة', path: 'صفحة تمت زيارتها',
+  entry: 'صفحة الدخول', device: 'الجهاز', kind: 'نوع الصفحة', lang: 'اللغة', visitor: 'زائر' };
+const anHash = (qs, patch) => { const p = new URLSearchParams(qs);
+  for (const [k, v] of Object.entries(patch)) { if (v == null || v === '') p.delete(k); else p.set(k, v); }
+  return '#/analytics?' + p; };
+const anDrill = (qs, key, value, text) =>
+  `<a class="drill" href="${anHash(qs, { [key]: value })}" title="تصفية حسب ${AN_FIL[key] || key}">${text}</a>`;
+const anShare = (v, sum) => { const x = sum ? v / sum * 100 : 0;
+  return x > 0 && x < 1 ? '&lt;1%' : (x < 10 ? x.toFixed(1) : String(Math.round(x))) + '%'; };
+const anSrc = s => s === 'direct' ? 'مباشر' : s;
+function anBars(items, { value = i => i.visits, label, sub, total } = {}) {
+  if (!items.length) return '<div class="empty an-empty">لا توجد بيانات في هذه الفترة</div>';
+  const top = Math.max(1, ...items.map(value)), sum = total || items.reduce((a, i) => a + value(i), 0);
+  return `<ul class="an-bars">${items.map(i => `<li>
+    <div class="an-bar-t"><span class="an-bar-l">${label(i)}${sub ? `<small>${sub(i)}</small>` : ''}</span>
+    <b>${num(value(i))}${sum ? `<small> ${anShare(value(i), sum)}</small>` : ''}</b></div>
+    <progress class="an-bar" value="${value(i)}" max="${top}" aria-label="${value(i)}"></progress></li>`).join('')}</ul>`;
 }
-async function viewStatistics() {
-  shell('statistics', 'الإحصائيات', 'أداء المحتوى والطلبات من بيانات اللوحة الحقيقية؛ أرقام الزيارات في صفحة التحليلات');
-  const s = await api('GET', '/statistics');
-  const r = s.real;
-  const statusBars = (map, counts) => Object.entries(map).map(([k, v]) => {
-    const n = counts[k] || 0, total = Math.max(1, Object.values(counts).reduce((a, b) => a + b, 0));
-    return `<div class="bar-row"><span>${esc(Array.isArray(v) ? v[0] : v)}</span>
-      <span class="bar"><i style="width:${Math.round(n / total * 100)}%"></i></span><span class="mono">${num(n)}</span></div>`;
-  }).join('');
-  view().innerHTML = `
-    <div class="grid c4">
-      <div class="card kpi"><strong>${num(r.publishedArticles)}</strong><span>مقالات منشورة</span></div>
-      <div class="card kpi"><strong>${num((r.socialByStatus || {}).review || 0)}</strong><span>منشورات تنتظر اعتمادك</span></div>
-      <div class="card kpi"><strong>${num(s.requestsTotal)}</strong><span>طلبات في الصندوق</span></div>
-      <div class="card kpi"><strong>${num(r.pageViews30d)}</strong><span>مشاهدة صفحة حقيقية (30 يوماً)</span></div>
+const anCard = (title, body, extra = '') => `<section class="card an-card">
+  <div class="an-card-h"><h2>${title}</h2><span class="spacer"></span>${extra}</div>${body}</section>`;
+function anTrendPill(now, prev) {
+  if (prev == null || now == null || (!prev && !now)) return '';
+  const p = prev ? Math.round((now - prev) / prev * 100) : null;
+  return `<span class="kpi-trend ${now >= prev ? 'up' : 'down'}" title="الفترة السابقة: ${num(prev)}">${now >= prev ? '▲' : '▼'} ${p == null ? 'جديد' : (p > 0 ? '+' : '') + p + '%'}</span>`;
+}
+function anKpi({ title, value, now, prev, rows = [], foot = '' }) {
+  return `<div class="card kpi an-kpi"><div class="kpi-top"><span>${title}</span>${anTrendPill(now, prev)}</div>
+    <strong>${value}</strong>${foot ? `<span>${foot}</span>` : ''}
+    ${rows.length ? `<dl class="kpi-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}</div>`;
+}
+const anDur = s => { if (s == null || !(s > 0)) return '—'; s = Math.round(s);
+  if (s < 60) return s + ' ث'; const m = Math.floor(s / 60);
+  return m < 60 ? `${m} د${s % 60 ? ' ' + (s % 60) + ' ث' : ''}` : `${Math.floor(m / 60)} س ${m % 60} د`; };
+const anPct = v => v == null ? '—' : v + '%';
+function anLine(series, key, label, withPrev) {
+  const W = 760, H = 210, padT = 16, padB = 26, padX = 8, n = series.length;
+  const vals = series.map(d => d[key]), prev = withPrev ? series.map(d => d.prev_visits) : [];
+  const max = Math.max(1, ...vals, ...prev.filter(v => v != null));
+  const x = i => n === 1 ? W / 2 : W - padX - i * ((W - 2 * padX) / (n - 1));
+  const y = v => padT + (H - padT - padB) * (1 - v / max);
+  const path = arr => arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v || 0).toFixed(1)}`).join(' ');
+  const step = Math.ceil(n / 8);
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart an-line" role="img" aria-label="${label}">
+    ${[0, .5, 1].map(f => `<line x1="0" x2="${W}" y1="${y(max * f)}" y2="${y(max * f)}" class="grid-l"/>
+      <text x="${W - 2}" y="${y(max * f) - 4}" class="ax">${num(Math.round(max * f))}</text>`).join('')}
+    ${withPrev && prev.some(v => v != null) ? `<path d="${path(prev)}" class="ln prev"/>` : ''}
+    <path d="${path(vals)} L${x(n - 1).toFixed(1)},${H - padB} L${x(0).toFixed(1)},${H - padB} Z" class="area"/>
+    <path d="${path(vals)}" class="ln"/>
+    ${series.map((d, i) => `<g class="pt-g"><circle cx="${x(i)}" cy="${y(d[key] || 0)}" r="4.5" class="dot"/>
+      <title>${d.day}: ${num(d[key])} ${label}${withPrev && d.prev_visits != null ? ` · الفترة السابقة (${d.prev_day}): ${num(d.prev_visits)}` : ''}</title></g>
+      ${i % step === 0 ? `<text x="${x(i)}" y="${H - 8}" class="ax">${d.day.slice(8)}/${d.day.slice(5, 7)}</text>` : ''}`).join('')}
+  </svg>`;
+}
+function anHeat(cells) {
+  const DAYS = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+  const m = new Map(cells.map(c => [`${c.dow}-${c.hour}`, c.visits]));
+  const max = Math.max(1, ...cells.map(c => c.visits));
+  return `<div class="an-heat-wrap"><table class="an-heat"><tbody>${DAYS.map((d, r) => `<tr><th>${d}</th>
+    ${Array.from({ length: 24 }, (_, hr) => { const v = m.get(`${r + 1}-${hr}`) || 0;
+      return `<td title="${d} ${String(hr).padStart(2, '0')}:00 · ${num(v)} زيارة" style="--a:${v ? (0.15 + 0.85 * v / max).toFixed(2) : 0}"></td>`; }).join('')}</tr>`).join('')}
+    <tr><th></th>${Array.from({ length: 24 }, (_, hr) => `<td class="an-heat-h">${hr % 3 === 0 ? String(hr).padStart(2, '0') : ''}</td>`).join('')}</tr>
+  </tbody></table></div>`;
+}
+const anCsv = (name, head, rows) => `<button class="btn sm" type="button" data-csv="${name}"
+  data-head="${esc(JSON.stringify(head))}" data-rows="${esc(JSON.stringify(rows))}">CSV</button>`;
+function bindCsv() {
+  $$('[data-csv]').forEach(b => b.onclick = () => {
+    const head = JSON.parse(b.dataset.head), rows = JSON.parse(b.dataset.rows);
+    const q = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const blob = new Blob(['﻿' + [head, ...rows].map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `waleed-in-${b.dataset.csv}.csv`; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+}
+const anPageCell = (qs, p) => `<div class="an-page">${anDrill(qs, 'path', p, `<bdi class="mono">${esc(p)}</bdi>`)}
+  <a href="${esc(p)}" target="_blank" rel="noopener" title="فتح الصفحة" class="an-open">↗</a></div>`;
+function anVisitCard(qs, v) {
+  const u = v.utm || {};
+  const tags = [u.medium, u.campaign, u.content].filter(Boolean);
+  return `<li class="an-visit">
+    <div class="an-v-time"><b>${ago(v.started_at)}</b><small>${fmtDate(v.started_at)}</small></div>
+    <div class="an-v-main">
+      <div class="an-v-src"><span class="an-ch">${AN_CH[v.channel] || v.channel}</span>
+        ${anDrill(qs, 'source', v.source, `<bdi>${esc(anSrc(v.source))}</bdi>`)}
+        ${tags.map(t => `<span class="tag mono" dir="ltr">${esc(t)}</span>`).join('')}
+        <span class="muted small">${AN_DEV[v.device] || v.device} · ${esc(v.browser)} · ${esc(v.os)} · ${v.lang === 'ar' ? 'العربية' : 'English'}</span></div>
+      <ol class="an-v-pages">${v.pages.map(p => `<li><span class="mono" dir="ltr">${esc(p.path)}</span>
+        <small class="muted">${fmtTime(p.at)}</small></li>`).join('')}</ol>
+      <div class="muted small">${num(v.page_views)} صفحة · ${anDur(v.duration_seconds)}${v.bounced ? ' · ارتداد' : ''}</div>
     </div>
-    <div class="grid c2">
-      <section class="card"><h2>الطلبات حسب النية</h2>
-        ${barRows(Object.entries(s.requestsByIntent).map(([k, v]) => ({ name: INTENTS[k] || k, visits: v })),
-          Math.max(1, ...Object.values(s.requestsByIntent)))}</section>
-      <section class="card"><h2>الطلبات حسب الحالة</h2>${statusBars(REQ_ST, r.requestsByStatus)}</section>
+    ${v.visitor_id ? `<button class="btn sm" type="button" data-journey="${esc(v.visitor_id)}">رحلة الزائر</button>` : ''}
+  </li>`;
+}
+function bindJourney() {
+  $$('[data-journey]').forEach(b => b.onclick = async () => {
+    const j = await api('GET', '/analytics/visitors/' + b.dataset.journey);
+    const dlg = document.createElement('dialog'); dlg.className = 'confirm-dlg an-journey';
+    dlg.innerHTML = `<div class="confirm-box"><h2>رحلة الزائر</h2>
+      <p class="muted small mono" dir="ltr">${esc(j.visitor_id.slice(0, 8))}…</p>
+      ${j.visits.length ? `<ul class="an-visits">${j.visits.map(v => anVisitCard(new URLSearchParams(), v)).join('')}</ul>`
+        : '<p class="muted">لا زيارات مسجلة لهذا الزائر.</p>'}
+      ${j.requests.length ? `<h3>طلباته</h3>${j.requests.map(r => `<p>${esc(r.ref)} · ${esc(INTENTS[r.intent] || r.intent)} · ${fmtDate(r.at)}</p>`).join('')}` : ''}
+      <div class="row confirm-row"><span class="spacer"></span>
+      <button class="btn primary" type="button" id="j-close">إغلاق</button></div></div>`;
+    document.body.appendChild(dlg); dlg.showModal();
+    dlg.querySelector('#j-close').onclick = () => { dlg.close(); dlg.remove(); };
+    dlg.addEventListener('click', e => { if (e.target === dlg) { dlg.close(); dlg.remove(); } });
+  });
+}
+let anMetric = 'visits';
+async function viewAnalytics() {
+  const qs = new URLSearchParams(location.hash.split('?')[1] || '');
+  const tab = AN_TABS.some(t => t[0] === qs.get('tab')) ? qs.get('tab') : 'overview';
+  const d = await api('GET', '/analytics/overview?' + qs.toString());
+  const live = d.recent[0];
+  shell('analytics', 'التحليلات',
+    `نظرة شاملة على waleed.in · ${d.range.from} إلى ${d.range.to} · بتوقيت الرياض${live ? ' · آخر زيارة ' + ago(live.started_at) : ''}`,
+    `<button class="btn" type="button" id="an-refresh">تحديث</button>`);
+  const k = d.kpis, p = d.previous || {}, has = !!d.previous;
+  const mob = (d.devices.find(x => x.key === 'mobile') || {}).visits || 0;
+  const today = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  const minus = n => new Date(Date.parse(today) - n * 864e5).toISOString().slice(0, 10);
+  const presets = [['اليوم', 0], ['7 أيام', 6], ['30 يوماً', 29], ['90 يوماً', 89], ['12 شهراً', 364]];
+  const sel = (key, opts, all) => `<select aria-label="${AN_FIL[key]}" data-an-sel="${key}">
+    <option value="">${all}</option>${opts.map(([v, l]) =>
+      `<option value="${v}" ${qs.get(key) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  const toolbar = `<div class="an-toolbar card">
+    <div class="an-presets" role="group" aria-label="الفترة">${presets.map(([l, n]) =>
+      `<a class="chip ${d.range.to === today && d.range.from === minus(n) ? 'active' : ''}"
+        href="${anHash(qs, { from: minus(n), to: today })}">${l}</a>`).join('')}</div>
+    <form class="an-range" id="an-range">
+      <input type="date" name="from" value="${d.range.from}" aria-label="من"><span class="muted">←</span>
+      <input type="date" name="to" value="${d.range.to}" aria-label="إلى">
+      <button class="btn sm" type="submit">تطبيق</button></form>
+    <label class="an-cmp"><input type="checkbox" id="an-compare" ${qs.get('compare') !== 'none' ? 'checked' : ''}>
+      <span>مقارنة بالفترة السابقة</span></label>
+    <div class="an-sels">${sel('channel', Object.entries(AN_CH), 'كل القنوات')}
+      ${sel('kind', Object.entries(AN_KIND), 'كل الصفحات')}
+      ${sel('device', Object.entries(AN_DEV), 'كل الأجهزة')}
+      ${sel('lang', [['ar', 'العربية'], ['en', 'English']], 'كل اللغات')}</div>
+  </div>`;
+  const act = Object.entries(d.filters || {});
+  const chips = act.length ? `<div class="an-chips"><span class="muted">الفلاتر:</span>
+    ${act.map(([key, v]) => `<a class="an-chip" href="${anHash(qs, { [key]: '' })}" title="إزالة الفلتر">
+      <small>${AN_FIL[key] || key}</small><bdi>${esc(key === 'channel' ? AN_CH[v] || v : key === 'device' ? AN_DEV[v] || v
+        : key === 'kind' ? AN_KIND[v] || v : key === 'visitor' ? v.slice(0, 8) : anSrc(v))}</bdi> ✕</a>`).join('')}
+    <a class="btn sm" href="${anHash(new URLSearchParams([...qs].filter(([key]) =>
+      ['from', 'to', 'compare', 'tab'].includes(key))), {})}">مسح الكل</a></div>` : '';
+  const kpis = `<div class="kpi-grid an-kpis">
+    ${anKpi({ title: 'الزيارات', value: num(k.visits), now: k.visits, prev: has ? p.visits : null,
+      rows: [['زوار فريدون', num(k.visitors)], ['أول ظهور لهم في الفترة', num(k.new_visitors)],
+        ['معروفون من قبلها', num(k.returning_visitors)],
+        ['من الجوال', k.visits ? Math.round(mob / k.visits * 100) + '%' : '—']] })}
+    ${anKpi({ title: 'مشاهدات الصفحات', value: num(k.page_views), now: k.page_views, prev: has ? p.page_views : null,
+      rows: [['صفحات لكل زيارة', k.pages_per_visit == null ? '—' : k.pages_per_visit],
+        ['متوسط مدة الجلسة المقاسة', anDur(k.avg_duration_seconds)], ['معدل الارتداد', anPct(k.bounce_rate)]] })}
+    ${anKpi({ title: 'نقرات روابط المشاركة', value: num(k.share_clicks), foot: 'منذ بدء روابط المشاركة المتتبعة' })}
+    ${anKpi({ title: 'الطلبات', value: num(k.requests), now: k.requests, prev: has ? p.requests : null,
+      rows: [['زيارة ← طلب', anPct(k.visitor_to_request)], ['طلبات في الصندوق كله', num(d.content.requestsTotal)]] })}
+  </div>`;
+  const tabs = `<nav class="tabs an-tabs" role="tablist">${AN_TABS.map(([key, l]) =>
+    `<a class="${key === tab ? 'on' : ''}" role="tab" aria-selected="${key === tab}"
+      href="${anHash(qs, { tab: key === 'overview' ? '' : key })}">${l}</a>`).join('')}</nav>`;
+  const channelsCard = (limit) => anCard('القنوات', anBars(d.channels.slice(0, limit || 20),
+    { total: d.channels.reduce((a, c) => a + c.visits, 0),
+      label: c => anDrill(qs, 'channel', c.key, AN_CH[c.key] || c.key),
+      sub: c => `${num(c.visitors)} زائر` }));
+  const topPages = (limit) => anCard('أكثر الصفحات زيارة', anBars(d.pages.slice(0, limit),
+    { value: x => x.views, total: k.page_views || undefined, label: x => anPageCell(qs, x.path),
+      sub: x => `${num(x.visitors)} زائر · دخول ${num(x.entries)}${x.requests ? ` · ${num(x.requests)} طلب` : ''}` }),
+    `<a class="btn sm" href="${anHash(qs, { tab: 'pages' })}">كل الصفحات</a>`);
+  const topSources = (limit) => {
+    const by = new Map();
+    for (const s of d.sources) { const o = by.get(s.source) || { source: s.source, visits: 0, requests: 0, combos: 0 };
+      o.visits += s.visits; o.requests += s.requests; o.combos++; by.set(s.source, o); }
+    const items = [...by.values()].sort((a, b) => b.visits - a.visits).slice(0, limit);
+    return anCard('أهم المصادر', anBars(items, { total: k.visits || undefined,
+      label: s => anDrill(qs, 'source', s.source, `<bdi>${esc(anSrc(s.source))}</bdi>`),
+      sub: s => `${num(s.requests)} طلب${s.combos > 1 ? ` · ${s.combos} صيغ تتبع` : ''}` }),
+      `<a class="btn sm" href="${anHash(qs, { tab: 'sources' })}">التفاصيل</a>`);
+  };
+  let body = '';
+  if (tab === 'overview') {
+    if (!k.visits) body = anCard('لا زيارات في هذه الفترة',
+      '<p class="muted">شارك رابط صفحتك أو غيّر الفترة/الفلاتر؛ عند وصول أول زيارة ستظهر هنا القنوات والصفحات والمصادر.</p>');
+    else {
+      const metrics = [['visits', 'الزيارات', 'زيارة'], ['visitors', 'الزوار', 'زائر'],
+        ['page_views', 'المشاهدات', 'مشاهدة'], ['requests', 'الطلبات', 'طلب']];
+      const m = metrics.find(x => x[0] === anMetric) || metrics[0];
+      const withPrev = anMetric === 'visits' && !!d.compare_range;
+      body = `<div class="an-split">${anCard('الاتجاه اليومي',
+          `<p class="small muted">${d.range.from} ← ${d.range.to}${withPrev
+            ? ` · الفترة السابقة ${d.compare_range.from} ← ${d.compare_range.to} (متقطع)` : ''}</p>
+           ${anLine(d.series, anMetric, m[2], withPrev)}`,
+          `<div class="an-seg" role="group">${metrics.map(([key, l]) =>
+            `<button type="button" data-an-metric="${key}" class="${key === anMetric ? 'on' : ''}">${l}</button>`).join('')}</div>`)}
+        ${channelsCard(9)}</div>
+        <div class="grid c2">${topPages(8)}${topSources(8)}</div>
+        <div class="an-split rev">${anCard('آخر الزيارات',
+          `<ul class="an-visits">${d.recent.slice(0, 6).map(v => anVisitCard(qs, v)).join('')}</ul>`,
+          `<a class="btn sm" href="${anHash(qs, { tab: 'visits' })}">كل الزيارات</a>`)}
+          <div>${anCard('الأجهزة (زيارات)', anBars(d.devices,
+            { label: x => anDrill(qs, 'device', x.key, AN_DEV[x.key] || x.key) }))}
+          ${anCard('لغة الصفحات (زيارات)', anBars(d.languages,
+            { label: x => anDrill(qs, 'lang', x.key, x.key === 'ar' ? 'العربية' : x.key === 'en' ? 'English' : x.key) }))}</div>
+        </div>`;
+    }
+  } else if (tab === 'pages') {
+    body = anCard('كل الصفحات التي تمت زيارتها',
+      `<div class="table-wrap"><table><thead><tr><th>الصفحة والرابط</th><th>النوع</th><th>مشاهدات</th>
+        <th>زوار</th><th>زيارات بدأت منها</th><th>طلبات</th><th>آخر زيارة</th></tr></thead>
+        <tbody>${d.pages.map(x => `<tr><td>${anPageCell(qs, x.path)}</td>
+          <td><span class="tag">${AN_KIND[x.kind] || x.kind}</span></td>
+          <td class="mono">${num(x.views)}</td><td class="mono">${num(x.visitors)}</td>
+          <td class="mono">${num(x.entries)}</td><td class="mono">${num(x.requests)}</td>
+          <td>${fmtDate(x.last_at)}</td></tr>`).join('') ||
+          '<tr><td colspan="7" class="muted">لا بيانات بعد.</td></tr>'}</tbody></table></div>`,
+      anCsv('pages', ['path', 'kind', 'views', 'visitors', 'entries', 'requests', 'last_at'],
+        d.pages.map(x => [x.path, x.kind, x.views, x.visitors, x.entries, x.requests, x.last_at])))
+      + anCard('صفحات الدخول', `<div class="table-wrap"><table><thead><tr><th>الصفحة</th>
+        <th>زيارات بدأت منها</th><th>ارتداد</th><th>متوسط مدة الجلسة المقاسة</th><th>طلبات</th></tr></thead>
+        <tbody>${d.entry_pages.map(x => `<tr><td>${anPageCell(qs, x.path)}</td>
+          <td class="mono">${num(x.visits)}</td><td class="mono">${anPct(x.bounce_rate)}</td>
+          <td>${anDur(x.avg_duration_seconds)}</td><td class="mono">${num(x.requests)}</td></tr>`).join('') ||
+          '<tr><td colspan="5" class="muted">لا بيانات بعد.</td></tr>'}</tbody></table></div>`)
+      + anCard('رحلة الزائر (أكثر المسارات)',
+        `<p class="small muted">${esc(d.journey.note)}</p>${d.journey.paths.length
+          ? `<div class="ct-list">${d.journey.paths.map(x => `<div class="ct-row">
+              <div class="ct-row-m"><span class="mono" dir="ltr">${esc(x.from)}</span> ←
+              <span class="mono" dir="ltr">${esc(x.to)}</span></div>
+              <span class="tag ok">${num(x.visits)}</span></div>`).join('')}</div>`
+          : '<p class="muted">لا رحلات بعد. تصفح صفحتين متتاليتين في الموقع وستظهر هنا.</p>'}`);
+  } else if (tab === 'sources') {
+    body = `<div class="grid c2">${anCard('القنوات',
+        `<div class="table-wrap"><table><thead><tr><th>القناة</th><th>زيارات</th><th>الحصة</th>
+          <th>زوار</th><th>مشاهدات</th></tr></thead><tbody>${d.channels.map(c => `<tr>
+          <td>${anDrill(qs, 'channel', c.key, AN_CH[c.key] || c.key)}</td>
+          <td class="mono">${num(c.visits)}</td><td class="mono">${anShare(c.visits, k.visits)}</td>
+          <td class="mono">${num(c.visitors)}</td><td class="mono">${num(c.page_views)}</td></tr>`).join('') ||
+          '<tr><td colspan="5" class="muted">لا بيانات بعد.</td></tr>'}</tbody></table></div>`)}
+      ${anCard('المواقع المحيلة', anBars(d.referrers.slice(0, 15),
+        { total: d.referrers.reduce((a, r) => a + r.visits, 0) || undefined,
+          label: r => `<bdi>${esc(r.host)}</bdi>`, sub: r => `${num(r.visitors)} زائر` })
+        + '<p class="small muted">الموقع الذي جاء منه الزائر فعليًا؛ قد يختلف عن مصدر الحملة.</p>')}</div>`
+      + anCard('المصادر والحملات بالتفصيل',
+        `<p class="small muted">كل صيغة تتبع: المصدر والوسيط والحملة والمحتوى، مع الزيارات والطلبات والتحويل.</p>
+         <div class="table-wrap"><table><thead><tr><th>المصدر</th><th>الوسيط</th><th>الحملة</th><th>المحتوى</th>
+         <th>القناة</th><th>زيارات</th><th>زوار</th><th>طلبات</th><th>تحويل</th></tr></thead>
+         <tbody>${d.sources.map(s => `<tr>
+           <td>${anDrill(qs, 'source', s.source, `<bdi>${esc(anSrc(s.source))}</bdi>`)}</td>
+           <td dir="ltr">${s.medium ? anDrill(qs, 'medium', s.medium, esc(s.medium)) : '—'}</td>
+           <td dir="ltr">${s.campaign ? anDrill(qs, 'campaign', s.campaign, esc(s.campaign)) : '—'}</td>
+           <td dir="ltr">${esc(s.content || '—')}</td><td>${AN_CH[s.channel] || s.channel}</td>
+           <td class="mono">${num(s.visits)}</td><td class="mono">${num(s.visitors)}</td>
+           <td class="mono">${num(s.requests)}</td><td class="mono">${anPct(s.conversion)}</td></tr>`).join('') ||
+           '<tr><td colspan="9" class="muted">لا مصادر في هذه الفترة.</td></tr>'}</tbody></table></div>`,
+        anCsv('sources', ['source', 'medium', 'campaign', 'content', 'channel', 'visits', 'visitors', 'requests'],
+          d.sources.map(s => [s.source, s.medium, s.campaign, s.content, s.channel, s.visits, s.visitors, s.requests])))
+      + anCard('روابط المشاركة المتتبعة',
+        `<p class="small muted">كل زر مشاركة في الموقع يولد رابطه القصير تلقائيًا بمصدره وحملته. النقرات والطلبات المنسوبة هنا.</p>
+         ${d.shareLinks.length ? `<div class="table-wrap"><table><thead><tr><th>الرابط</th><th>الصفحة</th>
+           <th>المصدر</th><th>الحملة</th><th>النقرات</th><th>الطلبات</th><th>آخر نقرة</th></tr></thead>
+           <tbody>${d.shareLinks.map(l => `<tr><td class="mono" dir="ltr">${esc(l.shortUrl)}</td>
+             <td class="mono" dir="ltr">${esc(l.path)}</td><td dir="ltr">${esc(l.source)}</td>
+             <td class="mono" dir="ltr">${esc(l.campaign)}</td><td class="mono">${num(l.clicks)}</td>
+             <td class="mono">${num(l.requests)}</td><td>${l.lastClickAt ? fmtDate(l.lastClickAt) : '—'}</td></tr>`).join('')}
+           </tbody></table></div>`
+         : '<p class="muted">لا روابط بعد. أول مشاركة من أي صفحة أو مقال ستولد رابطها هنا.</p>'}`);
+  } else if (tab === 'visits') {
+    body = anCard('الزيارات لحظة بلحظة',
+      `<p class="small muted">كل زيارة بمصدرها وحملتها والصفحات التي تنقل بينها بالترتيب.
+        اضغط أي قيمة لتصفية التقرير بها، أو «رحلة الزائر» لكل زياراته.</p>
+       ${d.recent.length ? `<ul class="an-visits">${d.recent.map(v => anVisitCard(qs, v)).join('')}</ul>`
+         : '<div class="empty an-empty">لا زيارات في هذه الفترة</div>'}`);
+  } else if (tab === 'audience') {
+    body = `<div class="grid c2">
+      ${anCard('الأجهزة (زيارات)', anBars(d.devices, { label: x => anDrill(qs, 'device', x.key, AN_DEV[x.key] || x.key) }))}
+      ${anCard('أول ظهور ومعروفون من قبل (زوار)', anBars(
+        [{ key: 'new', visits: k.new_visitors }, { key: 'ret', visits: k.returning_visitors }],
+        { label: x => x.key === 'new' ? 'أول ظهور لهم في الفترة' : 'معروفون من قبلها' }))}
+      ${anCard('لغة الصفحات (زيارات)', anBars(d.languages,
+        { label: x => anDrill(qs, 'lang', x.key, x.key === 'ar' ? 'العربية' : x.key === 'en' ? 'English' : x.key) }))}
+      ${anCard('المتصفحات (زيارات)', anBars(d.browsers, { label: x => x.key === 'Other' ? 'أخرى' : esc(x.key) }))}
+      ${anCard('أنظمة التشغيل (زيارات)', anBars(d.os, { label: x => x.key === 'Other' ? 'أخرى' : esc(x.key) }))}
+      ${anCard('أوقات الزيارة (بتوقيت الرياض)', anHeat(d.heatmap))}
     </div>
-    <div class="grid c2">
-      <section class="card"><h2>المدونة حسب الحالة</h2>${statusBars(ART_ST, r.articlesByStatus)}</section>
-      <section class="card"><h2>السوشال حسب الحالة</h2>${statusBars(SOC_ST, r.socialByStatus)}</section>
-    </div>
-    <section class="card"><h2>تقويم المحتوى حسب الحالة</h2>${statusBars(CAL_ST, r.calendarByStatus)}</section>
-    <span class="demo-flag">بيانات تجريبية (Demo) أدناه — أداء محتوى للمعاينة فقط</span>
-    <section class="card"><h2>أداء المحتوى (تجريبي)</h2><div class="table-wrap"><table>
-      <thead><tr><th>المقال</th><th>المشاهدات</th><th>المشاركات</th></tr></thead>
-      <tbody>${s.content.map(c => `<tr><td>${esc(c.title)}</td><td class="mono">${num(c.views)}</td><td class="mono">${num(c.shares)}</td></tr>`).join('')}</tbody></table></div></section>`;
+    <p class="small muted">الدولة والمدينة لا تقاس هنا: لا يحفظ IP، فلا تخمين لموقع الزائر.</p>`;
+  } else if (tab === 'conversion') {
+    const by = ['page', 'source', 'device', 'day'].includes(qs.get('by')) ? qs.get('by') : 'page';
+    const BY = { page: 'الصفحة', source: 'المصدر', device: 'الجهاز', day: 'اليوم' };
+    const f = d.funnel;
+    const steps = [['زيارات', f.visits], ['زوار فريدون', f.visitors], ['مشاهدات صفحات', f.page_views],
+      ['نقرات روابط مشاركة', f.share_clicks], ['طلبات', f.requests]];
+    const top = Math.max(1, ...steps.map(s => s[1]));
+    const statusBars = (map, counts) => anBars(Object.entries(map).map(([key, v]) =>
+      ({ key, visits: counts[key] || 0 })), { label: x => esc(Array.isArray(map[x.key]) ? map[x.key][0] : map[x.key]) });
+    body = `<p class="small muted">القمع يربط الزيارات بالطلبات، ويطبق عليه فلتر الفترة والمصدر والحملة.</p>`
+      + anCard('مؤشرات التحويل',
+        `<p class="small muted">الخطوات بوحدات مختلفة فلا تقرأ كقمع متسلسل واحد.</p>
+         <table class="funnel"><tbody>${steps.map(([label, v]) => `<tr><th>${label}</th>
+           <td class="barcell"><progress class="an-bar" value="${v}" max="${top}" aria-label="${label}"></progress></td>
+           <td class="mono">${num(v)}</td></tr>`).join('')}</tbody></table>
+         <div class="grid c2 small"><p>زيارة ← طلب: <b>${anPct(f.rates.visit_to_request)}</b></p>
+         <p>مشاهدة صفحة ← طلب: <b>${anPct(f.rates.pageview_to_request)}</b></p></div>`)
+      + anCard('مقارنة حسب',
+        `<div class="table-wrap"><table><thead><tr><th>${BY[by]}</th><th>زيارات</th><th>زوار</th>
+          <th>طلبات</th><th>تحويل</th></tr></thead><tbody>${d.breakdowns[by].map(r => `<tr>
+          <td dir="ltr">${esc(by === 'device' ? AN_DEV[r.key] || r.key : anSrc(r.key))}</td>
+          <td class="mono">${num(r.visits)}</td><td class="mono">${num(r.visitors)}</td>
+          <td class="mono">${num(r.requests)}</td><td class="mono">${anPct(r.conversion)}</td></tr>`).join('') ||
+          '<tr><td colspan="5" class="muted">لا بيانات بعد.</td></tr>'}</tbody></table></div>`,
+        `<div class="an-seg">${Object.entries(BY).map(([key, l]) =>
+          `<a class="${key === by ? 'on' : ''}" href="${anHash(qs, { by: key })}">${l}</a>`).join('')}</div>`)
+      + `<div class="grid c2">
+          ${anCard('الطلبات حسب النية', anBars(Object.entries(d.content.requestsByIntent)
+            .map(([key, v]) => ({ key, visits: v })), { label: x => esc(INTENTS[x.key] || x.key) }))}
+          ${anCard('الطلبات حسب الحالة', statusBars(REQ_ST, d.content.requestsByStatus))}
+          ${anCard('المدونة حسب الحالة', statusBars(ART_ST, d.content.articlesByStatus))}
+          ${anCard('السوشال حسب الحالة', statusBars(SOC_ST, d.content.socialByStatus))}
+        </div>`
+      + anCard('تقويم المحتوى حسب الحالة', statusBars(CAL_ST, d.content.calendarByStatus));
+  }
+  view().innerHTML = toolbar + chips + kpis + tabs + body
+    + `<ul class="small muted an-notes">${d.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
+  $('#an-refresh').onclick = () => viewAnalytics();
+  $('#an-range').onsubmit = e => { e.preventDefault();
+    const f = new FormData(e.target);
+    location.hash = anHash(qs, { from: f.get('from'), to: f.get('to') }); };
+  $('#an-compare').onchange = e => { location.hash = anHash(qs, { compare: e.target.checked ? '' : 'none' }); };
+  $$('[data-an-sel]').forEach(s => s.onchange = () => { location.hash = anHash(qs, { [s.dataset.anSel]: s.value }); });
+  $$('[data-an-metric]').forEach(b => b.onclick = () => { anMetric = b.dataset.anMetric; viewAnalytics(); });
+  bindCsv(); bindJourney();
 }
 
 /* ---------- requests (NX الطلبات) ---------- */
@@ -1813,7 +2055,7 @@ async function route() {
     else if (page === 'blog') await viewBlog();
     else if (page === 'social') await viewSocial();
     else if (page === 'analytics') await viewAnalytics();
-    else if (page === 'statistics') await viewStatistics();
+    else if (page === 'statistics') { location.hash = '#/analytics' + (location.hash.split('?')[1] ? '?' + location.hash.split('?')[1] : ''); return; }
     else if (page === 'notifications') await viewNotifications();
     else if (page === 'media') await viewMedia();
     else if (page === 'ai') await viewAi();

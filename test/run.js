@@ -544,6 +544,24 @@ async function main() {
       JSON.stringify(stats7.json.real.journey.paths));
     const statsBad = await aget('/statistics?days=99');
     check('analytics invalid range defaults 30', statsBad.json.real.rangeDays === 30);
+    /* unified NX analytics page data (owner 2026-12-31) */
+    const an = await aget('/analytics/overview?source=newsletter');
+    check('unified analytics overview: kpis/series/tabs data', an.status === 200 &&
+      an.json.kpis.page_views >= 2 && an.json.series.length === 30 &&
+      an.json.channels.some(c => c.key === 'email') &&
+      an.json.sources.some(x => x.source === 'newsletter' && x.campaign === 'launch') &&
+      an.json.recent.length > 0 && an.json.funnel.visits >= 1 &&
+      an.json.breakdowns.page.length > 0 && an.json.content.requestsTotal >= 0,
+      JSON.stringify(an.json.kpis));
+    check('unified analytics: no demo figures', !('demo' in an.json) && !JSON.stringify(an.json).includes('visits30d'));
+    const anBad = await aget('/analytics/overview?from=bad&to=bad');
+    check('unified analytics invalid range defaults', anBad.status === 200 && anBad.json.series.length === 30);
+    const adminJs = fs.readFileSync(path.join(__dirname, '..', 'public/js/admin.js'), 'utf8');
+    check('one analytics page: six NX tabs, no statistics nav/page',
+      ['نظرة شاملة', 'الصفحات', 'المصادر والحملات', 'الزيارات لحظة بلحظة', 'الجمهور والأجهزة', 'القمع والتحويل']
+        .every(t => adminJs.includes(t)) &&
+      !adminJs.includes("['statistics', 'الإحصائيات']") && !adminJs.includes('viewStatistics') &&
+      adminJs.includes("page === 'statistics'"));
     /* clear mail key */
     const cleared = await aput('/settings/mail', { clearKey: true });
     check('mail key clear', cleared.json.apiKey.set === false && cleared.json.configured === false);

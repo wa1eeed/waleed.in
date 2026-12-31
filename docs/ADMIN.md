@@ -57,8 +57,7 @@ foot-note contrast and the confirmation popup.
 | السوشال ميديا (الجدول / الإعدادات) | السوشال ميديا, same tabs | `#/social?tab=` | خطة مواضيع السوشال, القادم/آخر 14 يوماً, channel filter, day groups, post dialog with gate actions |
 | مكتبة الوسائط | مكتبة الصور والمقاطع | `#/media` | built-in site images + uploads (image only, ≤3 MB), copy URL, delete uploads |
 | الطلبات | الطلبات والاستفسارات | `#/requests` | status chips with counts, stale alert, intent filter, search, detail with notes/archive/mailto |
-| التحليلات | التحليلات | `#/analytics` | real local page events (see below) + flagged demo block |
-| — (waleed.in addition) | الإحصائيات | `#/statistics` | NX has one التحليلات page; waleed.in splits visits (التحليلات) from content/requests performance (الإحصائيات) so both inventories are explicit |
+| التحليلات | التحليلات | `#/analytics` | ONE unified page, exact NX copy (owner 2026-12-31): six tabs نظرة شاملة/الصفحات/المصادر والحملات/الزيارات لحظة بلحظة/الجمهور والأجهزة/القمع والتحويل, period presets + date range + previous-period comparison, drill-down filters, KPI trend cards, trend chart, channels, visitor journey dialog, heatmap, CSV. Former الإحصائيات content (requests/content by status) lives in القمع والتحويل; `#/statistics` redirects to `#/analytics`. Real tracked data only, no demo figures |
 | الذكاء الاصطناعي والربط | الذكاء الاصطناعي والربط | `#/ai` | connection status cards: يعمل / يحتاج انتباهك / لم يُربط بعد |
 | الإعدادات (side menu) | الإعدادات, same side-menu pattern | `#/settings/{general,mcp,ai,publishing}` | see below |
 | العملاء/المالية/شركاء التسويق/صفحات الهبوط/المستخدمون | — not copied | — | company operations with no personal-site equivalent; deliberately excluded |
@@ -200,7 +199,7 @@ NAV/SETTINGS) and Orbit copies. Fixed in this batch:
 | --- | --- | --- |
 | تفاصيل الطلب | flat two-card layout; no hero, timeline, unread state, follow-up, source/campaign, same-person requests, delete/restore | NX hero + main/side layout, conversation bubbles with delivery status, سجل الطلب timeline recorded server-side, status with reason, internal note, follow-up card, UTM/referrer captured at submit, other requests by email/phone, soft delete + المحذوفات + restore, unread-reply alert cleared on open |
 | السوشال ميديا | plan rows edit-only; dialog editable in every state; no cancel | plan edit + delete; dialog read-only outside editable states; إلغاء المنشور with confirm, server-enforced; cancelled leaves the schedule; published/cancelled refuse edits |
-| بقية الصفحات | overview, calendar, blog, media, analytics, statistics, notifications, AI/connections, settings re-checked | no workflow gaps within personal-site scope |
+| بقية الصفحات | overview, calendar, blog, media, analytics (unified), notifications, AI/connections, settings re-checked | no workflow gaps within personal-site scope |
 
 Deliberately off (no personal-site equivalent, never theatre):
 الأوامر, صفحات الموقع/الهبوط وواجهتها, إدارة العملاء المحتملين,

@@ -119,10 +119,19 @@ shows as-is.
   only its SHA-256 hash is stored. Private MCP accepts the env
   token or an active key; presets enforced (`read_only` = reads
   only, `content` = no settings tools, `full` = all).
-- `GET /api/admin/statistics?days=7|14|30` — range-aware real
-  analytics: series, journey (labelled approximation), UTM
-  attribution. Page events now capture `utm_source/medium/campaign`
-  and `ref`.
+- `GET /api/admin/analytics/overview?from&to&compare&source&medium&campaign&channel&path&entry&device&kind&lang&visitor`
+  — unified NX analytics: KPIs + previous period, daily series,
+  channels, pages/entry pages, sources detail, recent visits,
+  audience (device/language/browser/os/heatmap), journey paths,
+  share links, funnel + breakdowns, content/request status counts.
+  Real tracked data only, no demo block.
+- `GET /api/admin/analytics/visitors/{id}` — one visitor's visits
+  and requests (رحلة الزائر dialog).
+- Page events capture path/lang/referrer host/UTM/ref plus anonymous
+  first-party visitor (`wid`, 1y) and session (`wsid`, 30m) cookie
+  ids and parsed device/browser/os. No IP, raw UA is not stored.
+- `GET /api/admin/statistics?days=7|14|30` — legacy range summary,
+  retained for compatibility; the admin UI uses analytics/overview.
 - `PUT /api/admin/settings` also accepts `publishing.executor`
   (executor pin). `GET /api/admin/system` adds mail status, MCP key
   counts, executor, unread notifications (booleans/counts only).
