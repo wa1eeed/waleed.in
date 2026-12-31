@@ -901,3 +901,64 @@ body.chat-open{overflow:hidden}
   html[dir="ltr"] .nav .menu-btn{grid-column:1;justify-self:start}
   html[dir="ltr"] .nav .brand{grid-column:2;justify-self:end}
 }
+
+/* Simulation contrast (2026-12-31): every text element in every
+   simulation state carries an explicit colour at >= 4.5:1 against its
+   own card background. State is shown by colour/weight/border, never
+   by fading text with opacity. Light card #FCFAF5, dark card #0D1428. */
+.sim{color:#0A0F1E}
+.sim-dark{color:#F6F4EF}
+.sim .sim-head,.sim .sim-row .id,.sim .sim-foot .big,.sim .flow-amount .big{color:#0A0F1E}
+.sim-dark .sim-head,.sim-dark .sim-row .id,.sim-dark .sim-foot .big,.sim-dark .flow-amount .big{color:#F6F4EF}
+.sim-row .sub,.sim-foot .lbl,.flow-amount .lbl,.hash-line{opacity:1;color:#39415A}
+.sim-dark .sim-row .sub,.sim-dark .sim-foot .lbl,.sim-dark .flow-amount .lbl,.sim-dark .hash-line{color:#C3C9D8}
+.sim-live{color:#04402F}
+.sim-dark .sim-live{color:#34D399}
+.chip{background:#E9E6DD;color:#2B3247}
+.sim-dark .chip{background:#1C2745;color:#D6DBE8}
+.chip.done{background:#D9EFE6;color:#04402F}
+.sim-dark .chip.done{background:#123528;color:#34D399}
+.chip.now{background:var(--emerald-lux);color:#fff}
+.sim-dark .chip.now{background:#34D399;color:#052E22}
+.check{opacity:1;color:#39415A}
+.check.on{color:#0A0F1E;font-weight:650}
+.sim-dark .check{color:#C3C9D8}
+.sim-dark .check.on{color:#F6F4EF}
+.check .ms{opacity:1;color:#39415A}
+.sim-dark .check .ms{color:#C3C9D8}
+.check .tick{border-color:#5B6478}
+.sim-dark .check .tick{border-color:#8B94AB}
+.step{background:#E9E6DD;color:#2B3247}
+.step.done{background:#D9EFE6;color:#04402F}
+.step.on{background:#0A0F1E;color:#F6F4EF}
+.sim-dark .step{background:#1C2745;color:#D6DBE8}
+.sim-dark .step.done{background:#123528;color:#34D399}
+.sim-dark .step.on{background:#F6F4EF;color:#0A0F1E}
+.board h4{opacity:1;color:#39415A}
+.sim-dark .board h4{color:#C3C9D8}
+.task{background:#fff;color:#0A0F1E}
+.task .t{color:#0A0F1E}
+.task .a{opacity:1;color:#39415A}
+.task.done{opacity:1}
+.task.done .t{color:#39415A}
+.sim-dark .task{background:#16203C;color:#F6F4EF;border-color:rgba(246,244,239,.16)}
+.sim-dark .task .t{color:#F6F4EF}
+.sim-dark .task .a{color:#C3C9D8}
+.sim-dark .task.done .t{color:#C3C9D8}
+.mini{background:#fff;color:#0A0F1E}
+.mini h4{color:#0A0F1E}
+.mini p{opacity:1;color:#39415A}
+.sim-dark .mini{background:#111B36;color:#F6F4EF}
+.sim-dark .mini h4{color:#F6F4EF}
+.sim-dark .mini p{color:#C3C9D8}
+.sim-tag{color:#39415A}
+.dark .sim-tag,.agent .sim-tag,.t-dark .sim-tag{color:#C3C9D8}
+.t-accent .sim-tag{color:#E4F2EA}
+.check .tick{color:#39415A}
+.sim-dark .check .tick{color:#C3C9D8}
+.check.on .tick{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.check .sub{color:#39415A}
+.sim-dark .check .sub{color:#C3C9D8}
+.sim-dark .check.on .sub{color:#D6DBE8}
+.sim-ok{color:#04402F}
+.sim-dark .sim-ok{color:#34D399}

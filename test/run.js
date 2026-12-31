@@ -53,9 +53,9 @@ async function main() {
   check('home: partnership doors', home.includes('data-door="venture"') && home.includes('data-door="media"'));
   check('home JSON-LD Person without jobTitle', home.includes('"@type":"Person"') && !home.includes('jobTitle'));
   check('hreflang + x-default English', home.includes('hreflang="ar"') && home.includes('hreflang="x-default" href="https://waleed.in/en/"'));
-  check('hero hybrid approved copy en', home.includes('Turning complex operations into') && home.includes('systems that run themselves') && home.includes('Areas of expertise spanning digital platforms, trust, payments and open banking and operations automation, and preparing establishments to accept agents as customers in the agentic economy.') && home.includes('Introduce an opportunity') && home.includes('Explore areas of expertise'));
+  check('hero hybrid approved copy en', home.includes('Turning complex operations into') && home.includes('systems that run themselves') && home.includes('Digital platforms, trust, payments and open banking, operations automation, and preparing establishments to deal with customer agents.') && home.includes('Introduce an opportunity') && home.includes('Explore areas of expertise'));
   check('hero not narrowed to banking/payments/verification', !/identity checks, payments/.test(home.split('id="statement"')[0]));
-  check('hero hybrid approved copy ar', bodies['/ar/'].includes('أنظمة تعمل بنفسها') && bodies['/ar/'].includes('مجالات خبرة تشمل المنصات الرقمية والثقة والمدفوعات والمصرفية المفتوحة وأتمتة العمليات، وتجهيز المنشآت لقبول الوكلاء عملاء في اقتصاد الوكلاء.') && bodies['/ar/'].includes('التعريف بفرصة') && bodies['/ar/'].includes('استعرض مجالات الخبرة'));
+  check('hero hybrid approved copy ar', bodies['/ar/'].includes('أنظمة تعمل بنفسها') && bodies['/ar/'].includes('منصات رقمية وثقة ومدفوعات ومصرفية مفتوحة وأتمتة عمليات، وتجهيز المنشآت لاستقبال وكلاء العملاء.') && bodies['/ar/'].includes('عرف بفرصة') && bodies['/ar/'].includes('استعرض مجالات الخبرة'));
   check('formal CTA wording, no casual remnants', !/Work with me|See what I build|Partner with me|Talk to me|اعمل معي|شاهد ماذا أبني|شاركني البناء/.test(home + bodies['/ar/'] + bodies['/en/partner/'] + bodies['/ar/partner/']));
   check('NX card uses official white logo, not text word', home.includes('/img/nx-logo-white.png') && bodies['/en/projects/'].includes('/img/nx-logo-white.png'));
   check('hero hierarchy: name refined, headline is h1', home.includes('class="hero-name" id="heroName">Waleed Al Harbi</p>') && home.includes('<h1 class="hero-headline" id="heroSub">Turning complex operations into') && bodies['/ar/'].includes('class="hero-name" id="heroName">وليد الحربي</p>'));
@@ -72,17 +72,17 @@ async function main() {
     siteCss.includes('html[dir="ltr"] .nav .menu-btn{grid-column:1') &&
     siteCss.includes('.nav .brand-text{display:none!important}') &&
     siteCss.includes('.hero .eyebrow{color:#04402F;font-weight:750}'));
-  check('pull copy strategy en', home.includes('Strategic opportunities') && home.includes('considered selectively') && !home.includes('Start a partnership') && !home.includes('Discuss a partnership'));
-  check('pull copy strategy ar + expertise rename', bodies['/ar/'].includes('فرص استراتيجية') && bodies['/ar/'].includes('مجالات الخبرة') && bodies['/ar/'].includes('التعريف بفرصة') && !bodies['/ar/'].includes('ناقش فرصة شراكة') && !bodies['/ar/'].includes('ابدأ شراكة'));
+  check('pull copy strategy en', home.includes('Waleed considers') && home.includes('a small number of opportunities') && !home.includes('considered selectively') && !home.includes('Start a partnership') && !home.includes('Discuss a partnership'));
+  check('pull copy strategy ar + expertise rename', bodies['/ar/'].includes('يدرس وليد') && bodies['/ar/'].includes('عددا محدودا من الفرص') && bodies['/ar/'].includes('مجالات الخبرة') && bodies['/ar/'].includes('عرف بفرصة') && !bodies['/ar/'].includes('تدرس بانتقائية') && !bodies['/ar/'].includes('ناقش فرصة شراكة') && !bodies['/ar/'].includes('ابدأ شراكة'));
   const allPublic = Object.values(bodies).join('\n');
   check('AI operations automation naming en/ar', allPublic.includes('AI Operations Automation') && allPublic.includes('أتمتة العمليات بالذكاء الاصطناعي') && !/Agentic AI Operations|عمليات الذكاء الوكلائي|الذكاء الاصطناعي الوكيلي/.test(allPublic));
   check('llms.txt never human-visible on public pages', !allPublic.includes('llms.txt'));
   check('no site-works-the-same-way automation claim', !/وهذا الموقع يعمل بنفس الطريقة|النشر يتم عبر خطوات آلية|هذا الموقع مثال عملي|This site works that way too|publishing runs through an automated pipeline|working example/i.test(allPublic) &&
-    bodies['/ar/capabilities/agentic/'].includes('تشمل خبرة وليد الحربي تصميم أتمتة العمليات') &&
-    bodies['/en/capabilities/agentic/'].includes('expertise includes designing AI operations automation'));
+    bodies['/ar/capabilities/agentic/'].includes('يوظف وليد وكلاء الذكاء الاصطناعي داخل التشغيل الفعلي') &&
+    bodies['/en/capabilities/agentic/'].includes('Waleed sets AI agents to work inside real operations'));
   check('five areas + KYA present en/ar', allPublic.includes('Agentic Economy and Agent-Ready') &&
     allPublic.includes('اقتصاد الوكلاء والجاهزية لهم') && allPublic.includes('KYA') &&
-    bodies['/en/capabilities/agent-ready/'].includes('agent identity, its owner') &&
+    bodies['/en/capabilities/agent-ready/'].includes('who owns it') &&
     bodies['/ar/capabilities/agent-ready/'].includes('هوية الوكيل ومالكه'));
   check('agent-ready simulation labelled illustrative', bodies['/en/capabilities/agent-ready/'].includes('Illustrative simulation') &&
     bodies['/ar/capabilities/agent-ready/'].includes('محاكاة توضيحية'));
@@ -95,31 +95,43 @@ async function main() {
   check('sectors as context, ten named', home.includes('Sector depth') && home.includes('HealthTech') &&
     home.includes('Blockchain and digital assets') && bodies['/ar/'].includes('التقنية الصحية'));
   check('expertise fields, no service catalogue names', home.includes('بناء المنصات الرقمية') === false &&
-    bodies['/ar/'].includes('بناء المنصات الرقمية') && bodies['/ar/'].includes('جاهزية اقتصاد الوكلاء') &&
+    bodies['/ar/'].includes('بناء المنصات الرقمية') && bodies['/ar/'].includes('الجاهزية لوكلاء العملاء') &&
     !/NX Build|NX Automate|NX Connect|NX Upgrade|NX Scale/.test(allPublic));
   check('payments and open banking naming, no money-movement remnants', allPublic.includes('Payments and Open Banking') &&
     allPublic.includes('المدفوعات والمصرفية المفتوحة') && !/Money Movement|money movement|حركة المال|حركة الأموال/.test(allPublic));
-  check('regulated procedure simulation end-to-end, no narrow examples', bodies['/ar/'].includes('إجراء تقليدي يتحول إلى نظام') &&
+  check('regulated procedure simulation end-to-end, no narrow examples', bodies['/ar/'].includes('إجراء قديم يعمل كنظام') &&
     bodies['/ar/'].includes('الدفع أو حجز المبلغ') && bodies['/ar/'].includes('سجل التدقيق') &&
     !/نقل ملكية سيارة|عقد عقاري|Car ownership transfer|Property contract/.test(allPublic));
   check('sector groups narration ar/en', bodies['/ar/'].includes('عشرة قطاعات،') && bodies['/ar/'].includes('الأنظمة والتشغيل') &&
     bodies['/ar/'].includes('الثقة والمال') && home.includes('Ten sectors,') && home.includes('Systems and operations'));
   check('live projects heading one line', bodies['/ar/'].includes('المشاريع الحية.') && home.includes('Live projects.'));
   check('project cards show real capabilities', bodies['/ar/'].includes('تقسيم المدفوعات') && bodies['/ar/'].includes('وكلاء MCP') &&
-    bodies['/ar/'].includes('واجهة المنشأة المؤتمتة') && bodies['/ar/'].includes('تقاطع مكتشف') &&
+    bodies['/ar/'].includes('واجهة المنشأة المؤتمتة') && bodies['/ar/'].includes('صلة ملاحظة') &&
     bodies['/ar/'].includes('آيبان مشترك') && !/موقع ذكي|طلبات جديدة.*23|منتجات واشتراكات.*واجهة العميل حية/.test(allPublic));
   check('three visitor paths home ar/en', bodies['/ar/'].includes('ثلاثة زوار،') && bodies['/ar/'].includes('شركة تدرس مهمة قيادية') &&
     bodies['/ar/'].includes('جهة تدعو إلى حضور معرفي وتدريب') && home.includes('Three visitors,') && home.includes('An organisation inviting knowledge and training'));
   check('collaboration page: three classifications, no service door', bodies['/ar/partner/'].includes('التعاون والفرص | وليد الحربي') &&
     bodies['/ar/partner/'].includes('مهام قيادية عليا') && bodies['/ar/partner/'].includes('شراكات وتعاون تجاري') &&
-    bodies['/ar/partner/'].includes('حضور معرفي وتدريب') && bodies['/ar/partner/'].includes('محاضرات وورش عمل وبرامج تدريبية') &&
+    bodies['/ar/partner/'].includes('حضور معرفي وتدريب') && bodies['/ar/partner/'].includes('محاضرات وورش وبرامج تدريبية') &&
     home.includes('Collaboration &amp; Opportunities') && bodies['/en/partner/'].includes('Collaboration and Opportunities | Waleed Al Harbi') &&
     !/طلب خدمة عبر NX|Service request through NX|حضور إعلامي ومتحدث|Media presence and speaking|intent=service/.test(allPublic));
-  check('capability depth complete, no CV framing', bodies['/ar/'].includes('عمق القدرات، بلا اختصار') &&
+  check('capability depth complete, no CV framing', bodies['/ar/'].includes('القدرات كاملة، دون اختصار') &&
     bodies['/ar/'].includes('عمليات التأمين والمطالبات') && bodies['/ar/'].includes('حوكمة التشغيل وأطر مؤشرات الأداء') &&
-    home.includes('Capability depth, in full') && home.includes('Insurance operations and claims') &&
+    home.includes('The full range of capability') && home.includes('Insurance operations and claims') &&
     !/MEDGULF|Al Rajhi|CARZ|CARVO|Total Loss Manager|Chief Executive/.test(allPublic));
   check('no awkward commitment phrasing in chat copy', !/يؤكده وليد بنفسه|يؤكدها وليد بنفسه|confirms anything binding himself/.test(allPublic));
+  check('human copy: quoted machine phrasing retired everywhere public',
+    !/يذهب لإنسان|يذهب إلى إنسان|داخل قواعد وضعها إنسان|هذا التقسيم هو تصميم التشغيل|مالك الوكيل|نطاق إذن|اعتماد إنسان|بوابة اعتماد|تدرس بانتقائية|considered selectively|permission scope|accept agents as customers|قبول الوكلاء عملاء|يتلقى مراجعة شخصية|تتلقى مراجعة شخصية/.test(allPublic) &&
+    bodies['/ar/capabilities/agentic/'].includes('يعمل الوكيل ضمن حدود توضع قبل أن يبدأ') &&
+    bodies['/en/capabilities/agentic/'].includes('An agent works inside limits set before it starts'));
+  check('simulation contrast: explicit colours, no faded text states',
+    siteCss.includes('.board h4{opacity:1;color:#39415A}') &&
+    siteCss.includes('.task .a{opacity:1;color:#39415A}') &&
+    siteCss.includes('.task.done{opacity:1}') &&
+    siteCss.includes('.check{opacity:1;color:#39415A}') &&
+    siteCss.includes('.sim-dark .sim-live{color:#34D399}') &&
+    siteCss.includes('.sim-dark .task{background:#16203C;color:#F6F4EF') &&
+    siteCss.includes('.t-accent .sim-tag{color:#E4F2EA}'));
   check('favicon + og photo assets in head', home.includes('/favicon.ico') && home.includes('favicon-180.png') && home.includes('site.webmanifest') && home.includes('/img/og-en.jpg') && bodies['/ar/'].includes('/img/og-ar.jpg'));
   check('seo meta complete en/ar', home.includes('rel="canonical"') && home.includes('hreflang="x-default"') && home.includes('name="robots"') && home.includes('og:image:width') && home.includes('"@type":"Person"') && bodies['/ar/'].includes('مجالات الخبرة'));
   check('arabic home RTL', bodies['/ar/'].includes('dir="rtl"') && bodies['/ar/'].includes('وليد الحربي'));
@@ -154,6 +166,9 @@ async function main() {
   check('llms capabilities + contact', llms.text.includes('NX Trust') && llms.text.includes('KYA') && llms.text.includes('w@waleed.in') && !/venture builder/i.test(llms.text));
   const resume = JSON.parse((await get('/resume.json')).text);
   check('resume.json capability profile, no work history', JSON.stringify(resume).includes('capabilit') && !resume.work);
+  const llmsFull = await get('/llms-full.txt');
+  check('human copy: retired phrasing absent from llms + resume',
+    !/يذهب لإنسان|نطاق إذن|considered selectively|permission scope|accept agents as customers|agentic-economy readiness/.test(llms.text + llmsFull.text + JSON.stringify(resume)));
   const vcf = await get('/waleed-al-harbi.vcf');
   check('vCard expert title, phone present', vcf.text.includes('FN:Waleed Al Harbi') &&
     vcf.text.includes('TEL;TYPE=CELL:+966570009449') && !/Director|CTO/.test(vcf.text));
@@ -180,6 +195,9 @@ async function main() {
   check('agent KYA answer en', a4.status === 200 && /KYA/.test(a4.json.answer) && /owner/.test(a4.json.answer));
   const a5 = await post('/api/agent', { message: 'ما التحقق من الوكيل وكيف تقبل المنشأة الوكلاء عملاء؟', lang: 'ar' });
   check('agent KYA answer ar', a5.status === 200 && /KYA/.test(a5.json.answer) && /الوكيل/.test(a5.json.answer));
+  const a6 = await post('/api/agent', { message: 'هل يتصرف الوكلاء دون اعتماد؟', lang: 'ar' });
+  check('human copy: agent answer free of retired phrasing',
+    !/يذهب لإنسان|نطاق إذن|اعتماد إنسان/.test(a5.json.answer + a6.json.answer));
 
   console.log('Fit checker');
   const fit = await post('/api/fit', { text: 'We need a partner to launch embedded insurance and open banking payments with KYC compliance in Saudi Arabia.', lang: 'en' });
@@ -190,6 +208,8 @@ async function main() {
   const rpc = (p, method, params, headers) => post(p, { jsonrpc: '2.0', id: 1, method, params }, headers);
   const tools = await rpc('/mcp/public', 'tools/list', {});
   check('public tools/list', JSON.stringify(tools.json).includes('get_capabilities') && JSON.stringify(tools.json).includes('submit_request'));
+  check('human copy: MCP descriptions free of retired phrasing',
+    !/considered selectively|permission scope|accept agents as customers|agentic-economy readiness/.test(JSON.stringify(tools.json)));
   const caps = await rpc('/mcp/public', 'tools/call', { name: 'get_capabilities', arguments: {} });
   check('public get_capabilities clean', caps.status === 200 && !FORBIDDEN.test(JSON.stringify(caps.json)));
   check('public get_capabilities five areas + KYA + sectors', JSON.stringify(caps.json).includes('agent-ready') &&
@@ -257,6 +277,34 @@ async function main() {
   check('schedule', (await apost(`/social/${inReview.id}/schedule`)).json.status === 'scheduled');
   const sim = await apost(`/social/${inReview.id}/publish-simulated`);
   check('publish simulated labelled', sim.json.status === 'published_simulated' && sim.json.simulated === true);
+  /* NX parity workflow: request detail end to end (isolated) */
+  const detail0 = await aget('/requests/' + reqs.json.find(r => r.ref === good.json.ref).id);
+  check('request detail: events + otherRequests + canEmail', Array.isArray(detail0.json.events) &&
+    detail0.json.events.some(e => e.kind === 'created') && Array.isArray(detail0.json.otherRequests) &&
+    typeof detail0.json.canEmail === 'boolean');
+  const rid = detail0.json.id;
+  await aput('/requests/' + rid, { status: 'reviewing', statusNote: 'TEST reason' });
+  await apost('/requests/' + rid + '/notes', { body: 'TEST internal note' });
+  await aput('/requests/' + rid, { followUpAt: new Date(Date.now() + 864e5).toISOString(), followUpNote: 'TEST follow up' });
+  await aput('/settings/mail', { customerFrom: 'Waleed <w@waleed.in>', from: 'Waleed <w@waleed.in>' });
+  const mailOut = await apost('/requests/' + rid + '/email', { body: 'TEST reply body' });
+  check('request email out via stub + thread', mailOut.status === 201 && mailOut.json.message.direction === 'out');
+  const detail1 = await aget('/requests/' + rid);
+  check('request timeline records status/note/follow-up/email',
+    ['status', 'note', 'follow_up', 'email-out'].every(k => detail1.json.events.some(e => e.kind === k)) &&
+    detail1.json.notes.some(n => n.body.includes('TEST internal')));
+  await apost('/requests/' + rid + '/delete');
+  check('deleted request leaves list, enters deleted view',
+    !(await aget('/requests')).json.some(r => r.id === rid) &&
+    (await aget('/requests?deleted=1')).json.some(r => r.id === rid));
+  await apost('/requests/' + rid + '/restore');
+  check('restored request returns to list', (await aget('/requests')).json.some(r => r.id === rid));
+  /* NX parity workflow: social cancel + readonly published */
+  const socNew = await apost('/social', { channel: 'x', status: 'review', text: 'TEST cancel me',
+    scheduledAt: new Date(Date.now() + 36e5).toISOString(), variants: { x: '', linkedin: '', instagram: '' } });
+  check('social cancel from review', (await apost(`/social/${socNew.json.id}/cancel`)).json.status === 'cancelled');
+  check('cancelled post readonly', (await aput('/social/' + socNew.json.id, { text: 'edit' })).status === 400);
+  check('published post readonly', (await aput('/social/' + inReview.id, { text: 'edit' })).status === 400);
   const stats = await aget('/statistics');
   check('statistics demo marked + counts match', stats.json.demo === true && stats.json.requestsTotal === (await aget('/requests')).json.length);
   const settings = await aget('/settings');

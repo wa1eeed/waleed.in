@@ -86,3 +86,9 @@ knowledge and MCP door descriptions follow the three classifications
 (leadership mandates; business partnerships and collaboration;
 knowledge presence and training) under «التعاون والفرص» /
 "Collaboration and Opportunities", with no service-request door.
+
+Copy note (2026-12-31): titles, descriptions, answer summaries,
+FAQ schema, llms/llms-full, resume.json and MCP descriptions carry
+the human-copy sweep wording from the same content source, so search
+and answer engines quote the same plain sentences people read.
+Retired machine phrasing is test-guarded across all of them.

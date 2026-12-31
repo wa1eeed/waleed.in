@@ -807,7 +807,11 @@
         phone: (fd.get('phone') || '').toString().trim(),
         message: (fd.get('message') || '').toString().trim(),
         lang: lang,
-        website: (fd.get('website') || '').toString()
+        website: (fd.get('website') || '').toString(),
+        utm: Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_term','utm_content']
+          .map(k => [k, new URLSearchParams(location.search).get(k) || '']).filter(([, v]) => v)),
+        referrerHost: document.referrer ? new URL(document.referrer).hostname : '',
+        pagePath: location.pathname
       };
       if (!payload.name || !payload.email || payload.message.length < 10) {
         setStatus(contactStatus, 'err', contactBox.getAttribute('data-error'));

@@ -1,5 +1,72 @@
 # Changelog
 
+## Admin parity audit vs NX Admin Hub — 2026-12-31
+
+- Request detail rebuilt to NX `viewRequest` layout and workflow:
+  hero card (initials avatar, ref, name, organisation, status badge,
+  type, source/language/time with relative age, owner, phone/WhatsApp/
+  email pills), unread-reply alert with seen marking, main/side
+  columns, customer message card, conversation bubbles (in/out,
+  fresh highlight, failed state, delivery status), compose with
+  to-line and optional subject and honest guidance when Resend is
+  not configured, request timeline (created/status with reason/note/
+  email in-out/follow-up/delete/restore recorded server-side),
+  status card with change reason, internal-note card, follow-up
+  date card, source/campaign card (UTM and referrer captured from
+  the contact form), other requests from the same email/phone, and
+  soft delete with a المحذوفات view and restore. Deleted requests
+  leave lists and statistics.
+- Social scheduling parity: plan rows gain delete (NX edit + delete),
+  post dialog is read-only outside review/approved/scheduled/
+  drafting, إلغاء المنشور cancel action with confirm (server
+  enforced), cancelled posts leave the schedule, published/cancelled
+  posts refuse edits server-side, send-time label and scheduled-edit
+  note match NX wording.
+- Every other admin page audited against NX/Orbit (overview,
+  calendar, blog, media, analytics, statistics, notifications, AI
+  and connections, settings): no further workflow gaps within
+  personal-site scope. Deliberately off, named in docs/ADMIN.md:
+  customers/leads/CRM, finance, affiliates/referrals, landing
+  pages, forms, tracking links/campaigns, verification center,
+  commands, health, audit log, users/roles, pricing, storage,
+  integrations/pixels, social التعليمات/السجل executor guides and
+  run log (no content generation here; approved scheduled items
+  publish through the executor), assignee team workflow, visit
+  tracking and affiliate attribution on requests.
+- Workflow tests exercise request detail and social cancel/
+  read-only end to end in isolation. Documentation updated in the
+  same batch.
+
+## Human-copy sweep and simulation contrast — 2026-12-31
+
+- Waleed judged the public phrasing machine-written (example: «يذهب
+  لإنسان»). All public Arabic and English copy was rewritten to read
+  aloud like a person wrote it: home, expertise and detail pages,
+  sectors, projects, blog labels and seed drafts, collaboration,
+  agent answers, FAQ, contact, footer, metadata, llms/llms-full,
+  resume.json, vCard note and MCP descriptions. Concrete verbs,
+  varied sentence length, minimal tanween, no em dashes, no
+  rule-of-three stacks, no translated abstractions («نطاق إذن» became
+  «حدود الإذن», «تدرس بانتقائية» became «يدرس وليد عددا محدودا من
+  الفرص», "considered selectively" became "Waleed considers a small
+  number of opportunities"). Facts and claim boundaries unchanged:
+  KYC/KYB through official channels and licensed providers as each
+  sector requires, KYA as the agent identity/owner/authority layer,
+  no CV, employers or job titles, no service door, no seeking tone.
+- Persisted demo seeds and exact legacy settings strings migrate to
+  the new copy on boot; Waleed's own edits and published articles
+  are never touched. Regression tests guard the quoted phrase and
+  the retired phrasing across pages, llms, resume, agent answers
+  and MCP descriptions.
+- Simulation contrast fixed site-wide: illustrative cards had pale
+  text (board headings, queued/done tasks, check rows, dark-card
+  live label). Every simulation text element in every state now
+  carries an explicit colour at 4.5:1 or better against its own
+  card, light and dark; state is shown by colour, weight and
+  border, never by fading text. Asset version bumped so browsers
+  fetch the new stylesheet.
+- Documentation, llms and SEO/AEO/GEO updated in the same batch.
+
 ## Collaboration and Opportunities restructure — 2026-12-31
 
 - Page renamed «التعاون والفرص» / "Collaboration and Opportunities"

@@ -1,5 +1,5 @@
 'use strict';
-/* waleed.in — expert / venture-builder platform (Concept G2).
+/* waleed.in: expert platform (Concept G2).
    English default, Arabic mirror. No public employment history, employers,
    or job titles anywhere in routes, files, agent answers, or MCP tools.
    Blog/social automation stops at Waleed's approval gate; the
@@ -30,7 +30,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 if (!ADMIN_PASSWORD || !SESSION_SECRET) { console.error('ADMIN_PASSWORD and SESSION_SECRET must be set via environment variables'); process.exit(1); }
 const PUBLIC = path.join(__dirname, 'public');
-const EXPERT_TITLE = 'Expert in platforms, trust, payments and open banking and the agentic economy';
+const EXPERT_TITLE = 'Expert in platforms, trust, payments, open banking and customer agents';
 const QR_TITLE = 'Expert - Platforms and Trust';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -99,7 +99,7 @@ function vCard(full = true) {
     `EMAIL;TYPE=WORK:${p.email}`,
     `URL:${SITE_URL}`];
   if (full) lines.push(`ADR;TYPE=WORK:;;${String(p.cityEn || 'Riyadh').split(',')[0]};;;Saudi Arabia`,
-    'NOTE:Areas of expertise: trust and compliance (KYC, KYB, KYA), payments and open banking, regulated-sector platforms, AI operations automation, and agentic-economy readiness across ten sectors.');
+    'NOTE:Areas of expertise: trust and compliance (KYC, KYB, KYA), payments and open banking, platforms for regulated sectors, operations automation, and preparing establishments for customer agents, across ten sectors.');
   lines.push('END:VCARD');
   return lines.join('\r\n') + '\r\n';
 }
@@ -158,7 +158,7 @@ Waleed Al Harbi, ${EXPERT_TITLE}. Based in Riyadh, Saudi Arabia.
 Contact: w@waleed.in
 
 /* SITE */
-Built with HTML5, CSS and JavaScript. English first, with an Arabic version of every page.
+Built with HTML5, CSS and JavaScript. English first, and every page has an Arabic version.
 Agent access: ${SITE_URL}/mcp/public
 `;
 function llms(full) {
@@ -176,7 +176,7 @@ This file is a plain summary for AI search engines and agents. The site itself h
 ## Key facts
 - Name: Waleed Al Harbi (وليد الحربي)
 - Expertise: ${EXPERT_TITLE}
-- Based in: Riyadh, Saudi Arabia. Works across Saudi Arabia and the Gulf, and considers select opportunities introduced through this site
+- Based in: Riyadh, Saudi Arabia. Works across Saudi Arabia and the Gulf. Opportunities come in through this site, and he looks at a small number at a time
 - Languages: Arabic (native), English (fluent)
 - Contact: ${p.email}. You can also use the classified contact form at ${SITE_URL}/en/contact/
 
@@ -186,10 +186,10 @@ ${caps.map(c => `- ${c.name.en}: ${c.tagline.en.replace(/\.$/, '')}. ${SITE_URL}
 ## Fields of expertise
 ${agent.expertiseFields().map(f => `- ${f.en}`).join('\n')}
 
-## Capability depth (themes of practice, in full)
+## Capabilities in full
 ${agent.capabilityThemes().map(f => `- ${f.en}`).join('\n')}
 
-## Sector depth (context, not offers)
+## Sectors he has worked in (context, not offers)
 ${agent.sectors().map(x => `- ${x.name.en}: ${x.note.en}`).join('\n')}
 
 ## Projects
@@ -231,14 +231,14 @@ ${published.length
     : '- Nothing published yet. Drafts wait for Waleed to approve them before they go out.'}
 
 ## Agent layer
-People read this site. AI search engines index it. Agents can also call it directly through
-the public MCP tools at ${SITE_URL}/mcp/public. Those tools cover his areas of expertise, projects,
-published articles and the opportunities he considers. A request can be sent through them, but only after
-the visitor sees a summary and confirms it.
+People read this site and AI search engines index it. Agents can call it directly through
+the public MCP tools at ${SITE_URL}/mcp/public: his areas of expertise, projects, published
+articles and the opportunities he looks at. A request can be sent through those tools, but
+only after the visitor has seen a summary of it and confirmed it.
 
-The agent answers questions and helps sort out whether there is a fit. It does not commit
-Waleed Al Harbi to a salary, a price, acceptance or availability. If you want a summary
-written for a specific opportunity, introduce it through the site or ask the agent.
+The agent answers questions and helps a visitor judge whether there is a fit. It does not
+commit Waleed Al Harbi to a salary, a price, acceptance or availability. To have a specific
+opportunity looked at, introduce it through the site or ask the agent.
 `;
 }
 /* Structured capability profile — deliberately NOT an employment history:
@@ -288,15 +288,24 @@ const contactHits = new Map();
 function validateContact(b, ip) {
   const errors = [];
   if (b.website) errors.push('spam'); // honeypot
-  if (!INTENTS.includes(mapIntent(b.intent))) errors.push('اختر مسارًا صحيحًا / Choose a valid path.');
+  if (!INTENTS.includes(mapIntent(b.intent))) errors.push('اختر نوعا صحيحا / Choose a valid type.');
   if (!b.name || String(b.name).trim().length < 2) errors.push('الاسم مطلوب / Name is required.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email || '')) errors.push('بريد صحيح مطلوب / A valid email is required.');
-  if (!b.message || String(b.message).trim().length < 10) errors.push('الرسالة قصيرة جدًا / Message is too short.');
+  if (!b.message || String(b.message).trim().length < 10) errors.push('الرسالة قصيرة جدا / Message is too short.');
   const now = Date.now();
   const hits = (contactHits.get(ip) || []).filter(t => now - t < 60000);
   if (hits.length >= 5) errors.push('محاولات كثيرة، انتظر دقيقة / Too many attempts, wait a minute.');
   hits.push(now); contactHits.set(ip, hits);
   return errors;
+}
+/* NX request-detail parity: every request carries an event timeline
+   (سجل الطلب) exactly like NX viewRequest: created, status, note,
+   email out/in, follow-up, delete/restore. */
+function reqEvent(item, kind, body, data) {
+  item.events = item.events || [];
+  item.events.push({ kind, body: body || '', data: data || null,
+    actor: kind === 'created' || kind === 'email-in' ? 'system' : 'وليد',
+    at: new Date().toISOString() });
 }
 /* Shared by the contact form and the public MCP submit_request tool. */
 function createRequest(body, ip, source = 'contact-form') {
@@ -309,7 +318,14 @@ function createRequest(body, ip, source = 'contact-form') {
     name: String(body.name).trim(), org: String(body.org || '').trim(),
     email: String(body.email).trim(), phone: String(body.phone || '').trim(),
     message: String(body.message).trim(), lang: body.lang === 'ar' ? 'ar' : 'en',
-    status: 'new', notes: [], messages: [], demo: false, source, createdAt: new Date().toISOString() };
+    status: 'new', notes: [], messages: [], events: [], demo: false, source,
+    utm: (() => { const u = {}; if (body.utm && typeof body.utm === 'object')
+      for (const k of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'])
+        if (body.utm[k]) u[k] = String(body.utm[k]).slice(0, 120); return u; })(),
+    referrerHost: String(body.referrerHost || '').slice(0, 120),
+    pagePath: String(body.pagePath || '').slice(0, 200),
+    createdAt: new Date().toISOString() };
+  reqEvent(item, 'created');
   if (body.intent !== item.intent) item.originalIntent = body.intent;
   d.requests.unshift(item);
   notify(d, { type: 'request.new', title: 'طلب جديد ' + ref,
@@ -345,9 +361,9 @@ function articlePublishGate(a) {
   if (a.status === 'published' || a.status === 'scheduled') {
     if (!a.seoTitle) errors.push('بوابة النشر: عنوان SEO مطلوب.');
     if (!a.seoDescription) errors.push('بوابة النشر: وصف SEO مطلوب.');
-    if (!a.answerSummary) errors.push('بوابة النشر: ملخص الإجابة أولًا (AEO) مطلوب.');
+    if (!a.answerSummary) errors.push('شرط النشر: ملخص الإجابة أولا (AEO) مطلوب.');
     if (!Array.isArray(a.faq) || a.faq.length < 2) errors.push('بوابة النشر: سؤالان شائعان على الأقل.');
-    if (!a.body || a.body.trim().length < 200) errors.push('بوابة النشر: نص المقال قصير جدًا.');
+    if (!a.body || a.body.trim().length < 200) errors.push('شرط النشر: نص المقال قصير جدا.');
   }
   return errors;
 }
@@ -523,7 +539,7 @@ async function adminApi(req, res, url) {
         handle: (st.social || {})[k] || '', connected: !!((st.connections || {})[k] || {}).connected })),
       counts: { articles: d.articles.length, published: d.articles.filter(a => a.status === 'published').length,
         socialReview: d.social.filter(x => x.status === 'review').length,
-        requestsNew: d.requests.filter(r => r.status === 'new').length,
+        requestsNew: d.requests.filter(r => r.status === 'new' && !r.deletedAt).length,
         pageEvents: (d.pageEvents || []).length }
     });
   }
@@ -577,7 +593,7 @@ async function adminApi(req, res, url) {
       }).sort((a, b) => b.visits - a.visits).slice(0, 20)
     };
     const countBy = (list) => list.reduce((m, x) => (m[x.status] = (m[x.status] || 0) + 1, m), {});
-    return sendJson(res, 200, { ...d.statsDemo, requestsTotal: d.requests.length, requestsByIntent: byIntent,
+    return sendJson(res, 200, { ...d.statsDemo, requestsTotal: d.requests.filter(r => !r.deletedAt).length, requestsByIntent: byIntent,
       real: { rangeDays: days, pageViews: recent.length, pageViews30d: recent.length,
         pageViewsTotal: events.length,
         topPages: Object.entries(pageCount).map(([path, views]) => ({ path, views })).sort((a, b) => b.views - a.views).slice(0, 10),
@@ -636,6 +652,7 @@ async function adminApi(req, res, url) {
     let out = list.slice();
     if (resource === 'requests') {
       const status = url.searchParams.get('status'), intent = url.searchParams.get('intent'), q = (url.searchParams.get('q') || '').toLowerCase();
+      out = url.searchParams.get('deleted') === '1' ? out.filter(r => r.deletedAt) : out.filter(r => !r.deletedAt);
       if (status) out = out.filter(r => r.status === status);
       if (intent) out = out.filter(r => mapIntent(r.intent) === mapIntent(intent));
       if (q) out = out.filter(r => [r.name, r.org, r.message, r.email, r.ref].join(' ').toLowerCase().includes(q));
@@ -645,7 +662,16 @@ async function adminApi(req, res, url) {
   }
   if (req.method === 'GET' && idPart) {
     const item = list.find(x => x.id === idPart);
-    return item ? sendJson(res, 200, item) : sendJson(res, 404, { error: 'غير موجود' });
+    if (!item) return sendJson(res, 404, { error: 'غير موجود' });
+    if (resource === 'requests') {
+      const m = mail.mailSettings(d);
+      const otherRequests = d.requests.filter(r => r.id !== item.id && !r.deletedAt &&
+        ((item.email && r.email === item.email) || (item.phone && r.phone === item.phone)))
+        .map(r => ({ id: r.id, ref: r.ref, intent: r.intent, status: r.status, createdAt: r.createdAt }));
+      return sendJson(res, 200, { ...item, otherRequests,
+        canEmail: !!(m.apiKeyEnc && (m.customerFrom || m.from)) || process.env.MAIL_TRANSPORT === 'stub' });
+    }
+    return sendJson(res, 200, item);
   }
   if (req.method === 'POST' && !idPart) {
     if (resource === 'articles') {
@@ -708,6 +734,11 @@ async function adminApi(req, res, url) {
       notify(d, { type: 'content.review', title: 'منشورات مشاركة تنتظر اعتمادك',
         body: item.title, href: '#/blog?tab=social' });
       store.save(); return sendJson(res, 201, { ok: true, created: made });
+    } else if (resource === 'social' && action === 'cancel') {
+      /* NX ctPostDialog إلغاء المنشور: cancel from editable states. */
+      if (!['review', 'approved', 'scheduled', 'drafting'].includes(item.status))
+        return sendJson(res, 400, { errors: ['الإلغاء من بانتظار الاعتماد أو المعتمد أو المجدول فقط.'] });
+      item.status = 'cancelled'; item.approvedBy = null; item.approvedAt = null;
     } else if (resource === 'social' && action === 'return') {
       if (!['review', 'approved', 'scheduled'].includes(item.status)) return sendJson(res, 400, { errors: ['الرفض من بانتظار الاعتماد أو المعتمد أو المجدول فقط.'] });
       item.status = 'drafting'; item.reviewNote = String(body.note || '').slice(0, 1000);
@@ -729,7 +760,8 @@ async function adminApi(req, res, url) {
       item.messages.push(msg);
       recordMailEvent(d, { type: r.ok ? 'email.sent' : 'email.failed', to: item.email,
         subject: fullSubject, providerId: msg.providerId, requestRef: item.ref, error: msg.error });
-      if (r.ok && item.status === 'new') item.status = 'replied';
+      reqEvent(item, 'email-out', text.slice(0, 200));
+      if (r.ok && item.status === 'new') { reqEvent(item, 'status', '', { from: 'new', to: 'replied' }); item.status = 'replied'; }
       if (!r.ok) notify(d, { type: 'mail.failure', title: 'فشل بريد إلى صاحب طلب ' + item.ref,
         body: r.error, href: '#/requests/' + item.id });
       store.save();
@@ -739,6 +771,13 @@ async function adminApi(req, res, url) {
       if (!body.body || !String(body.body).trim()) return sendJson(res, 400, { errors: ['الملاحظة فارغة.'] });
       item.notes = item.notes || [];
       item.notes.push({ body: String(body.body).trim(), at: new Date().toISOString() });
+      reqEvent(item, 'note', String(body.body).trim());
+    } else if (resource === 'requests' && action === 'seen') {
+      item.replyUnreadAt = null;
+    } else if (resource === 'requests' && action === 'delete') {
+      item.deletedAt = new Date().toISOString(); reqEvent(item, 'delete');
+    } else if (resource === 'requests' && action === 'restore') {
+      item.deletedAt = null; reqEvent(item, 'restore');
     } else return sendJson(res, 404, { error: 'إجراء غير معروف' });
     store.save(); return sendJson(res, 200, item);
   }
@@ -751,10 +790,20 @@ async function adminApi(req, res, url) {
       if (errors.length) return sendJson(res, 400, { errors });
       if (merged.status === 'published' && !merged.publishedAt) merged.publishedAt = new Date().toISOString();
     }
+    if (resource === 'social' && ['published_simulated', 'cancelled'].includes(item.status)) {
+      return sendJson(res, 400, { errors: ['المنشور المنشور أو الملغي لا يعدل.'] });
+    }
     if (resource === 'social' && ['approved', 'scheduled', 'published_simulated'].includes(merged.status) && merged.status !== item.status) {
       return sendJson(res, 400, { errors: ['الاعتماد والجدولة والنشر من طابور السوشال، لا من التحرير.'] });
     }
     const wasStatus = item.status;
+    if (resource === 'requests') {
+      if (merged.status && merged.status !== item.status)
+        reqEvent(item, 'status', String(body.statusNote || '').slice(0, 500), { from: item.status, to: merged.status });
+      if ('followUpAt' in body && body.followUpAt !== item.followUpAt)
+        reqEvent(item, 'follow_up', String(body.followUpNote || '').slice(0, 500), { to: body.followUpAt || null });
+      delete merged.otherRequests; delete merged.canEmail; delete merged.events;
+    }
     Object.assign(item, merged);
     if (merged.status === 'review' && wasStatus !== 'review' &&
         (resource === 'articles' || resource === 'social'))
@@ -776,7 +825,7 @@ async function adminApi(req, res, url) {
 function loginPage(error = '') {
   return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="stylesheet" href="/css/admin.css?v=2"></head>
+<title>دخول الإدارة | وليد الحربي</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png"><link rel="stylesheet" href="/css/admin.css?v=3"></head>
 <body><div class="login-wrap"><form class="login-card" method="post" action="/admin/login">
 <img class="mark-photo" src="/img/favicon-192.png" alt="وليد الحربي" width="72" height="72">
 <h1>لوحة إدارة waleed.in</h1>
@@ -791,9 +840,9 @@ function adminShell() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إدارة waleed.in | وليد الحربي</title>
 <meta name="robots" content="noindex,nofollow"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/favicon-180.png">
-<link rel="stylesheet" href="/css/admin.css?v=2"></head>
+<link rel="stylesheet" href="/css/admin.css?v=3"></head>
 <body><div id="app"><p style="padding:24px">جارٍ التحميل…</p></div>
-<script src="/js/admin.js?v=3" defer></script></body></html>`;
+<script src="/js/admin.js?v=4" defer></script></body></html>`;
 }
 
 /* Defensive view dispatch: lib/views.js is being rewritten in parallel to
@@ -888,7 +937,12 @@ async function resendWebhook(req, res) {
       from: String(data.from || ''), to: toList.join(', '), subject,
       body: text, providerId: data.email_id || data.id || '',
       status: 'received', error: '', at: new Date().toISOString() });
-    if (request.status === 'replied' || request.status === 'closed') request.status = 'reviewing';
+    request.replyUnreadAt = new Date().toISOString();
+    reqEvent(request, 'email-in', text.slice(0, 200));
+    if (request.status === 'replied' || request.status === 'closed') {
+      reqEvent(request, 'status', '', { from: request.status, to: 'reviewing' });
+      request.status = 'reviewing';
+    }
     notify(d, { type: 'request.reply', title: 'رد جديد على طلب ' + request.ref,
       body: text.slice(0, 120), href: '#/requests/' + request.id });
   }
@@ -950,7 +1004,7 @@ async function handle(req, res) {
     if (pathname === '/api/agent' && req.method === 'POST') {
       const body = await readBody(req);
       if (!body.message || String(body.message).trim().length < 2) {
-        return sendJson(res, 400, { errors: ['اكتب سؤالًا / Write a question.'] });
+        return sendJson(res, 400, { errors: ['اكتب سؤالا / Write a question.'] });
       }
       const ip = req.socket.remoteAddress || 'local';
       const now = Date.now();
@@ -985,7 +1039,7 @@ async function handle(req, res) {
     if (pathname === '/api/fit' && req.method === 'POST') {
       const body = await readBody(req);
       if (!body.text || String(body.text).trim().length < 10) {
-        return sendJson(res, 400, { errors: ['الصق نصًا أطول قليلًا / Paste a little more text.'] });
+        return sendJson(res, 400, { errors: ['الصق نصا أطول قليلا / Paste a little more text.'] });
       }
       return sendJson(res, 200, agent.fit({ text: body.text, lang: body.lang }));
     }

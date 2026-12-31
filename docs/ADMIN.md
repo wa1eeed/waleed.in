@@ -166,3 +166,27 @@ a full connector URL is normalised to the key. `/health` reports
 connector counts only, never secrets.
 
 2026-12-31: blog/calendar categories include `agent-ready` (اقتصاد الوكلاء والجاهزية لهم); request intents include `leadership` (مهام قيادية عليا) with formal Arabic labels for every door. Migration adds KYA demo drafts once, as drafts only.
+
+## Parity audit — 2026-12-31 (exact layout and workflow)
+
+Audited page by page against the NX Admin Hub checkout
+(`viewRequest`, `viewContentSocial`, `ctPostDialog`, `ctSocialPlan`,
+NAV/SETTINGS) and Orbit copies. Fixed in this batch:
+
+| Page | Gap found | Now |
+| --- | --- | --- |
+| تفاصيل الطلب | flat two-card layout; no hero, timeline, unread state, follow-up, source/campaign, same-person requests, delete/restore | NX hero + main/side layout, conversation bubbles with delivery status, سجل الطلب timeline recorded server-side, status with reason, internal note, follow-up card, UTM/referrer captured at submit, other requests by email/phone, soft delete + المحذوفات + restore, unread-reply alert cleared on open |
+| السوشال ميديا | plan rows edit-only; dialog editable in every state; no cancel | plan edit + delete; dialog read-only outside editable states; إلغاء المنشور with confirm, server-enforced; cancelled leaves the schedule; published/cancelled refuse edits |
+| بقية الصفحات | overview, calendar, blog, media, analytics, statistics, notifications, AI/connections, settings re-checked | no workflow gaps within personal-site scope |
+
+Deliberately off (no personal-site equivalent, never theatre):
+الأوامر, صفحات الموقع/الهبوط وواجهتها, إدارة العملاء المحتملين,
+المراسلات كصندوق مستقل, العملاء, النماذج, روابط التتبع, الحملات,
+أداء صفحات الهبوط, مركز التحقق والرصد, المسوقون/الإحالات/برنامج
+العمولة, المالية كلها, حالة المنصة, سجل التدقيق, المستخدمون
+والأدوار, الأسعار والباقات, التخزين R2, التكاملات والبكسلات,
+إعدادات استقبال العملاء المحتملين والتسعير والمالية والتتبع
+والفريق والأمان, تعليمات وسجل تشغيل السوشال والمدونة (لا توليد
+محتوى هنا؛ المنفذ ينشر المعتمد المجدول فقط), إسناد الطلب لفريق,
+تتبع الزيارات وإحالة المسوقين على الطلب. المسؤول على الطلب هو
+وليد ثابتا، والمراسلات داخل صفحة الطلب كما في NX.

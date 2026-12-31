@@ -31,9 +31,9 @@ const num = n => Number(n || 0).toLocaleString('en');
 
 const CAL_ST = { idea: ['في الخطة', ''], drafting: ['قيد الكتابة', 'info'], review: ['ينتظر اعتمادك', 'warn'], scheduled: ['مجدول', 'ok'], published: ['منشور', 'done'] };
 const ART_ST = { draft: ['مسودة', ''], review: ['ينتظر اعتمادك', 'warn'], scheduled: ['مجدول', 'ok'], published: ['منشور', 'done'], archived: ['مؤرشف', ''] };
-const SOC_ST = { idea: ['في الخطة', ''], drafting: ['يُعاد تعديله', 'warn'], review: ['ينتظر اعتمادك', 'warn'], approved: ['جاهز في الطابور', 'info'], scheduled: ['مجدول', 'ok'], published_simulated: ['نُشر (محاكاة معاينة)', 'done'], failed: ['فشل', 'bad'] };
+const SOC_ST = { idea: ['في الخطة', ''], drafting: ['يُعاد تعديله', 'warn'], review: ['ينتظر اعتمادك', 'warn'], approved: ['جاهز في الطابور', 'info'], scheduled: ['مجدول', 'ok'], published_simulated: ['نُشر (محاكاة معاينة)', 'done'], cancelled: ['ملغي', ''], failed: ['فشل', 'bad'] };
 const REQ_ST = { new: ['جديد', 'warn'], reviewing: ['قيد المراجعة', 'info'], replied: ['تم الرد', 'ok'], closed: ['مغلق', ''], archived: ['مؤرشف', ''] };
-const INTENTS = { venture: 'شراكات استراتيجية', 'market-entry': 'دخول السوق السعودي والخليجي', transform: 'التحول التشغيلي', collaboration: 'تعاون في بناء منتج ومنصة', service: 'طلب خدمة عبر NX', leadership: 'مهام قيادية عليا', media: 'حضور إعلامي ومتحدث' };
+const INTENTS = { venture: 'شراكات استراتيجية', 'market-entry': 'دخول السوق السعودي والخليجي', transform: 'التحول التشغيلي', collaboration: 'تعاون في بناء منتج ومنصة', leadership: 'مهام قيادية عليا', media: 'حضور معرفي وتدريب' };
 const CHANNELS = { blog: 'المدونة', x: 'إكس', instagram: 'إنستغرام', linkedin: 'لينكدإن' };
 const ENGINES = { trust: 'الثقة والامتثال', money: 'المدفوعات والمصرفية المفتوحة', platforms: 'منصات القطاعات المنظمة', agentic: 'أتمتة العمليات بالذكاء الاصطناعي', 'agent-ready': 'اقتصاد الوكلاء والجاهزية لهم', general: 'عام' };
 const tag = (map, k) => { const [label, cls] = map[k] || [k, '']; return `<span class="tag ${cls}">${esc(label)}</span>`; };
@@ -426,7 +426,7 @@ function streamSettingsCard(key, settings) {
   return `<section class="card"><h2>إعدادات ${label}</h2>
     <form id="stream-form">
       <label class="check"><input type="checkbox" name="enabled" ${s.enabled !== false ? 'checked' : ''}>
-        <span>النشر التلقائي مفعّل لهذا المسار (يقف دائماً عند بوابة اعتمادك)</span></label>
+        <span>النشر التلقائي مفعّل لهذا المسار (ينتظر اعتمادك دائما)</span></label>
       <div class="form-2">
         <label class="f">الأيام<select name="days">
           <option value="sun-thu" ${s.days === 'sun-thu' ? 'selected' : ''}>الأحد إلى الخميس</option>
@@ -537,31 +537,38 @@ function bindPostRows(posts, refresh) {
 }
 function postDialog(p, refresh) {
   const v = p.variants || {};
+  const edit = ['review', 'approved', 'scheduled', 'drafting'].includes(p.status);
+  const ro = edit ? '' : 'readonly disabled';
   const d = dialog(`<h2>منشور ${esc(CHANNELS[p.channel])}</h2>
     <p class="row">${tag(SOC_ST, p.status)}${demoTag(p)}<span class="mono small">${fmtDate(p.scheduledAt)}</span>
     ${p.approvedBy ? `<span class="small muted">اعتمده ${esc(p.approvedBy)} · ${fmtDate(p.approvedAt)}</span>` : ''}</p>
     <form id="post-form">
-      <label class="f">النص الأساسي<textarea name="text" rows="4" required dir="auto">${esc(p.text)}</textarea></label>
-      <label class="f">نسخة إكس <small class="muted">(${num((v.x || '').length)}/280)</small><textarea name="vx" rows="2" dir="auto">${esc(v.x || '')}</textarea></label>
-      <label class="f">نسخة لينكدإن<textarea name="vlinkedin" rows="2" dir="auto">${esc(v.linkedin || '')}</textarea></label>
-      <label class="f">نسخة إنستغرام<textarea name="vinstagram" rows="2" dir="auto">${esc(v.instagram || '')}</textarea></label>
+      <label class="f">النص<textarea name="text" rows="8" required dir="auto" ${ro}>${esc(p.text)}</textarea></label>
+      <label class="f">نسخة إكس <small class="muted">(${num((v.x || '').length)}/280)</small><textarea name="vx" rows="2" dir="auto" ${ro}>${esc(v.x || '')}</textarea></label>
+      <label class="f">نسخة لينكدإن<textarea name="vlinkedin" rows="2" dir="auto" ${ro}>${esc(v.linkedin || '')}</textarea></label>
+      <label class="f">نسخة إنستغرام<textarea name="vinstagram" rows="2" dir="auto" ${ro}>${esc(v.instagram || '')}</textarea></label>
       <div class="form-2">
-        <label class="f">المنصة الأساسية<select name="channel">${options({ x: 'إكس', linkedin: 'لينكدإن', instagram: 'إنستغرام' }, p.channel)}</select></label>
-        <label class="f">موعد النشر<input name="scheduledAt" type="datetime-local" value="${toLocalInput(p.scheduledAt)}"></label>
+        <label class="f">المنصة الأساسية<select name="channel" ${ro}>${options({ x: 'إكس', linkedin: 'لينكدإن', instagram: 'إنستغرام' }, p.channel)}</select></label>
+        <label class="f">وقت الإرسال (توقيت الرياض)<input name="scheduledAt" type="datetime-local" value="${toLocalInput(p.scheduledAt)}" ${ro}>${p.status === 'scheduled' ? '<small class="muted">أي تعديل ينعكس على الجدولة مباشرة.</small>' : ''}</label>
       </div>
       <p class="msg"></p>
       <div class="row">
-        <button class="btn accent" type="submit">حفظ</button>
+        ${edit ? '<button class="btn accent" type="submit">حفظ</button>' : ''}
         ${p.status === 'review' ? '<button class="btn primary" type="button" data-act="approve">اعتماد</button>' : ''}
         ${p.status === 'approved' ? '<button class="btn primary" type="button" data-act="schedule">جدولة</button>' : ''}
         ${p.status === 'scheduled' ? '<button class="btn primary" type="button" data-act="publish-simulated">نشر (محاكاة معاينة)</button>' : ''}
-        ${['review', 'approved', 'scheduled'].includes(p.status) ? '<button class="btn danger" type="button" data-act="return">رفض بملاحظة</button>' : ''}
+        ${['review', 'approved', 'scheduled'].includes(p.status) ? '<button class="btn" type="button" data-act="return">رفض</button>' : ''}
+        ${edit ? '<button class="btn danger" type="button" data-act="cancel">إلغاء المنشور</button>' : ''}
         <span class="spacer"></span><button class="btn" type="button" id="post-close">إغلاق</button>
       </div>
       <p class="small muted">لا شيء يُنشر تلقائياً دون اعتمادك: اعتماد ← جدولة ← نشر، وفي المعاينة النشر محاكاة مُعلّمة لا تصل أي منصة.</p>
     </form>`);
   $('#post-close', d).onclick = () => d.close();
   $$('[data-act]', d).forEach(b => b.onclick = async () => {
+    if (b.dataset.act === 'cancel') {
+      if (!confirm('إلغاء المنشور؟')) return;
+      await api('POST', `/social/${p.id}/cancel`); d.close(); toast('أُلغي المنشور'); refresh(); return;
+    }
     if (b.dataset.act === 'return') {
       d.close();
       return returnDialog('رفض المنشور', 'يرجع قيد التعديل مع ملاحظتك، ولن يُنشر.', async note => {
@@ -593,9 +600,9 @@ function socialForm(p) { /* new post enters the approval queue as review */
         <label class="f">موعد النشر<input name="scheduledAt" type="datetime-local" value="${toLocalInput(new Date(Date.now() + 36e5).toISOString())}"></label>
       </div>
       <label class="f">النص الأساسي<textarea name="text" rows="4" required dir="auto"></textarea></label>
-      <label class="f">نسخة إكس<textarea name="vx" rows="2" dir="auto"></textarea></label>
-      <label class="f">نسخة لينكدإن<textarea name="vlinkedin" rows="2" dir="auto"></textarea></label>
-      <label class="f">نسخة إنستغرام<textarea name="vinstagram" rows="2" dir="auto"></textarea></label>
+      <label class="f">نسخة إكس<textarea name="vx" rows="2" dir="auto" ${ro}></textarea></label>
+      <label class="f">نسخة لينكدإن<textarea name="vlinkedin" rows="2" dir="auto" ${ro}></textarea></label>
+      <label class="f">نسخة إنستغرام<textarea name="vinstagram" rows="2" dir="auto" ${ro}></textarea></label>
       <p class="small muted">يدخل المنشور حالة «ينتظر اعتمادك» مباشرة؛ الاعتماد والجدولة والنشر من الجدول.</p>
       <p class="msg"></p>
       <div class="row"><button class="btn accent" type="submit">إرسال للاعتماد</button>
@@ -638,7 +645,7 @@ async function viewSocial() {
   }
   const plan = cal.filter(x => x.channel !== 'blog' && ['idea', 'drafting'].includes(x.status));
   const now = Date.now();
-  let list = posts.filter(p => socWhen === 'past'
+  let list = posts.filter(p => p.status !== 'cancelled').filter(p => socWhen === 'past'
     ? p.status === 'published_simulated' || new Date(p.scheduledAt) < now - 14 * 864e5
     : p.status !== 'published_simulated');
   if (socChannel) list = list.filter(p => p.channel === socChannel);
@@ -653,7 +660,8 @@ async function viewSocial() {
         <div class="ct-row-m"><b>${esc(x.titleAr || x.title)}</b>
         <div class="small muted">${esc(CHANNELS[x.channel])} · ${esc(ENGINES[x.pillar] || x.pillar || '')}</div></div>
         ${tag(CAL_ST, x.status)}
-        <div class="row"><button class="btn sm" type="button" data-plan="${x.id}">تحرير</button></div></div>`).join('')}</div>`
+        <div class="row"><button class="btn sm" type="button" data-plan="${x.id}">تحرير</button>
+        <button class="btn sm danger" type="button" data-plan-del="${x.id}">حذف</button></div></div>`).join('')}</div>`
       : '<p class="muted">الخطة فارغة. أضف مواضيع من هنا أو من تقويم المحتوى.</p>'}</section>
     <div class="toolbar">
       <div class="seg" role="group" aria-label="الفترة">
@@ -671,6 +679,9 @@ async function viewSocial() {
       : '<div class="empty">لا منشورات في هذه الفترة. أنشئ منشوراً جديداً وسيظهر هنا بانتظار اعتمادك.</div>'}`;
   $('#plan-add').onclick = () => calForm({ channel: 'x', status: 'idea' }, true);
   $$('[data-plan]').forEach(b => b.onclick = () => calForm(cal.find(x => x.id === b.dataset.plan)));
+  $$('[data-plan-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('حذف الموضوع من خطة السوشال؟')) return;
+    await api('DELETE', '/calendar/' + b.dataset.planDel); toast('حُذف من الخطة'); viewSocial(); });
   $$('[data-when]').forEach(b => b.onclick = () => { socWhen = b.dataset.when; viewSocial(); });
   $$('[data-ch]').forEach(b => b.onclick = () => { socChannel = b.dataset.ch; viewSocial(); });
   bindPostRows(posts, viewSocial);
@@ -779,9 +790,15 @@ async function viewStatistics() {
 /* ---------- requests (NX الطلبات) ---------- */
 let reqFilter = { status: '', intent: '', q: '' };
 async function viewRequests() {
-  shell('requests', 'الطلبات والاستفسارات', 'كل إرسال من نموذج التواصل أو MCP العام يصل هنا مصنفاً بنيته');
+  const deletedView = new URLSearchParams(location.hash.split('?')[1] || '').get('deleted') === '1';
+  shell('requests', deletedView ? 'الطلبات المحذوفة' : 'الطلبات والاستفسارات',
+    deletedView ? 'طلبات حذفتها من اللوحة. افتح أي طلب لاستعادته.'
+      : 'كل إرسال من نموذج التواصل أو MCP العام يصل هنا مصنفا بنوعه',
+    deletedView ? '<a class="btn" href="#/requests">كل الطلبات</a>'
+      : '<a class="btn" href="#/requests?deleted=1">المحذوفات</a>');
   const [list, all] = await Promise.all([
-    api('GET', '/requests?' + new URLSearchParams(reqFilter).toString()), api('GET', '/requests')]);
+    api('GET', '/requests?' + new URLSearchParams({ ...reqFilter, ...(deletedView ? { deleted: '1' } : {}) }).toString()),
+    api('GET', '/requests' + (deletedView ? '?deleted=1' : ''))]);
   const stale = all.filter(r => r.status === 'new' && Date.now() - new Date(r.createdAt) > 864e5).length;
   const chip = (k, label) => `<button type="button" class="chip ${reqFilter.status === k ? 'active' : ''}" data-status="${k}">${label}</button>`;
   view().innerHTML = `
@@ -796,7 +813,7 @@ async function viewRequests() {
     <div class="card"><div class="table-wrap"><table>
       <thead><tr><th>الطلب</th><th>من</th><th>النية</th><th>الحالة</th><th>وصل</th></tr></thead>
       <tbody>${list.map(r => `<tr class="clickable ${r.status === 'new' ? 'unread' : ''}" data-open="${r.id}">
-        <td class="mono">${esc(r.ref)}${demoTag(r)}</td>
+        <td class="mono">${esc(r.ref)}${demoTag(r)}${r.replyUnreadAt ? ' <span class="tag warn">رد جديد</span>' : ''}${r.followUpAt && new Date(r.followUpAt) < Date.now() && !['closed', 'archived'].includes(r.status) ? ' <span class="tag bad">متابعة مستحقة</span>' : ''}</td>
         <td>${esc(r.name)}<br><span class="muted small">${esc(r.org || '')} · <span dir="ltr">${esc(r.email)}</span></span></td>
         <td><span class="tag">${esc(INTENTS[r.intent] || r.intent)}</span></td>
         <td>${tag(REQ_ST, r.status)}</td>
@@ -811,74 +828,169 @@ async function viewRequests() {
   };
   $$('[data-open]').forEach(tr => tr.onclick = () => { location.hash = '#/requests/' + tr.dataset.open; });
 }
+const ago = iso => { if (!iso) return ''; const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 3600) return 'قبل ' + Math.max(1, Math.round(s / 60)) + ' دقيقة';
+  if (s < 86400) return 'قبل ' + Math.round(s / 3600) + ' ساعة';
+  return 'قبل ' + Math.round(s / 86400) + ' يوم'; };
+const initials = name => String(name || '؟').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const MSG_ST = { sent: 'أُرسلت', delivered: 'وصلت', opened: 'فُتحت', clicked: 'ضُغط رابطها', bounced: 'ارتدت', failed: 'لم ترسل', received: 'وصلت اللوحة', delayed: 'تأخر التسليم', complained: 'علمت كمزعجة', suppressed: 'محظورة' };
+const RQ_EV = { created: 'وصل الطلب', status: 'تغيرت الحالة', note: 'ملاحظة داخلية', 'email-out': 'أُرسلت رسالة', 'email-in': 'وصل رد', follow_up: 'موعد المتابعة', delete: 'حُذف الطلب', restore: 'استعيد الطلب' };
+
+/* Request detail: NX viewRequest layout and workflow, adapted only
+   where a personal site differs (no assignee team, lead/customer
+   records, affiliate attribution or visit tracking). Hero card,
+   main/side columns, message, conversation bubbles, timeline,
+   status with reason, internal note, follow-up, source/campaign,
+   other requests from the same person, delete/restore. */
 async function viewRequestDetail(id) {
-  shell('requests', 'تفاصيل الطلب', '');
+  shell('requests', 'تفاصيل الطلب', '', '<a class="btn" href="#/requests">كل الطلبات</a>');
   const r = await api('GET', '/requests/' + id);
+  const reload = () => viewRequestDetail(id);
+  if (r.replyUnreadAt) api('POST', `/requests/${id}/seen`).catch(() => {});
+  const srcLabel = { 'contact-form': 'نموذج التواصل', 'mcp-public': 'وكيل عبر MCP العام' }[r.source] || r.source || 'نموذج التواصل';
+  const msgs = r.messages || [];
+  const lastIn = msgs.filter(m => m.direction === 'in').pop();
+  const utmRows = Object.entries(r.utm || {});
+  const events = (r.events && r.events.length) ? r.events : [
+    { kind: 'created', at: r.createdAt, actor: 'system', body: '' },
+    ...(r.notes || []).map(n => ({ kind: 'note', at: n.at, actor: 'وليد', body: n.body })),
+    ...msgs.map(m => ({ kind: m.direction === 'in' ? 'email-in' : 'email-out', at: m.at, actor: m.direction === 'in' ? 'system' : 'وليد', body: String(m.body || '').slice(0, 200) }))
+  ].sort((a, b) => new Date(a.at) - new Date(b.at));
   view().innerHTML = `
-    <p><a class="btn sm" href="#/requests">← كل الطلبات</a></p>
-    <div class="grid c2">
-      <div class="card"><h2><span class="mono">${esc(r.ref)}</span>${demoTag(r)}</h2>
-        <dl class="kv">
-          <dt>النية</dt><dd><span class="tag">${esc(INTENTS[r.intent] || r.intent)}</span></dd>
-          <dt>الاسم</dt><dd>${esc(r.name)}</dd>
-          <dt>المنظمة</dt><dd>${esc(r.org || '—')}</dd>
-          <dt>البريد</dt><dd dir="ltr" style="text-align:end">${esc(r.email)}</dd>
-          <dt>الجوال</dt><dd dir="ltr" style="text-align:end">${esc(r.phone || '—')}</dd>
-          <dt>وصل</dt><dd class="mono">${fmtDate(r.createdAt)}</dd>
-          <dt>المصدر</dt><dd>${esc(r.source || 'نموذج التواصل')}</dd>
-        </dl>
-        <h3 style="margin-top:16px">الرسالة</h3><p>${esc(r.message)}</p>
-        <p class="row"><a class="btn sm" href="mailto:${esc(r.email)}?subject=${encodeURIComponent('Re: ' + r.ref + ' — waleed.in')}">الرد من بريدك</a></p>
-        <h3 style="margin-top:16px">المراسلات بالبريد</h3>
-        <div id="thread">${(r.messages || []).map(m => `<div class="note">
-          <b>${m.direction === 'in' ? 'رد صاحب الطلب' : 'رسالتك'}</b>
-          <span class="tag ${m.status === 'delivered' || m.status === 'opened' || m.status === 'clicked' || m.status === 'received' ? 'ok' : m.status === 'failed' || m.status === 'bounced' ? 'bad' : 'info'}">${esc({ sent: 'أُرسلت', delivered: 'وصلت', opened: 'فُتحت', clicked: 'ضُغط رابطها', bounced: 'ارتدّت', failed: 'فشلت', received: 'وصلت اللوحة', delayed: 'تأخر التسليم', complained: 'عُلّمت كمزعجة', suppressed: 'محظورة' }[m.status] || m.status)}</span>
-          <span class="muted small mono">${fmtDate(m.at)}</span>
-          <div class="small muted" dir="auto">${esc(m.subject || '')}</div>
-          <p dir="auto">${esc(m.body || '')}</p>
-          ${m.error ? `<p class="msg err small">${esc(m.error)}</p>` : ''}</div>`).join('')
-          || '<p class="muted">لا مراسلات بعد. راسل صاحب الطلب من هنا ورده يظهر في هذا الخيط عند ضبط البريد.</p>'}</div>
-        <label class="f">موضوع الرسالة<input id="mail-subject" value="Re: ${esc(r.ref)} — waleed.in" dir="ltr"></label>
-        <label class="f">نص الرسالة<textarea id="mail-body" rows="5" dir="auto" placeholder="اكتب ردك لصاحب الطلب"></textarea></label>
-        <div class="row"><button class="btn accent" id="mail-send" type="button">إرسال بالبريد عبر Resend</button>
-        <a class="btn sm" href="#/settings/email">إعدادات البريد</a></div>
-        <p class="msg" id="mail-msg"></p>
+    ${r.deletedAt ? `<div class="alert-strip">هذا الطلب محذوف منذ ${fmtDate(r.deletedAt)}. لا يظهر في القوائم والإحصاءات.
+      <button class="btn sm" type="button" id="req-restore">استعادة الطلب</button>
+      <a class="btn sm" href="#/requests?deleted=1">المحذوفات</a></div>` : ''}
+    <section class="card rq-hero">
+      <div class="rq-hero-top">
+        <span class="rq-av" aria-hidden="true">${esc(initials(r.name))}</span>
+        <div class="rq-hero-id"><div class="mono muted small">${esc(r.ref)}${demoTag(r)}</div>
+          <h2>${esc(r.name || 'بدون اسم')}</h2>
+          ${r.org ? `<div class="muted">${esc(r.org)}</div>` : ''}</div>
+        <span class="spacer"></span>${tag(REQ_ST, r.status)}
+        ${r.replyUnreadAt ? '<span class="tag warn">رد جديد</span>' : ''}
       </div>
-      <div>
-        <div class="card"><h2>الحالة</h2>
-          <label class="f">حالة الطلب<select id="req-status">${options(REQ_ST, r.status)}</select></label>
-          <div class="row"><button class="btn accent" id="req-save" type="button">حفظ الحالة</button>
-          <button class="btn" id="req-archive" type="button">أرشفة</button></div>
-          <p class="msg" id="req-msg"></p>
-          <p class="muted small">جديد ← قيد المراجعة ← تم الرد ← مغلق أو مؤرشف. الرد من قسم المراسلات عبر Resend عند ضبطه، أو من بريدك مباشرة.</p>
-        </div>
-        <div class="card"><h2>ملاحظات داخلية</h2>
-          <div id="notes">${(r.notes || []).map(n => `<div class="note">${esc(n.body)}<br><span class="muted small mono">${fmtDate(n.at)}</span></div>`).join('') || '<p class="muted">لا ملاحظات بعد.</p>'}</div>
-          <label class="f">ملاحظة جديدة<textarea id="note-body" rows="3"></textarea></label>
-          <button class="btn" id="note-add" type="button">إضافة ملاحظة</button>
-        </div>
+      <div class="rq-hero-type"><small>نوع الطلب</small><b>${esc(INTENTS[r.intent] || r.intent)}</b></div>
+      <div class="rq-hero-meta">
+        <div><small>من أين</small><span>${esc(srcLabel)}${r.pagePath ? ` · <span dir="ltr" class="mono">${esc(r.pagePath)}</span>` : ''}</span></div>
+        <div><small>اللغة</small><span>${r.lang === 'ar' ? 'العربية' : 'English'}</span></div>
+        <div><small>وقت الإرسال</small><span>${fmtDate(r.createdAt)} <em class="muted">· ${ago(r.createdAt)}</em></span></div>
+        <div><small>المسؤول</small><span>وليد</span></div>
       </div>
+      <div class="rq-hero-contact">
+        ${r.phone ? `<a class="rq-pill" href="tel:${esc(r.phone)}"><span dir="ltr" class="mono">${esc(r.phone)}</span></a>
+        <a class="rq-pill" href="https://wa.me/${esc(r.phone.replace(/[^\d]/g, ''))}" target="_blank" rel="noopener">واتساب</a>` : ''}
+        ${r.email ? `<a class="rq-pill" href="mailto:${esc(r.email)}"><span class="mono">${esc(r.email)}</span></a>` : ''}
+      </div>
+      ${r.followUpAt ? `<div class="rq-hero-note">موعد المتابعة: ${fmtDate(r.followUpAt)}${new Date(r.followUpAt) < Date.now() && !['closed', 'archived'].includes(r.status) ? ' وقد حان' : ''}${r.followUpNote ? ' · ' + esc(r.followUpNote) : ''}</div>` : ''}
+    </section>
+    ${r.replyUnreadAt ? `<div class="alert-strip"><b>رد جديد من صاحب الطلب ${ago(r.replyUnreadAt)}.</b> تجده في المراسلات أدناه، واكتب ردك من نفس المكان.</div>` : ''}
+    <div class="rq-layout">
+      <div class="rq-main">
+        <section class="card"><h2>رسالة صاحب الطلب</h2>
+          <blockquote class="rq-msg" dir="auto">${esc(r.message)}</blockquote></section>
+        <section class="card"><h2>المراسلات مع صاحب الطلب</h2>
+          ${msgs.length ? `<div class="rq-thread" id="thread">${msgs.map(m => `
+            <div class="rq-bubble ${m.direction} ${m.status === 'failed' ? 'failed' : ''} ${r.replyUnreadAt && m === lastIn ? 'fresh' : ''}">
+              <div class="rq-bub-h"><b>${m.direction === 'in' ? esc(r.name || m.from || 'صاحب الطلب') : 'وليد'}</b>
+              <span class="muted small">${fmtDate(m.at)}</span>
+              <span class="tag ${['delivered', 'opened', 'clicked', 'received'].includes(m.status) ? 'ok' : ['failed', 'bounced', 'complained', 'suppressed'].includes(m.status) ? 'bad' : 'info'}">${esc(MSG_ST[m.status] || m.status)}</span></div>
+              ${m.subject ? `<div class="small muted" dir="auto">${esc(m.subject)}</div>` : ''}
+              <div dir="auto" class="pre">${esc(m.body || '')}</div>
+              ${m.error ? `<div class="small msg err">${esc(m.error)}</div>` : ''}
+            </div>`).join('')}</div>`
+          : '<p class="muted small">لا توجد رسائل بعد. أي رسالة ترسلها من هنا تصل لصاحب الطلب من بريدك، ورده يظهر هنا تلقائيا.</p>'}
+          ${r.canEmail ? `
+          <div class="rq-compose">
+            <div class="small muted">إلى: <span class="mono">${esc(r.email)}</span> · رقم الطلب يضاف للموضوع تلقائيا</div>
+            <input id="mail-subject" type="text" placeholder="الموضوع (اختياري)" dir="auto">
+            <textarea id="mail-body" rows="5" dir="auto" placeholder="اكتب ردك على ${esc(r.name || 'صاحب الطلب')}..."></textarea>
+            <div class="row"><span class="spacer"></span>
+            <button class="btn accent" id="mail-send" type="button">إرسال لصاحب الطلب</button></div>
+            <p class="msg" id="mail-msg"></p>
+          </div>`
+          : `<div class="msg info small">${r.email
+            ? 'لإرسال الرسائل من هنا أضف مفتاح Resend وبريد المرسل في <a href="#/settings/email">الإعدادات ← البريد</a>. أو رد من بريدك مباشرة.'
+            : 'صاحب الطلب لم يترك بريدا إلكترونيا. تواصل معه بالجوال أو واتساب.'}</div>`}
+        </section>
+        <section class="card"><h2>سجل الطلب</h2>
+          <ol class="rq-tl">${events.slice().reverse().map(ev => `
+            <li><div><b>${esc(RQ_EV[ev.kind] || ev.kind)}</b>
+              <span class="small muted">${fmtDate(ev.at)} · ${esc(ev.actor || 'system')}</span></div>
+              ${ev.kind === 'status' && ev.data ? `<div class="small">${esc((REQ_ST[ev.data.from] || [ev.data.from])[0])} ← ${esc((REQ_ST[ev.data.to] || [ev.data.to])[0])}</div>` : ''}
+              ${ev.kind === 'follow_up' ? `<div class="small">${ev.data && ev.data.to ? 'الموعد: ' + fmtDate(ev.data.to) : 'ألغي موعد المتابعة'}</div>` : ''}
+              ${ev.body ? `<div class="pre ${ev.kind === 'note' ? 'rq-note' : ''}" dir="auto">${esc(ev.body)}</div>` : ''}
+            </li>`).join('')}</ol></section>
+      </div>
+      <aside class="rq-side">
+        <section class="card"><h2>حالة الطلب</h2>
+          <select id="req-status">${options(REQ_ST, r.status)}</select>
+          <input id="req-why" type="text" placeholder="سبب التغيير (اختياري)" style="margin-top:8px">
+          <button class="btn accent w-100" id="req-save" type="button" style="margin-top:10px">حفظ الحالة</button>
+          <p class="msg" id="req-msg"></p></section>
+        <section class="card"><h2>ملاحظة داخلية</h2>
+          <div id="notes">${(r.notes || []).map(n => `<div class="note" dir="auto">${esc(n.body)}<br><span class="muted small mono">${fmtDate(n.at)}</span></div>`).join('') || '<p class="muted small">لا ملاحظات بعد.</p>'}</div>
+          <textarea id="note-body" rows="3" placeholder="ملاحظة داخلية لا يراها صاحب الطلب"></textarea>
+          <button class="btn w-100" id="note-add" type="button" style="margin-top:8px">إضافة ملاحظة</button></section>
+        <section class="card"><h2>موعد المتابعة</h2>
+          <input id="fu-at" type="datetime-local" value="${toLocalInput(r.followUpAt)}">
+          <input id="fu-note" type="text" placeholder="ما الخطوة التالية؟" value="${esc(r.followUpNote || '')}" style="margin-top:8px">
+          <div class="row" style="margin-top:10px"><button class="btn w-100" id="fu-save" type="button">حفظ الموعد</button>
+          ${r.followUpAt ? '<button class="btn" id="fu-clear" type="button">إلغاء الموعد</button>' : ''}</div></section>
+        <section class="card"><h2>المصدر والحملة</h2>
+          <div class="small">${esc(srcLabel)}${r.pagePath ? ` · <span dir="ltr" class="mono">${esc(r.pagePath)}</span>` : ''}</div>
+          ${utmRows.length ? `<dl class="kv" style="margin-top:10px">${utmRows.map(([k, v]) => `<dt>${esc(k)}</dt><dd dir="ltr" style="text-align:end">${esc(v)}</dd>`).join('')}</dl>`
+            : '<div class="small muted" style="margin-top:8px">لا بيانات حملة (UTM) مع هذا الطلب.</div>'}
+          ${r.referrerHost ? `<div class="small muted" style="margin-top:8px">الموقع المحيل: <span dir="ltr">${esc(r.referrerHost)}</span></div>` : ''}</section>
+        ${(r.otherRequests || []).length ? `<section class="card"><h2>طلبات أخرى لنفس الشخص</h2>
+          <p class="small muted">وجدنا طلبات بنفس البريد أو الجوال. راجعها قبل الرد حتى لا يتكرر التواصل.</p>
+          <div class="ct-list">${r.otherRequests.map(o => `<a class="ct-row" href="#/requests/${o.id}">
+            <span class="mono">${esc(o.ref)}</span>${tag(REQ_ST, o.status)}
+            <span class="small muted">${esc(INTENTS[o.intent] || o.intent)} · ${fmtDate(o.createdAt)}</span></a>`).join('')}</div></section>` : ''}
+        ${!r.deletedAt ? `<section class="card"><h2>حذف هذا الطلب</h2>
+          <p class="small muted">يختفي الطلب من القوائم والإحصاءات، ويمكن استعادته من المحذوفات. الحذف داخل اللوحة فقط.</p>
+          <button class="btn danger w-100" id="req-delete" type="button">حذف الطلب</button></section>` : ''}
+      </aside>
     </div>`;
-  const saveStatus = async status => {
-    await api('PUT', '/requests/' + id, { status });
-    showMsg($('#req-msg'), 'حُفظت الحالة.'); await refreshBadge();
+  const thread = $('#thread'); if (thread) thread.scrollTop = thread.scrollHeight;
+  const saveStatus = async () => {
+    await api('PUT', '/requests/' + id, { status: $('#req-status').value, statusNote: $('#req-why').value || undefined });
+    toast('حُدثت الحالة'); await refreshBadge(); reload();
   };
-  $('#req-save').onclick = async ev => { ev.target.disabled = true; try { await saveStatus($('#req-status').value); } catch (e) { showMsg($('#req-msg'), e.message, false); } ev.target.disabled = false; };
-  $('#req-archive').onclick = async () => { await saveStatus('archived'); location.hash = '#/requests'; };
-  $('#mail-send').onclick = async ev => {
+  $('#req-save').onclick = async ev => { ev.target.disabled = true;
+    try { await saveStatus(); } catch (e) { showMsg($('#req-msg'), e.message, false); ev.target.disabled = false; } };
+  const mailBtn = $('#mail-send');
+  if (mailBtn) mailBtn.onclick = async ev => {
     const body = $('#mail-body').value.trim();
-    if (!body) return showMsg($('#mail-msg'), 'اكتب نص الرسالة أولاً.', false);
+    if (!body) return showMsg($('#mail-msg'), 'اكتب نص الرسالة أولا.', false);
     ev.target.disabled = true;
     try {
-      await api('POST', `/requests/${id}/email`, { subject: $('#mail-subject').value, body });
-      toast('أُرسلت الرسالة'); viewRequestDetail(id);
+      await api('POST', `/requests/${id}/email`, { subject: $('#mail-subject').value || undefined, body });
+      toast('أُرسلت الرسالة'); reload();
     } catch (e) { showMsg($('#mail-msg'), e.message, false); ev.target.disabled = false; }
   };
   $('#note-add').onclick = async () => {
-    const body = $('#note-body').value.trim();
-    if (!body) return;
+    const body = $('#note-body').value.trim(); if (!body) return;
     await api('POST', `/requests/${id}/notes`, { body });
-    toast('أُضيفت الملاحظة'); viewRequestDetail(id);
+    toast('أُضيفت الملاحظة'); reload();
+  };
+  $('#fu-save').onclick = async () => {
+    const v = $('#fu-at').value;
+    await api('PUT', '/requests/' + id, { followUpAt: v ? new Date(v).toISOString() : null, followUpNote: $('#fu-note').value.trim() });
+    toast('حُفظ موعد المتابعة'); reload();
+  };
+  const fuClear = $('#fu-clear');
+  if (fuClear) fuClear.onclick = async () => {
+    await api('PUT', '/requests/' + id, { followUpAt: null, followUpNote: '' });
+    toast('أُلغي موعد المتابعة'); reload();
+  };
+  const del = $('#req-delete');
+  if (del) del.onclick = async () => {
+    if (!confirm('حذف هذا الطلب؟ يختفي من القوائم والإحصاءات ويمكن استعادته من المحذوفات.')) return;
+    await api('POST', `/requests/${id}/delete`); toast('حُذف الطلب'); location.hash = '#/requests?deleted=1';
+  };
+  const restore = $('#req-restore');
+  if (restore) restore.onclick = async () => {
+    await api('POST', `/requests/${id}/restore`); toast('استعيد الطلب'); reload();
   };
 }
 
@@ -1426,7 +1538,7 @@ function settingsPublishing(body, s) {
     const st = (pub.streams || {})[key] || {};
     return `<section class="card"><h2>${label}</h2><p class="small muted">${hint}</p>
       <label class="check"><input type="checkbox" name="${key}-enabled" ${st.enabled !== false ? 'checked' : ''}>
-        <span>مفعّل (يقف دائماً عند بوابة اعتمادك)</span></label>
+        <span>مفعّل (ينتظر اعتمادك دائما)</span></label>
       <div class="form-2">
         <label class="f">الأيام<select name="${key}-days">
           <option value="sun-thu" ${st.days === 'sun-thu' ? 'selected' : ''}>الأحد إلى الخميس</option>

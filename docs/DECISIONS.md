@@ -330,3 +330,19 @@ a recruiting company seeing a service-via-company door may hesitate,
 and services belong to NX surfaces, not the personal site. Legacy
 service intents map to operational transformation so old links and
 records do not break.
+
+## 2026-12-31 — Public copy must read human; simulation text must be readable
+
+Waleed quoted «الوكلاء يجهزون وينفذون داخل قواعد وضعها إنسان. وأي شيء
+ملزم يذهب لإنسان أول…» as machine-written phrasing («يذهب لإنسان»
+awkward; even «مالك الوكيل» not good) and ordered a full human-copy
+sweep of every public surface in Arabic and English. Standing copy
+rule from this batch: read-aloud test, concrete verbs with a named
+actor, varied sentence length, minimal tanween, no em dashes, no
+rule-of-three stacks, no translated abstract phrases, formal with
+presence, never seeking/freelance/service-door tone. Retired
+phrasing is guarded by tests so it cannot return through seeds,
+settings, llms or MCP descriptions. Same batch, from his screenshot:
+illustrative simulation cards must never show pale text; every
+simulation state carries explicit colours at 4.5:1 or better on its
+own card, light and dark, in both languages.
