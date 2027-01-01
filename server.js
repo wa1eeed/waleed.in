@@ -172,6 +172,8 @@ function llms(full) {
     .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
   const head = `# Waleed Al Harbi
 
+> ${prof.heroBio.en}
+>
 > ${prof.positioning.en}
 
 This file is a plain summary for AI search engines and agents. The site itself has the full picture, in English and Arabic.

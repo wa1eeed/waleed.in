@@ -106,3 +106,5 @@ source to page metadata, FAQ schema, llms/llms-full, resume.json,
 agent answers and MCP partnership paths in the same batch. The
 rejected partnership title, description and button are guarded by
 tests across those surfaces.
+
+Hero bio 2027-01-01: `profile.heroBio` is the single source for the visible subtitle and the llms/llms-full opening line; home meta description keeps the fuller profile text.

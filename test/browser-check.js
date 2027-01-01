@@ -163,7 +163,7 @@ async function main() {
     await evaluate(`document.getElementById('contactStatus').textContent`));
 
   await goto(BASE + '/en/', 1440); await wait(900); await shot('hero-en-1440.png');
-  check('hero name refined, headline dominant', await evaluate(`(() => { const n=document.querySelector('.hero-name'), h=document.querySelector('.hero-headline'); return parseFloat(getComputedStyle(n).fontSize) <= 38 && parseFloat(getComputedStyle(h).fontSize) >= 60 && h.tagName === 'H1'; })()`));
+  check('hero name refined, headline dominant', await evaluate(`(() => { const n=document.querySelector('.hero-name'), h=document.querySelector('.hero-headline'); return parseFloat(getComputedStyle(n).fontSize) <= 38 && parseFloat(getComputedStyle(h).fontSize) >= 56 && parseFloat(getComputedStyle(h).fontSize) <= 72 && !!document.querySelector('.hero-bio') && h.tagName === 'H1'; })()`));
   await evaluate(`document.querySelector('.footer').scrollIntoView()`); await wait(900); await shot('closing-en-1440.png');
   await goto(BASE + '/ar/', 1440); await wait(900); await shot('hero-ar-1440.png');
   await evaluate(`document.querySelector('.footer').scrollIntoView()`); await wait(900); await shot('closing-ar-1440.png');

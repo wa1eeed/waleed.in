@@ -1,5 +1,19 @@
 # Changelog
 
+## Hero bio and balance — 2027-01-01
+
+- Waleed approved the third short bio, placed below his name as the
+  hero subtitle: «أقود منتجات وأنظمة تشغيل في قطاعات منظمة، وأهتم
+  باقتصاد الوكلاء وجاهزية المنشآت له.» English equivalent in the
+  same source (`profile.heroBio`), also carried in llms/llms-full.
+- Removed the small city/co-founder eyebrow above the name.
+- Rebalanced the hero against Waleed's screenshot (empty, oversized):
+  headline 84→68px EN / 72→60px AR max, tighter spacing, globe
+  brought in, buttons visible in the first screen desktop/mobile; hero meta/CTA no longer start hidden in the intro timeline (they could stay invisible).
+  Metadata/SEO/AEO/GEO checked; home description unchanged as it
+  already carries the fuller profile. Guard tests cover bio order
+  and absence of the eyebrow.
+
 ## Approved partnership wording + CTA — 2027-01-01
 
 - Waleed approved the third partnership wording: Arabic title
