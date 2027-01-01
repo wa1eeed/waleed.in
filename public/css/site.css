@@ -560,7 +560,7 @@ html[lang="ar"] .chat-label{letter-spacing:0;text-transform:none}
 .chat-note{color:var(--grey-l);font-size:15.5px;margin-top:12px;line-height:1.65;max-width:44em}
 .chat-log{margin-top:28px;display:grid;gap:14px;max-height:520px;overflow-y:auto;padding-inline-end:4px}
 .msg{max-width:82%;padding:16px 20px;border-radius:20px;font-size:16.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
-.msg.agent-msg{background:rgba(246,244,239,.08);border:1px solid var(--hair-d);border-end-start-radius:6px;justify-self:start}
+.msg.answer-msg{background:rgba(246,244,239,.08);border:1px solid var(--hair-d);border-end-start-radius:6px;justify-self:start}
 .msg.user-msg{background:var(--emerald-lux);color:#fff;font-weight:560;border-end-end-radius:6px;justify-self:end}
 .msg.thinking{color:var(--grey-l)}
 .suggest-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}

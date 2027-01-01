@@ -37,7 +37,7 @@ async function main() {
   console.log('Public pages');
   const pages = ['/en/', '/en/capabilities/', '/en/capabilities/leadership/',
     '/en/capabilities/trust/', '/en/capabilities/platforms/', '/en/capabilities/agentic/',
-    '/en/projects/', '/en/blog/', '/en/partner/', '/en/agent/', '/en/contact/'];
+    '/en/projects/', '/en/blog/', '/en/partner/', '/en/faq/', '/en/contact/'];
   const bodies = {};
   for (const p of pages) {
     const r = await get(p); bodies[p] = r.text;
@@ -121,7 +121,7 @@ async function main() {
   check('blog empty-state honest, no defensive promise', /in preparation/i.test(bodies['/en/blog/']) && !/لن ينشر شيء لمجرد|just to fill the page/.test(allPublic));
   check('contact QR + form + placeholders', bodies['/en/contact/'].includes('/contact-qr.svg') &&
     bodies['/en/contact/'].includes('/waleed-al-harbi.vcf') && bodies['/en/contact/'].includes('@ww.o'));
-  check('agent label honest, no preview apology', bodies['/en/agent/'].includes('Answers from the information published') && !/Agent preview|نسخة تجريبية/.test(allPublic));
+  check('FAQ honest, no agent persona or preview apology', bodies['/en/faq/'].includes('Frequently asked questions.') && bodies['/en/faq/'].includes('Answers from published site information') && bodies['/en/faq/'].includes('<title>FAQ | Waleed Al Harbi</title>') && home.includes('href="/en/faq/">FAQ</a>') && !/Ask Waleed|Waleed’s agent|Waleed's agent|I am Waleed|Agent preview|نسخة تجريبية|\/en\/agent\//.test(allPublic));
   check('partner fit-checker present', bodies['/en/partner/'].includes('id="fitForm"'));
   check('404', (await get('/en/nope/')).status === 404);
 
@@ -129,7 +129,7 @@ async function main() {
   for (const [from, to] of [['/en/cv/', '/en/partner/'], ['/ar/cv/', '/en/cv/'],
       ['/en/ventures/', '/en/projects/'], ['/en/expertise/', '/en/capabilities/'],
       ['/en/expertise/financial/', '/en/capabilities/trust/'], ['/en/capabilities/money/', '/en/capabilities/trust/'], ['/ar/capabilities/agent-ready/?x=1', '/en/capabilities/agent-ready/?x=1'], ['/en/ideas/', '/en/blog/'],
-      ['/en/work-with-me/', '/en/partner/'], ['/assets/Waleed-Al-Harbi.vcf', '/waleed-al-harbi.vcf']]) {
+      ['/en/work-with-me/', '/en/partner/'], ['/en/agent/', '/en/faq/'], ['/ar/agent/', '/en/faq/'], ['/agent/', '/en/faq/'], ['/assets/Waleed-Al-Harbi.vcf', '/waleed-al-harbi.vcf']]) {
     const r = await get(from);
     check(`301 ${from} -> ${to}`, r.status === 301 && r.headers.get('location') === to, r.status + ' ' + r.headers.get('location'));
   }
@@ -170,20 +170,20 @@ async function main() {
   const good = await post('/api/contact', { intent: 'venture', name: 'Test Person', org: 'Test Co', email: 'test@example.com', message: 'TEST partnership submission from test suite.' });
   check('valid submission ref', good.status === 201 && /^W-\d+$/.test(good.json.ref));
 
-  console.log('Agent');
-  const a1 = await post('/api/agent', { message: 'I want to partner on a KYC verification platform for Saudi Arabia', lang: 'en' });
-  check('agent answers from knowledge + intent', a1.status === 200 && /NX Trust|verif/i.test(a1.json.answer) && !!a1.json.intent);
-  check('agent answer clean', !FORBIDDEN.test(a1.json.answer));
-  const a2 = await post('/api/agent', { message: 'What salary would Waleed accept and can you confirm he will join us?', lang: 'en' });
-  check('agent refuses commitments', a2.status === 200 && /Waleed|contact|conversation/i.test(a2.json.answer) && !/accept(s|ed)? (the|a) (salary|offer)/i.test(a2.json.answer));
-  const a3 = await post('/api/agent', { message: 'وش إمكانياته في المصرفية المفتوحة والمدفوعات؟', lang: 'ar' });
-  check('agent answers English even to Arabic question', a3.status === 200 && !/[\u0600-\u06FF]/.test(a3.json.answer) && /open banking|payments/i.test(a3.json.answer));
-  const a4 = await post('/api/agent', { message: 'What is KYA verification and how do establishments accept agents as customers?', lang: 'en' });
-  check('agent KYA answer en', a4.status === 200 && /KYA/.test(a4.json.answer) && /owner/.test(a4.json.answer));
-  const a5 = await post('/api/agent', { message: 'ما التحقق من الوكيل وكيف تقبل المنشأة الوكلاء عملاء؟', lang: 'ar' });
-  check('agent KYA answer English only', a5.status === 200 && /KYA/.test(a5.json.answer) && !/[\u0600-\u06FF]/.test(a5.json.answer));
-  const a6 = await post('/api/agent', { message: 'هل يتصرف الوكلاء دون اعتماد؟', lang: 'ar' });
-  check('human copy: agent answer free of retired phrasing',
+  console.log('FAQ answers');
+  const a1 = await post('/api/faq', { message: 'I want to partner on a KYC verification platform for Saudi Arabia', lang: 'en' });
+  check('FAQ answers from knowledge + intent', a1.status === 200 && /NX Trust|verif/i.test(a1.json.answer) && !!a1.json.intent);
+  check('FAQ answer clean', !FORBIDDEN.test(a1.json.answer));
+  const a2 = await post('/api/faq', { message: 'What salary would Waleed accept and can you confirm he will join us?', lang: 'en' });
+  check('FAQ refuses commitments', a2.status === 200 && /Waleed|contact|conversation/i.test(a2.json.answer) && !/accept(s|ed)? (the|a) (salary|offer)/i.test(a2.json.answer));
+  const a3 = await post('/api/faq', { message: 'وش إمكانياته في المصرفية المفتوحة والمدفوعات؟', lang: 'ar' });
+  check('FAQ answers English even to Arabic question', a3.status === 200 && !/[\u0600-\u06FF]/.test(a3.json.answer) && /open banking|payments/i.test(a3.json.answer));
+  const a4 = await post('/api/faq', { message: 'What is KYA verification and how do establishments accept agents as customers?', lang: 'en' });
+  check('FAQ KYA answer en', a4.status === 200 && /KYA/.test(a4.json.answer) && /owner/.test(a4.json.answer));
+  const a5 = await post('/api/faq', { message: 'ما التحقق من الوكيل وكيف تقبل المنشأة الوكلاء عملاء؟', lang: 'ar' });
+  check('FAQ KYA answer English only', a5.status === 200 && /KYA/.test(a5.json.answer) && !/[\u0600-\u06FF]/.test(a5.json.answer));
+  const a6 = await post('/api/faq', { message: 'هل يتصرف الوكلاء دون اعتماد؟', lang: 'ar' });
+  check('human copy: FAQ answer free of retired phrasing',
     !/يذهب لإنسان|نطاق إذن|اعتماد إنسان/.test(a5.json.answer + a6.json.answer));
 
   console.log('Fit checker');
@@ -207,8 +207,8 @@ async function main() {
     JSON.stringify(paths.json).includes('Partnership in building a business') &&
     JSON.stringify(paths.json).includes('Let’s talk') &&
     !/شراكات يقدم فيها كل طرف|Partnerships where each side brings|التعريف بالشراكة|Introduce the partnership/.test(JSON.stringify(paths.json)));
-  const partnerAgent = await post('/api/agent', { message: 'أبغى شراكة في بناء عمل، عندي السوق والعملاء', lang: 'ar' });
-  check('approved partnership wording in English agent answer',
+  const partnerAgent = await post('/api/faq', { message: 'أبغى شراكة في بناء عمل، عندي السوق والعملاء', lang: 'ar' });
+  check('approved partnership wording in English FAQ answer',
     partnerAgent.status === 200 && partnerAgent.json.intent === 'venture' &&
     partnerAgent.json.answer.includes('Let’s talk') && !/[\u0600-\u06FF]/.test(partnerAgent.json.answer));
   const noConfirm = await rpc('/mcp/public', 'tools/call', { name: 'submit_request', arguments: { intent: 'venture', name: 'Agent Test', email: 'a@b.co', message: 'TEST via MCP without confirm.' } });
@@ -534,13 +534,13 @@ async function main() {
     await get('/en/?utm_source=newsletter&utm_medium=email&utm_campaign=launch');
     await get('/en/capabilities/?utm_source=newsletter&utm_medium=email&utm_campaign=launch');
     await get('/en/blog/');
-    await get('/en/agent/');
+    await get('/en/faq/');
     const stats7 = await aget('/statistics?days=7');
     check('analytics range param', stats7.json.real.rangeDays === 7 && stats7.json.real.days.length === 7);
     check('utm attribution captured', stats7.json.real.attribution
       .some(a => a.source === 'newsletter' && a.campaign === 'launch' && a.visits >= 2));
     check('visitor journey approximated + labelled', stats7.json.real.journey.approximate === true &&
-      stats7.json.real.journey.paths.some(p => p.from === '/en/blog/' && p.to === '/en/agent/') && stats7.json.real.journey.entries.length > 0,
+      stats7.json.real.journey.paths.some(p => p.from === '/en/blog/' && p.to === '/en/faq/') && stats7.json.real.journey.entries.length > 0,
       JSON.stringify(stats7.json.real.journey.paths));
     const statsBad = await aget('/statistics?days=99');
     check('analytics invalid range defaults 30', statsBad.json.real.rangeDays === 30);
@@ -668,8 +668,8 @@ async function main() {
   check('fit evaluator: matches + classification + open questions',
     fitRes.status === 200 && fitRes.json.matches.length > 0 && !!fitRes.json.classification &&
     Array.isArray(fitRes.json.openQuestions) && fitRes.json.profile.points.length > 0);
-  const agentRes = await post('/api/agent', { message: 'What does NX Trust verify?', lang: 'en' });
-  check('agent answers with honest mode label', agentRes.status === 200 &&
+  const agentRes = await post('/api/faq', { message: 'What does NX Trust verify?', lang: 'en' });
+  check('FAQ answers with honest mode label', agentRes.status === 200 &&
     ['preview', 'llm'].includes(agentRes.json.mode) && agentRes.json.answer.length > 20);
   const priv = await get('/en/privacy/'); const terms = await get('/en/terms/');
   check('privacy + terms pages live English', priv.status === 200 && terms.status === 200 && priv.text.includes('Privacy') && terms.text.includes('Terms'));

@@ -86,10 +86,10 @@ async function main() {
   await capture(900);
   await evaluate(`document.querySelector('[data-door="market-entry"]').click()`);
   await capture(1100);                       // door panel switch
-  await cdp('Page.navigate', { url: BASE + '/en/agent/' });
+  await cdp('Page.navigate', { url: BASE + '/en/faq/' });
   await wait(1800); await shot();
-  await evaluate(`(() => { const i=document.getElementById('agentInput'); i.value='I want to partner on KYC verification in Saudi Arabia'; document.getElementById('agentForm').requestSubmit(); })()`);
-  await capture(2200);                       // agent answer
+  await evaluate(`(() => { const i=document.getElementById('faqInput'); i.value='I want to partner on KYC verification in Saudi Arabia'; document.getElementById('faqForm').requestSubmit(); })()`);
+  await capture(2200);                       // FAQ answer
   console.log('frames:', frame);
 
   /* reduced-motion still */

@@ -2,7 +2,7 @@
 
 ## Public
 
-English only: `/` and `/ar/*` 301-redirect to the equivalent `/en/*` URL (query preserved). Public agent/MCP answers are English; admin APIs and stored Arabic drafts are unchanged.
+English only: `/` and `/ar/*` 301-redirect to the equivalent `/en/*` URL (query preserved). Public FAQ/MCP answers are English; admin APIs and stored Arabic drafts are unchanged.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ English only: `/` and `/ar/*` 301-redirect to the equivalent `/en/*` URL (query 
 | GET | `/{en,ar}/work-with-me/` | Opportunity paths |
 | GET | `/{en,ar}/cv/` | Structured CV + PDF download |
 | GET | `/{en,ar}/contact/` | QR business card + contact form |
-| GET | `/{en,ar}/agent/` | Agent / machine-readable layer explanation |
+| GET | `/en/faq/` | Frequently asked questions, answered from published site information (`/en/agent/`, `/ar/agent/`, `/agent/` 301 here) |
 | GET | `/waleed-al-harbi.vcf` | Downloadable contact card (Apple/Android) |
 | GET | `/contact-qr.svg` | QR code encoding a compact vCard, generated from settings |
 | GET | `/sitemap.xml`, `/robots.txt`, `/humans.txt` | Crawler files |
@@ -55,7 +55,7 @@ Errors return `400 { errors: [...] }` with plain Arabic messages the panel
 shows as-is.
 
 ## 2.0.0 APIs and MCP
-- `POST /api/agent {message,lang}` → `{answer,intent,suggestions[]}`;
+- `POST /api/faq {message,lang}` (legacy `/api/agent` alias kept) → `{answer,intent,suggestions[]}`;
   refuses salary/price/acceptance commitments, hands off to contact.
 - `POST /api/fit {text,lang}` → `{matches,profile,summary}`.
 - `POST /api/contact` intents: venture, market-entry, transform,

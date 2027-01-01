@@ -13,7 +13,7 @@ Agent-Ready) with living simulations, sector depth across ten sectors
 as context (never a service catalogue), live projects (NX, Orbit,
 Business Hub, NX Trust, NX Agent-Ready), a blog
 authority engine with automated distribution behind an approval gate,
-Ask Waleed's Agent, formal selective opportunity doors + fit-checker, MCP public/private
+FAQ with answers from published site information, formal selective opportunity doors + fit-checker, MCP public/private
 faces, and a QR contact card. No public CV, employer names, job titles
 or employment achievements; public site English only. His photo
 appears only as the favicon, social share image, and admin login
@@ -77,7 +77,7 @@ Coolify environment variables.
 - **Statistics**: seeded demo numbers, clearly flagged in the admin UI.
 - **Email**: the contact form writes to the admin Requests inbox only.
   No email is sent.
-- **MCP connector / agent chat**: the `/agent/` page and machine-readable
+- **MCP connector / FAQ**: the `/en/faq/` page and machine-readable
   files are live in the build; the public MCP connector itself is a later
   phase after launch approval.
 - **Social handles**: Instagram `@ww.o` is set; X and LinkedIn are empty

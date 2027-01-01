@@ -97,7 +97,7 @@ async function main() {
       [`capability-platforms-${lang}`, `/${lang}/capabilities/platforms/`],
       [`capability-agentic-${lang}`, `/${lang}/capabilities/agentic/`],
       [`projects-${lang}`, `/${lang}/projects/`], [`blog-${lang}`, `/${lang}/blog/`],
-      [`partner-${lang}`, `/${lang}/partner/`], [`agent-${lang}`, `/${lang}/agent/`],
+      [`partner-${lang}`, `/${lang}/partner/`], [`faq-${lang}`, `/${lang}/faq/`],
       [`contact-${lang}`, `/${lang}/contact/`]);
   }
   for (const [name, url] of publicPages) {
@@ -176,29 +176,29 @@ async function main() {
   await goto(BASE + '/en/projects/', 390); await wait(900); await shot('nx-card-390.png');
   check('NX logo rendered on card', await evaluate(`(() => { const i=document.querySelector('.card h3 .nx-logo'); return !!i && i.complete && i.naturalWidth === 480 && i.getBoundingClientRect().height >= 40; })()`));
 
-  // agent chat: full-window overlay flow, desktop then mobile
-  await goto(BASE + '/en/agent/', 1440);
+  // FAQ question finder: full-window overlay flow, desktop then mobile
+  await goto(BASE + '/en/faq/', 1440);
   await evaluate(`document.getElementById('openChatBtn').click()`);
   await wait(700);
   check('chat opens full-window', await evaluate(`(() => { const o=document.getElementById('chatShell'); const r=o.getBoundingClientRect(); return !o.hidden && o.classList.contains('open') && r.width >= innerWidth - 20 && r.height >= innerHeight - 20; })()`));
-  check('suggestions outside transcript, above composer', await evaluate(`(() => { const log=document.getElementById('chatLog'), row=document.getElementById('suggestRow'), form=document.getElementById('agentForm'); return !log.contains(row) && row.getBoundingClientRect().bottom <= form.getBoundingClientRect().top + 1; })()`));
-  await shot('agent-chat-open-1440.png');
+  check('suggestions outside transcript, above composer', await evaluate(`(() => { const log=document.getElementById('chatLog'), row=document.getElementById('suggestRow'), form=document.getElementById('faqForm'); return !log.contains(row) && row.getBoundingClientRect().bottom <= form.getBoundingClientRect().top + 1; })()`));
+  await shot('faq-chat-open-1440.png');
   await evaluate(`document.querySelector('[data-suggest]').click()`);
   await wait(1800);
-  check('tapped suggestion gone, answer in transcript', await evaluate(`(() => { const log=document.getElementById('chatLog'); return log.querySelectorAll('.user-msg').length >= 1 && log.querySelectorAll('.agent-msg').length >= 2 && ![...document.querySelectorAll('[data-suggest]')].some(b => b.textContent === log.querySelector('.user-msg').textContent); })()`));
-  await shot('agent-chat-answer-1440.png');
+  check('tapped suggestion gone, answer in transcript', await evaluate(`(() => { const log=document.getElementById('chatLog'); return log.querySelectorAll('.user-msg').length >= 1 && log.querySelectorAll('.answer-msg').length >= 2 && ![...document.querySelectorAll('[data-suggest]')].some(b => b.textContent === log.querySelector('.user-msg').textContent); })()`));
+  await shot('faq-chat-answer-1440.png');
   await evaluate(`document.getElementById('closeChatBtn').click()`);
   await wait(700);
   check('chat closes smoothly to entry', await evaluate(`document.getElementById('chatShell').hidden && !document.body.classList.contains('chat-open')`));
 
-  await goto(BASE + '/en/agent/', 390);
+  await goto(BASE + '/en/faq/', 390);
   await evaluate(`document.getElementById('openChatBtn').click()`);
   await wait(700);
-  await shot('agent-chat-open-en-390.png');
+  await shot('faq-chat-open-en-390.png');
   await evaluate(`document.querySelector('[data-suggest]').click()`);
   await wait(1800);
-  check('mobile chat suggestion flow', await evaluate(`document.getElementById('chatLog').querySelectorAll('.agent-msg').length >= 2 && document.documentElement.scrollWidth <= innerWidth + 1`));
-  await shot('agent-chat-answer-en-390.png');
+  check('mobile chat suggestion flow', await evaluate(`document.getElementById('chatLog').querySelectorAll('.answer-msg').length >= 2 && document.documentElement.scrollWidth <= innerWidth + 1`));
+  await shot('faq-chat-answer-en-390.png');
   await evaluate(`document.getElementById('closeChatBtn').click()`);
   await wait(700);
   check('mobile chat closes', await evaluate(`document.getElementById('chatShell').hidden`));

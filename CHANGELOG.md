@@ -1,5 +1,23 @@
 # Changelog
 
+## Agent renamed to FAQ — 2027-01-01
+
+- Waleed: the page is not actually an agent, so it must not look like
+  one. Nav/footer/home teaser/page title are now FAQ /
+  «الأسئلة الشائعة», at `/en/faq/`; `/en/agent/`, `/ar/agent/` and
+  `/agent/` 301-redirect there. Presentation and interaction are kept
+  similar, with honesty rewording only: no “Ask Waleed's agent”, no
+  chat persona/avatar/name, answers labelled as drawn from published
+  site information, final decisions Waleed's. The question finder now
+  posts to `/api/faq` (legacy `/api/agent` alias kept), and the FAQ
+  list with FAQPage schema is on the page.
+- Home teaser terminal now shows example questions and answers, with
+  no MCP/agent-connect claim shown to humans. Sitemap, llms/llms-full,
+  resume.json, humans/robots notes, metadata and public MCP
+  descriptor updated in the same batch; private MCP tools unchanged.
+  Guard tests reject the old persona wording and `/en/agent/` links
+  on public surfaces. Asset version faq1.
+
 ## English-only public site — 2027-01-01
 
 - Waleed approved English only. Root and every `/ar/*` public URL

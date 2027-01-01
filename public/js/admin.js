@@ -1521,7 +1521,7 @@ async function viewAi() {
       ${connCard('قنوات السوشال ميديا', stOff,
         'إكس ولينكدإن وإنستغرام غير مربوطة في المعاينة؛ النشر محاكاة مُعلّمة وبوابة الاعتماد تعمل.',
         '#/social?tab=settings', 'إعدادات السوشال')}
-      ${connCard('وكيل الموقع (اسأل وكيل وليد)',
+      ${connCard('الأسئلة الشائعة في الموقع',
         sys.ai.apiKeyConfigured ? stOk : '<span class="tag info">معاينة حتمية</span>',
         sys.ai.apiKeyConfigured
           ? `المزوّد: ${esc(sys.ai.provider || '—')} · النموذج: ${esc(sys.ai.model || '—')}`

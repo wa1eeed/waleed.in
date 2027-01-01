@@ -569,7 +569,7 @@
     }, 90);
   }
 
-  /* ---------- agent terminal typing (home teaser) ---------- */
+  /* ---------- FAQ teaser typing (home) ---------- */
   var termEl = $('#termLines');
   if (termEl && !reduced) {
     var lines = $$('.term-line', termEl).map(function (d) { return d.textContent; });
@@ -694,11 +694,11 @@
     });
   }
 
-  /* ---------- agent chat: full-window overlay ---------- */
-  var agentForm = $('#agentForm');
-  if (agentForm) {
-    var chatShell = $('#chatShell'), chatLog = $('#chatLog'), agentInput = $('#agentInput');
-    var agentBtn = $('#agentBtn'), suggestRow = $('#suggestRow');
+  /* ---------- FAQ question finder: full-window overlay ---------- */
+  var faqForm = $('#faqForm');
+  if (faqForm) {
+    var chatShell = $('#chatShell'), chatLog = $('#chatLog'), agentInput = $('#faqInput');
+    var agentBtn = $('#faqBtn'), suggestRow = $('#suggestRow');
     var handoffRow = $('#handoffRow'), handoffBtn = $('#handoffBtn');
     var openBtn = $('#openChatBtn'), closeBtn = $('#closeChatBtn');
     var asked = {};
@@ -765,11 +765,11 @@
       addMsg('user-msg', message);
       agentInput.value = '';
       agentBtn.disabled = true;
-      var thinking = addMsg('agent-msg thinking', chatShell.getAttribute('data-thinking'));
-      postJSON('/api/agent', { message: message, lang: lang }).then(function (data) {
+      var thinking = addMsg('answer-msg thinking', chatShell.getAttribute('data-thinking'));
+      postJSON('/api/faq', { message: message, lang: lang }).then(function (data) {
         thinking.remove();
         agentBtn.disabled = false;
-        addMsg('agent-msg', data.answer || data.reply || data.message || chatShell.getAttribute('data-error'));
+        addMsg('answer-msg', data.answer || data.reply || data.message || chatShell.getAttribute('data-error'));
         if (Array.isArray(data.suggestions) && suggestRow) {
           suggestRow.innerHTML = '';
           data.suggestions.filter(function (q) { return !asked[q]; }).slice(0, 4).forEach(function (q) {
@@ -788,10 +788,10 @@
       }).catch(function () {
         thinking.remove();
         agentBtn.disabled = false;
-        addMsg('agent-msg', chatShell.getAttribute('data-error'));
+        addMsg('answer-msg', chatShell.getAttribute('data-error'));
       });
     };
-    agentForm.addEventListener('submit', function (e) {
+    faqForm.addEventListener('submit', function (e) {
       e.preventDefault();
       ask((agentInput.value || '').trim());
     });

@@ -41,10 +41,11 @@ engines, and AI systems can never read a different Waleed than people.
   route. `/llms-full.txt` — the full version with experience detail.
 - `/resume.json` — machine-readable profile (JSON Resume shape) from
   the same source of truth.
-- The `/agent/` page explains the layer and its limits to humans and
-  agents. The public MCP connector is a later phase, after launch
-  approval; it will answer, qualify, and prepare — never commit
-  Waleed to a salary, price, or partnership.
+- The `/en/faq/` page answers common questions from published site
+  information, with FAQPage schema; it is not presented as an agent
+  or representative and never commits Waleed to a salary, price, or
+  partnership. Old `/en/agent/` URLs 301 to it. Machine-readable
+  access stays in llms/resume/MCP, not as a human-facing agent claim.
 
 ## 2.0.0
 Answer-first capability pages + FAQ; JSON-LD Person with capability

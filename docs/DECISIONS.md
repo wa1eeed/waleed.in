@@ -403,3 +403,10 @@ toggle/hreflang/Arabic public surfaces are removed. Sitemap, llms,
 metadata/share, public agent and public MCP are English only. The
 Arabic admin panel/workflow and all stored data, including Arabic blog
 drafts, are preserved unchanged.
+
+## 2027-01-01 — Agent page renamed FAQ
+Waleed directed renaming Agent to FAQ because it is not actually an
+agent and must not be presented as one. Presentation/interaction stay
+similar; only name, URL (`/en/faq/`, old agent URLs 301), persona
+wording and machine-file references change. Answers are labelled as
+drawn from published site information; no representative claim.

@@ -22,7 +22,7 @@ Project stack cards interaction/presentation unchanged.
 - Projects: principal projects in operation (cards untouched by request).
 - Blog: his thinking, no filler.
 - Opportunities: selectivity, fit, three steps.
-- Agent/MCP: a site agents can read; ask the agent.
+- FAQ: common questions, answered from published site information (renamed from Agent 2027-01-01; presentation kept, persona removed).
 - Contact: introduce the opportunity, classified.
 Verdict: existing pull-copy already matches page-story spine; no headline
 rewrites needed. Living thing chosen: the Riyadh signal light (emerald
@@ -34,7 +34,7 @@ handled", calm and formal, no mascot.
 - Hero globe slow breathing + pointer lean a few px.
 - Engine tiles lean toward pointer, emerald light follows, sim wakes.
 - Proof/article cards spring lift; door buttons slide; button press timing.
-- Agent terminal lines arrive staggered, caret blinks; blog empty-state
+- FAQ teaser lines arrive staggered, caret blinks; blog empty-state
   pills stagger in.
 - Closing footer lit-window grid breathing.
 - Arrival transitions use settle curve; reduced-motion disables all.

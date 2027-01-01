@@ -122,7 +122,7 @@ function publicPaths() {
     ...agent.capabilities().map(c => `/en/capabilities/${c.id}/`),
     '/en/projects/', '/en/blog/',
     ...db().articles.filter(a => a.status === 'published' && a.lang === 'en').map(a => `/en/blog/${a.slug}/`),
-    '/en/partner/', '/en/agent/', '/en/contact/'];
+    '/en/partner/', '/en/faq/', '/en/contact/'];
 }
 function sitemap() {
   const urls = publicPaths().map(p => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n');
@@ -141,7 +141,7 @@ Disallow: /mcp/private
 # ${SITE_URL}/llms.txt
 # ${SITE_URL}/llms-full.txt
 # ${SITE_URL}/resume.json
-# Public agent tools (MCP): ${SITE_URL}/mcp/public
+# Public information tools (MCP): ${SITE_URL}/mcp/public
 
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
@@ -151,7 +151,7 @@ Contact: w@waleed.in
 
 /* SITE */
 Built with HTML5, CSS and JavaScript. The public site is English only.
-Agent access: ${SITE_URL}/mcp/public
+Information tools (MCP): ${SITE_URL}/mcp/public
 `;
 function llms(full) {
   const p = db().settings.profile;
@@ -201,10 +201,10 @@ ${agent.nowItems(db().settings, 'en').map(n => `- ${n}`).join('\n')}
 - Projects: ${SITE_URL}/en/projects/
 - Blog: ${SITE_URL}/en/blog/
 - Collaboration and Opportunities: ${SITE_URL}/en/partner/
-- Agent: ${SITE_URL}/en/agent/
+- FAQ: ${SITE_URL}/en/faq/
 - Contact (QR business card + classified form): ${SITE_URL}/en/contact/
 - Machine-readable profile: ${SITE_URL}/resume.json
-- Public agent tools (MCP): ${SITE_URL}/mcp/public
+- Public information tools (MCP): ${SITE_URL}/mcp/public
 `;
   if (!full) return head;
   return head + `
@@ -224,15 +224,16 @@ ${published.length
     ? published.map(a => `- ${a.title}: ${agent.clean(a.answerSummary || a.summary || '')} (${SITE_URL}/en/blog/${a.slug}/)`).join('\n')
     : '- Nothing published yet. Drafts wait for Waleed to approve them before they go out.'}
 
-## Agent layer
-People read this site and AI search engines index it. Agents can call it directly through
-the public MCP tools at ${SITE_URL}/mcp/public: his areas of expertise, projects, published
-articles and the opportunities he looks at. A request can be sent through those tools, but
-only after the visitor has seen a summary of it and confirmed it.
+## Machine-readable access
+People read this site and AI search engines index it. Software can also read the published
+facts directly through the public MCP tools at ${SITE_URL}/mcp/public: his areas of expertise,
+projects, published articles and the opportunities he looks at. A request can be sent through
+those tools, but only after the visitor has seen a summary of it and confirmed it.
 
-The agent answers questions and helps a visitor judge whether there is a fit. It does not
-commit Waleed Al Harbi to a salary, a price, acceptance or availability. To have a specific
-opportunity looked at, introduce it through the site or ask the agent.
+The FAQ page at ${SITE_URL}/en/faq/ answers common questions from the information published
+on this site. It is not a person and it does not commit Waleed Al Harbi to a salary, a price,
+acceptance or availability. To have a specific opportunity looked at, introduce it through
+the contact page.
 `;
 }
 /* Structured capability profile — deliberately NOT an employment history:
@@ -265,7 +266,8 @@ function resumeJson() {
       start: `${SITE_URL}/en/contact/?intent=${d.id}`
     })),
     now: agent.nowItems(db().settings, 'en'),
-    agent: { mcpPublic: `${SITE_URL}/mcp/public`, page: `${SITE_URL}/en/agent/` },
+    faq: { page: `${SITE_URL}/en/faq/` },
+    informationTools: { mcpPublic: `${SITE_URL}/mcp/public` },
     profiles: [
       db().settings.social.x ? { network: 'X', username: db().settings.social.x, url: 'https://x.com/' + db().settings.social.x } : null,
       db().settings.social.instagram ? { network: 'Instagram', username: db().settings.social.instagram, url: 'https://instagram.com/' + db().settings.social.instagram } : null,
@@ -962,7 +964,7 @@ function renderNotFound(res, lang, settings) {
 
 /* Legacy URL map. A tailored capability pack replaces the old public
    document: /cv/ goes to the partner path, where the pack is prepared
-   per opportunity through the partner/agent flow. */
+   per opportunity through the partner/FAQ flow. */
 const EXPERTISE_MAP = { insurance: 'leadership', logistics: 'leadership', automotive: 'leadership', financial: 'trust', ai: 'agentic', 'agentic-economy': 'agentic', kya: 'agentic', money: 'trust', 'agent-ready': 'agentic' };
 function legacyRedirect(pathname) {
   const fixed = {
@@ -975,7 +977,8 @@ function legacyRedirect(pathname) {
     '/projects': '/en/projects/', '/projects/': '/en/projects/',
     '/blog': '/en/blog/', '/blog/': '/en/blog/',
     '/partner': '/en/partner/', '/partner/': '/en/partner/',
-    '/agent': '/en/agent/', '/agent/': '/en/agent/',
+    '/agent': '/en/faq/', '/agent/': '/en/faq/',
+    '/faq': '/en/faq/', '/faq/': '/en/faq/',
     '/contact': '/en/contact/', '/contact/': '/en/contact/',
     /* The document file stays on disk but is no longer served publicly. */
     '/Waleed_Al_Harbi_CV_EN_Final_v5_2.pdf': '/en/partner/',
@@ -983,6 +986,7 @@ function legacyRedirect(pathname) {
     '/assets/Waleed-Al-Harbi.vcf': '/waleed-al-harbi.vcf'
   };
   if (fixed[pathname]) return fixed[pathname];
+  if (/^\/(en|ar)\/agent\/?$/.test(pathname)) return '/en/faq/';
   const capLegacy = pathname.match(/^\/(en|ar)\/capabilities\/(money|agent-ready)\/?$/);
   if (capLegacy) return `/en/capabilities/${capLegacy[2] === 'money' ? 'trust' : 'agentic'}/`;
   const m = pathname.match(/^\/(en|ar)\/(cv|ventures|expertise|ideas|work-with-me)(\/([a-z0-9-]+))?\/?$/);
@@ -1083,7 +1087,7 @@ async function handle(req, res) {
           blogKeysActive: keys.filter(k => mcp.publicKey(k).active && k.preset !== 'read_only').length,
           keysActive: keys.filter(k => mcp.publicKey(k).active).length } }); }
 
-    /* MCP: public agent face + private publishing/management surface */
+    /* MCP: public information tools + private publishing/management surface */
     if (pathname === '/mcp/public' || pathname === '/mcp/private') {
       return mcp.handle(req, res, url, { readBody, sendJson, createRequest,
         publishGate: articlePublishGate, siteUrl: SITE_URL });
@@ -1099,7 +1103,7 @@ async function handle(req, res) {
       if (result.errors) return sendJson(res, 400, { errors: result.errors });
       return sendJson(res, 201, { ok: true, ref: result.ref, intent: result.item.intent });
     }
-    if (pathname === '/api/agent' && req.method === 'POST') {
+    if ((pathname === '/api/faq' || pathname === '/api/agent') && req.method === 'POST') {
       const body = await readBody(req);
       if (!body.message || String(body.message).trim().length < 2) {
         return sendJson(res, 400, { errors: ['Write a question.'] });
@@ -1123,7 +1127,7 @@ async function handle(req, res) {
         settings.ai?.knowledge || ''
       ].join('\n');
       const smart = await llm.ask({ settings,
-        system: `You are Waleed Al Harbi's site agent on waleed.in. Answer ONLY from the approved knowledge below; if it does not cover the question, say so and point to introducing the opportunity through the contact page. Never commit Waleed to salary, price, acceptance, availability or terms; decisions are his after an introduction. Never invent employers, job titles or employment achievements. He considers select opportunities selectively; he is not searching for partnerships or a job, and nothing here is a freelance offer or price list. Reply in English only, formal, plain and human, short. End with the most relevant page URL from the knowledge when one fits.\n\nAPPROVED KNOWLEDGE:\n${knowledge}`,
+        system: `You answer frequently asked questions on waleed.in from published information. You are not Waleed and not his agent or representative; never present yourself as either. Answer ONLY from the approved knowledge below; if it does not cover the question, say so and point to introducing the opportunity through the contact page. Never commit Waleed to salary, price, acceptance, availability or terms; decisions are his after an introduction. Never invent employers, job titles or employment achievements. He considers select opportunities selectively; he is not searching for partnerships or a job, and nothing here is a freelance offer or price list. Reply in English only, formal, plain and human, short. End with the most relevant page URL from the knowledge when one fits.\n\nAPPROVED KNOWLEDGE:\n${knowledge}`,
         user: String(body.message).slice(0, 2000) });
       if (smart) {
         const u = llm.usage(settings);
@@ -1204,7 +1208,7 @@ async function handle(req, res) {
     /* English-only public site: every Arabic public URL permanently
        redirects to its English equivalent, preserving the query. */
     if (pathname === '/ar' || pathname.startsWith('/ar/')) {
-      const target = '/en' + pathname.slice(3) + (url.search || '');
+      const target = ('/en' + pathname.slice(3)).replace(/^\/en\/agent(\/?)$/, '/en/faq/') + (url.search || '');
       return redirect(res, 301, target === '/en' ? '/en/' + (url.search || '') : target);
     }
     /* permanent redirects from previous URL structures */
@@ -1261,7 +1265,7 @@ async function handle(req, res) {
         const intent = url.searchParams.get('intent');
         return render(res, ['partnerPage', 'workPage'], lang, settings, intent ? mapIntent(intent) : null);
       }
-      if (rest === '/agent/') return render(res, ['agentPage'], lang, settings);
+      if (rest === '/faq/') return render(res, ['faqPage'], lang, settings);
       if (rest === '/privacy/') return render(res, ['legalPage'], lang, settings, 'privacy');
       if (rest === '/terms/') return render(res, ['legalPage'], lang, settings, 'terms');
       if (rest === '/contact/') {
