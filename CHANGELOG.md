@@ -1,5 +1,18 @@
 # Changelog
 
+## Approved share image v3 — 2027-01-01
+
+- Waleed approved share-image v3 after preview: formal creative black
+  background, his circular photo complete in its original frame, no
+  dots/circles/orbits behind the photo, photo inset from card margins.
+- Published under versioned filenames `og-ar-v3.jpg` / `og-en-v3.jpg`
+  (1200x630, with `.b64` repo copies) so social caches fetch the new
+  card. OG and Twitter metadata on every page use the language v3
+  image by default; persisted old defaults (`og.png`, `og-ar.jpg`,
+  `og-en.jpg`) migrate on boot. Article schema image follows v3.
+- Docs and SEO/AEO/GEO notes updated in the same batch; llms files
+  carry no share-image filename, checked unchanged.
+
 ## Hero bio and balance — 2027-01-01
 
 - Waleed approved the third short bio, placed below his name as the

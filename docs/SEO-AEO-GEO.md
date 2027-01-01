@@ -10,8 +10,10 @@ engines, and AI systems can never read a different Waleed than people.
   redirects to `/en/`; canonical URLs; `hreflang` en/ar with
   `x-default` = English on every page and in the sitemap.
 - Open Graph and Twitter cards with a 1200x630 share image per
-  language (`public/img/og-en.jpg` / `og-ar.jpg`) carrying Waleed's
-  photo by his 2026-12-30 exception (cropped-face composition);
+  language (`public/img/og-en-v3.jpg` / `og-ar-v3.jpg`) carrying Waleed's
+  circular photo exactly in its original frame (approved v3,
+  2027-01-01: formal black background, no dots/orbits behind the
+  photo, photo inset from the card margins);
   the favicon is the same photo exactly as supplied inside its
   circular frame, no crop of the frame, transparent outside the
   circle (16/32/180/192/512 + ico + manifest).
@@ -57,7 +59,7 @@ machine-readable file (test-asserted).
 ## 2026-12-30 — Photo identity, pull copy, admin SEO settings
 - Favicon is Waleed's photo at 16/32/180/192/512 + ico, with
   `site.webmanifest`; share image is a composed 1200x630 photo card
-  per language (`og-en.jpg` / `og-ar.jpg`), Person schema image is
+  per language (`og-en-v3.jpg` / `og-ar-v3.jpg`), Person schema image is
   the portrait. Portrait stays out of hero/pages by his decision.
 - Every page: title, description, keywords, robots, canonical,
   hreflang en/ar/x-default, OG/Twitter with image dimensions and

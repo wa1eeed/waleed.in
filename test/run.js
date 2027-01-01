@@ -136,7 +136,7 @@ async function main() {
     siteCss.includes('.sim-dark .sim-live{color:#34D399}') &&
     siteCss.includes('.sim-dark .task{background:#16203C;color:#F6F4EF') &&
     siteCss.includes('.t-accent .sim-tag{color:#E4F2EA}'));
-  check('favicon + og photo assets in head', home.includes('/favicon.ico') && home.includes('favicon-180.png') && home.includes('site.webmanifest') && home.includes('/img/og-en.jpg') && bodies['/ar/'].includes('/img/og-ar.jpg'));
+  check('favicon + og photo assets in head', home.includes('/favicon.ico') && home.includes('favicon-180.png') && home.includes('site.webmanifest') && home.includes('/img/og-en-v3.jpg') && home.includes('twitter:image') && bodies['/ar/'].includes('/img/og-ar-v3.jpg') && bodies['/ar/'].includes('twitter:image') && !home.includes('/img/og-en.jpg"') && !bodies['/ar/'].includes('/img/og-ar.jpg"'));
   check('seo meta complete en/ar', home.includes('rel="canonical"') && home.includes('hreflang="x-default"') && home.includes('name="robots"') && home.includes('og:image:width') && home.includes('"@type":"Person"') && bodies['/ar/'].includes('مجالات الخبرة'));
   check('arabic home RTL', bodies['/ar/'].includes('dir="rtl"') && bodies['/ar/'].includes('وليد الحربي'));
   const root = await get('/', { headers: { 'Accept-Language': 'ar-SA,ar;q=0.9' } });

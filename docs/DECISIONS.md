@@ -385,3 +385,11 @@ content source and propagates to home, collaboration, FAQ, agent,
 MCP, llms/llms-full, resume.json and metadata; the rejected title,
 description and button are test-guarded and migrated out of persisted
 settings and demo seeds.
+
+## Share image v3 (2027-01-01)
+
+Waleed approved v3 from preview before publishing: formal creative
+black background, circular photo complete in its original frame, no
+dots/circles/orbits behind the photo, photo inset from the card
+margins. Versioned filenames `og-ar-v3.jpg` / `og-en-v3.jpg` for
+OG/Twitter on all pages; old persisted defaults migrate on boot.

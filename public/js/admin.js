@@ -659,7 +659,7 @@ function articleForm(a) {
       <label class="f">وصف SEO<textarea name="seoDescription" rows="2">${esc(a?.seoDescription || '')}</textarea></label>
       <label class="f">ملخص يجيب عن السؤال الرئيسي<textarea name="answerSummary" rows="2">${esc(a?.answerSummary || '')}</textarea></label>
       <div class="form-2">
-        <label class="f">صورة المشاركة OG (رابط)<input name="seoOgImage" value="${esc(a?.seoOgImage || '')}" dir="ltr" placeholder="/img/og-ar.jpg"></label>
+        <label class="f">صورة المشاركة OG (رابط)<input name="seoOgImage" value="${esc(a?.seoOgImage || '')}" dir="ltr" placeholder="/img/og-ar-v3.jpg"></label>
         <label class="f">Robots<select name="seoRobots">${options({'': 'افتراضي الموقع', 'index,follow': 'index,follow', 'noindex,follow': 'noindex,follow', 'noindex,nofollow': 'noindex,nofollow'}, a?.seoRobots || '')}</select></label>
       </div>
       <label class="f">Canonical (اختياري)<input name="seoCanonical" value="${esc(a?.seoCanonical || '')}" dir="ltr" placeholder="https://waleed.in/..."></label>
@@ -1632,8 +1632,8 @@ function settingsGeneral(body, s, sys) {
       <label class="f">الكلمات المفتاحية (إنجليزي)<textarea name="keywordsEn" rows="2" dir="ltr">${esc(s.seo.keywordsEn || '')}</textarea></label>
       <label class="f">الكلمات المفتاحية (عربي)<textarea name="keywordsAr" rows="2">${esc(s.seo.keywordsAr || '')}</textarea></label>
       <div class="form-2">
-        <label class="f">صورة المشاركة OG (إنجليزي)<input name="ogImageEn" value="${esc(s.seo.ogImageEn || '/img/og-en.jpg')}" dir="ltr"></label>
-        <label class="f">صورة المشاركة OG (عربي)<input name="ogImageAr" value="${esc(s.seo.ogImageAr || '/img/og-ar.jpg')}" dir="ltr"></label>
+        <label class="f">صورة المشاركة OG (إنجليزي)<input name="ogImageEn" value="${esc(s.seo.ogImageEn || '/img/og-en-v3.jpg')}" dir="ltr"></label>
+        <label class="f">صورة المشاركة OG (عربي)<input name="ogImageAr" value="${esc(s.seo.ogImageAr || '/img/og-ar-v3.jpg')}" dir="ltr"></label>
       </div>
       <div class="form-2">
         <label class="f">أيقونة الموقع Favicon — رفع صورة<input type="file" id="favicon-file" accept="image/*"></label>

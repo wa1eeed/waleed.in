@@ -33,8 +33,10 @@ Exception granted 2026-12-30: his supplied photo, original
 untouched, is used only as the site favicon (all sizes, exactly
 as supplied inside its circular frame with no crop of the frame,
 transparent outside the circle — Waleed's clarification the same
-day) and the 1200x630 social share image (`og-en.jpg` /
-`og-ar.jpg`, cropped-face composition). No
+day) and the 1200x630 social share image (`og-en-v3.jpg` /
+`og-ar-v3.jpg`, approved v3 2027-01-01: circular photo in its
+original frame on a formal black background, no dots or orbits
+behind the photo, photo inset from the card margins). No
 placeholder or monogram stands in for him in the interface.
 Reconsider interface placement only when Waleed reopens it.
 
