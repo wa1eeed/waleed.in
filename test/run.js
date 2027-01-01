@@ -63,6 +63,7 @@ async function main() {
     !home.includes('<a class="brand" href="/en/">Waleed Al Harbi</a>'));
   check('nav assets versioned against stale cache', home.includes('/css/site.css?v=') && home.includes('/js/site.js?v='));
   const siteCss = fs.readFileSync(path.join(__dirname, '..', 'public/css/site.css'), 'utf8');
+  check('hero restored pre-v6: free globe, no framed pane or name rule', !siteCss.includes('editorial two-column') && !siteCss.includes('.hero-name::before') && siteCss.includes('#globeWrap{position:absolute;top:52%') && siteCss.includes('.hero-bio{font-size:19px;line-height:1.65;color:var(--grey);max-width:44em'));
   check('mobile nav swap: ar menu right logo left / en mirrored, no brand text, no contact in bar',
     siteCss.includes('html[dir="rtl"] .nav .menu-btn{grid-column:2;justify-self:end}') &&
     siteCss.includes('html[dir="rtl"] .nav .brand{grid-column:1;justify-self:start}') &&

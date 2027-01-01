@@ -1,5 +1,16 @@
 # Changelog
 
+## Hero and statement section restored — 2027-01-01
+
+- Waleed rejected the v6 hero redesign (framed globe pane, name rule,
+  side-ruled subline) and its effect on the section below. Restored
+  the pre-v6 hero and statement-section design exactly: free globe,
+  original spacing, buttons and scroll cue.
+- Kept only the three approved fixes: non-repeating subline, balanced
+  bio wrap (44em, text-wrap balance), headline period attached.
+- Guard test rejects the v6 pane CSS returning. Docs/llms/SEO checked:
+  copy unchanged from the repetition fix, so llms stays consistent.
+
 ## Hero repetition fix and full redesign — 2027-01-01
 
 - Kept Waleed's approved bio below his name and rewrote the subline
