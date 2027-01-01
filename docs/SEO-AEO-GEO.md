@@ -110,3 +110,5 @@ rejected partnership title, description and button are guarded by
 tests across those surfaces.
 
 Hero bio 2027-01-01: `profile.heroBio` is the single source for the visible subtitle and the llms/llms-full opening line; home meta description keeps the fuller profile text.
+
+Hero subline 2027-01-01: the line under the headline describes method only (idea to daily operation, automation, integration, compliance, record) and deliberately does not repeat the approved bio leadership/sectors/agent wording; llms opening remains the approved bio.

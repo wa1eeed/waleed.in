@@ -1,5 +1,22 @@
 # Changelog
 
+## Hero repetition fix and full redesign — 2027-01-01
+
+- Kept Waleed's approved bio below his name and rewrote the subline
+  under the headline so it no longer repeats leadership, sectors or
+  agent readiness: Arabic «من الفكرة الأولى إلى التشغيل اليومي: أتمتة
+  وربط وامتثال، بمسؤولية واضحة وسجل يوثق كل خطوة.» with a natural
+  English equivalent. Guard tests reject the old duplicated subline
+  in the hero.
+- Full hero redesign: editorial reading column with emerald rule by
+  the name, balanced bio wrap, headline period attached inside the
+  accent phrase, method subline with emerald side rule, larger CTAs,
+  and the globe contained in its own formal framed pane opposite the
+  text (faint corner motif on mobile), never colliding with copy or
+  buttons; scroll cue aligned to the reading edge, clear of CTAs.
+- Docs and SEO/AEO/GEO notes updated in the same batch; llms files
+  carry the approved bio only and were checked consistent.
+
 ## Approved share image v3 — 2027-01-01
 
 - Waleed approved share-image v3 after preview: formal creative black
