@@ -220,3 +220,5 @@ CSS/JS URLs are versioned (`ASSET_V`) against stale-cache bars.
 Hero eyebrow: deep emerald ink #04402F, weight 750.
 
 Hero 2027-01-01: name first, approved short bio directly below it as subtitle, no eyebrow above the name; headline capped 68px EN / 60px AR, globe at -10%, first-screen buttons desktop and mobile.
+
+- Home type scale (2027-01-01): statement <=36px, section titles <=46px desktop / <=36px mobile, card titles <=44px, footer <=56px, per NX 12-56 scale. Plain headings: «مجالات خبرتي في أربع مجموعات», «ثلاث طرق للتعاون معي».

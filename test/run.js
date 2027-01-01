@@ -113,8 +113,8 @@ async function main() {
   check('project cards show real capabilities', bodies['/ar/'].includes('تقسيم المدفوعات') && bodies['/ar/'].includes('وكلاء MCP') &&
     bodies['/ar/'].includes('واجهة المنشأة المؤتمتة') && bodies['/ar/'].includes('صلة ملاحظة') &&
     bodies['/ar/'].includes('آيبان مشترك') && !/موقع ذكي|طلبات جديدة.*23|منتجات واشتراكات.*واجهة العميل حية/.test(allPublic));
-  check('three visitor paths home ar/en', bodies['/ar/'].includes('ثلاثة زوار،') && bodies['/ar/'].includes('شركة تدرس مهمة قيادية') &&
-    bodies['/ar/'].includes('جهة تدعو إلى حضور معرفي وتدريب') && home.includes('Three visitors,') && home.includes('An organisation inviting knowledge and training'));
+  check('three visitor paths home ar/en', bodies['/ar/'].includes('ثلاث طرق') && !bodies['/ar/'].includes('ثلاثة زوار') && bodies['/ar/'].includes('مجالات خبرتي') && !bodies['/ar/'].includes('وصورة واحدة') && bodies['/ar/'].includes('شركة تدرس مهمة قيادية') &&
+    bodies['/ar/'].includes('جهة تدعو إلى حضور معرفي وتدريب') && home.includes('Three ways') && !home.includes('Three visitors') && home.includes('My expertise,') && !home.includes('one picture') && home.includes('An organisation inviting knowledge and training'));
   check('collaboration page: three classifications, no service door', bodies['/ar/partner/'].includes('التعاون والفرص | وليد الحربي') &&
     bodies['/ar/partner/'].includes('مهام قيادية عليا') && bodies['/ar/partner/'].includes('شراكات وتعاون تجاري') &&
     bodies['/ar/partner/'].includes('حضور معرفي وتدريب') && bodies['/ar/partner/'].includes('محاضرات وورش وبرامج تدريبية') &&
@@ -122,7 +122,7 @@ async function main() {
     !/طلب خدمة عبر NX|Service request through NX|حضور إعلامي ومتحدث|Media presence and speaking|intent=service/.test(allPublic));
   check('capability depth complete, no CV framing', bodies['/ar/'].includes('أربع مجموعات') && bodies['/ar/'].includes('من فكرة المنتج إلى إطلاقه') && bodies['/ar/'].includes('خبرة مباشرة') && !bodies['/ar/'].includes('عمق قيادي') &&
     bodies['/ar/'].includes('عمليات التأمين والمطالبات') && bodies['/ar/'].includes('حوكمة التشغيل وأطر مؤشرات الأداء') &&
-    home.includes('Four groups') && home.includes('Direct experience') && !home.includes('Led in depth') && home.includes('Insurance operations and claims') &&
+    home.includes('four groups') && home.includes('Direct experience') && !home.includes('Led in depth') && home.includes('Insurance operations and claims') &&
     !/MEDGULF|Al Rajhi|CARZ|CARVO|Total Loss Manager|Chief Executive/.test(allPublic));
   check('no awkward commitment phrasing in chat copy', !/يؤكده وليد بنفسه|يؤكدها وليد بنفسه|confirms anything binding himself/.test(allPublic));
   check('human copy: quoted machine phrasing retired everywhere public',

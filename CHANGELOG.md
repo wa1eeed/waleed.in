@@ -1,5 +1,22 @@
 # Changelog
 
+## Home type scale and plain headings — 2027-01-01
+
+- Waleed: the section below the hero was far too large. Audited every
+  home section against the NX type scale (12-56): statement text
+  64px -> clamp(24px,3vw,36px) (22-28 mobile), section titles
+  68px -> <=46 desktop / <=36 mobile, capability-groups title
+  58px -> <=42, project card titles 66px -> <=44, footer title
+  112px -> <=56, tile/audience/proof/path/empty-state titles
+  reduced to hierarchy. Body copy unchanged at 15.5-17.5px.
+- Plain human headings: «أربع مجموعات، وصورة واحدة» ->
+  «مجالات خبرتي في أربع مجموعات» (My expertise, in four groups);
+  «ثلاثة زوار، وثلاثة أبواب» -> «ثلاث طرق للتعاون معي»
+  (Three ways to work with me); capabilities title -> «أربع
+  مجموعات رئيسية» (Four main groups). Guard tests reject the old
+  phrases. llms/metadata checked: headings are visible copy only,
+  no claim change, llms stays consistent. Asset version type1.
+
 ## Hero and statement section restored — 2027-01-01
 
 - Waleed rejected the v6 hero redesign (framed globe pane, name rule,
