@@ -1,5 +1,22 @@
 # Changelog
 
+## Approved partnership wording + CTA — 2027-01-01
+
+- Waleed approved the third partnership wording: Arabic title
+  «شراكة في بناء عمل» and description «أدخل الشراكات من جهة المنتج
+  والتشغيل وتطوير الأعمال: منصات وأتمتة وربط وامتثال وشراكات مع
+  جهات حكومية وشركات. والطرف الآخر يأتي بالسوق أو الترخيص أو
+  العملاء.» English: "Partnership in building a business" with the
+  natural equivalent description.
+- Partnership button renamed «لنتواصل» / "Let's talk".
+- Applied from the door content source across home, collaboration,
+  FAQ, agent (including fallback), MCP partnership paths,
+  llms/llms-full, resume.json and collaboration metadata.
+  Persisted settings/demo seeds migrate exact legacy strings.
+  Guard tests cover the new wording and absence of the rejected
+  title, description and button. Docs and SEO/AEO/GEO notes updated
+  in the same batch.
+
 ## Unified analytics page (NX copy) — 2026-12-31
 
 - Owner direction: statistics + analytics are ONE page, exact copy

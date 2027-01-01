@@ -84,6 +84,14 @@ async function main() {
   check('formal opportunity doors en/ar', ['Strategic partnerships', 'Senior leadership mandates',
       'Product and platform collaboration', 'Knowledge presence and training'].every(x => allPublic.includes(x)) &&
     ['شراكات استراتيجية', 'مهام قيادية عليا', 'تعاون في بناء منتج ومنصة', 'حضور معرفي وتدريب'].every(x => allPublic.includes(x)));
+  check('approved partnership wording + CTA public ar/en',
+    bodies['/ar/'].includes('شراكة في بناء عمل') &&
+    bodies['/ar/partner/'].includes('أدخل الشراكات من جهة المنتج والتشغيل وتطوير الأعمال: منصات وأتمتة وربط وامتثال وشراكات مع جهات حكومية وشركات. والطرف الآخر يأتي بالسوق أو الترخيص أو العملاء.') &&
+    bodies['/ar/partner/'].includes('>لنتواصل</a>') &&
+    home.includes('Partnership in building a business') &&
+    bodies['/en/partner/'].includes('I come into partnerships on the product, operations and business development side: platforms, automation, integration, compliance, and partnerships with government organisations and companies. The other side brings the market, the licence or the customers.') &&
+    bodies['/en/partner/'].includes('>Let’s talk</a>') &&
+    !/شراكات يقدم فيها كل طرف ما ينقص الطرف الآخر|قد يكون عندك السوق أو الترخيص|أوضح ما يكون هذا في التحقق والمدفوعات|Partnerships where each side brings what the other lacks|You may have the market, a licence|each side brings what the other lacks|التعريف بالشراكة|Introduce the partnership/.test(allPublic));
   check('no venture-builder wording public', !/venture builder|باني منصات|باني مشاريع/i.test(allPublic));
   check('no em dash on public pages', !allPublic.includes('—'));
   check('no seeking/freelance tone public', !/ابحث عن فرصة|أبحث عن فرصة|looking for (a job|opportunities|work)|seeking (a job|opportunities)|hire me|freelanc/i.test(allPublic));
@@ -165,6 +173,12 @@ async function main() {
   const llmsFull = await get('/llms-full.txt');
   check('human copy: retired phrasing absent from llms + resume',
     !/يذهب لإنسان|نطاق إذن|considered selectively|permission scope|accept agents as customers|agentic-economy readiness/.test(llms.text + llmsFull.text + JSON.stringify(resume)));
+  check('approved partnership wording in llms + resume, old absent',
+    llms.text.includes('Partnership in building a business') &&
+    llmsFull.text.includes('The other side brings the market, the licence or the customers.') &&
+    JSON.stringify(resume).includes('شراكة في بناء عمل') &&
+    JSON.stringify(resume).includes('Let’s talk') &&
+    !/Partnerships where each side brings|You may have the market, a licence|شراكات يقدم فيها كل طرف|التعريف بالشراكة|Introduce the partnership/.test(llms.text + llmsFull.text + JSON.stringify(resume)));
   const vcf = await get('/waleed-al-harbi.vcf');
   check('vCard expert title, phone present', vcf.text.includes('FN:Waleed Al Harbi') &&
     vcf.text.includes('TEL;TYPE=CELL:+966570009449') && !/Director|CTO/.test(vcf.text));
@@ -211,6 +225,18 @@ async function main() {
   check('public get_capabilities four groups + KYA + sectors', JSON.stringify(caps.json).includes('leadership') && JSON.stringify(caps.json).includes('subfields') &&
     JSON.stringify(caps.json).includes('KYA') && JSON.stringify(caps.json).includes('HealthTech') &&
     !/venture builder/i.test(JSON.stringify(caps.json)));
+  const paths = await rpc('/mcp/public', 'tools/call', { name: 'get_partnership_paths', arguments: {} });
+  check('approved partnership wording in MCP paths, old absent',
+    JSON.stringify(paths.json).includes('شراكة في بناء عمل') &&
+    JSON.stringify(paths.json).includes('Partnership in building a business') &&
+    JSON.stringify(paths.json).includes('لنتواصل') &&
+    JSON.stringify(paths.json).includes('Let’s talk') &&
+    !/شراكات يقدم فيها كل طرف|Partnerships where each side brings|التعريف بالشراكة|Introduce the partnership/.test(JSON.stringify(paths.json)));
+  const partnerAgent = await post('/api/agent', { message: 'أبغى شراكة في بناء عمل، عندي السوق والعملاء', lang: 'ar' });
+  check('approved partnership wording in agent answer',
+    partnerAgent.status === 200 && partnerAgent.json.answer.includes('شراكة في بناء عمل') &&
+    partnerAgent.json.answer.includes('لنتواصل') &&
+    !/شراكات يقدم فيها كل طرف|التعريف بالشراكة/.test(partnerAgent.json.answer));
   const noConfirm = await rpc('/mcp/public', 'tools/call', { name: 'submit_request', arguments: { intent: 'venture', name: 'Agent Test', email: 'a@b.co', message: 'TEST via MCP without confirm.' } });
   check('submit_request requires confirm', JSON.stringify(noConfirm.json).includes('confirm'));
   const withConfirm = await rpc('/mcp/public', 'tools/call', { name: 'submit_request', arguments: { intent: 'venture', name: 'Agent Test', email: 'a@b.co', message: 'TEST via MCP with confirm.', confirm: true } });

@@ -271,7 +271,7 @@ function resumeJson() {
     sectors: agent.sectors(),
     expertiseFields: agent.expertiseFields(),
     partnershipPaths: agent.doors().map(d => ({
-      id: d.id, name: d.name, headline: d.headline, body: d.body,
+      id: d.id, name: d.name, headline: d.headline, body: d.body, cta: d.cta,
       start: `${SITE_URL}/en/contact/?intent=${d.id}`
     })),
     now: agent.nowItems(db().settings, 'en'),

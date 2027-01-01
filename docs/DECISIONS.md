@@ -371,3 +371,17 @@ Waleed does not want sole-founder or daily-work phrasing. Canonical:
 والتطوير والتوسع.» English equivalent uses co-founded and technical
 integration with government systems. Short labels: co-founder /
 شارك في تأسيس. Guard tests enforce it.
+
+## Partnership wording and CTA (2027-01-01)
+
+Waleed approved the third partnership wording. Arabic title:
+«شراكة في بناء عمل». Arabic description: «أدخل الشراكات من جهة
+المنتج والتشغيل وتطوير الأعمال: منصات وأتمتة وربط وامتثال
+وشراكات مع جهات حكومية وشركات. والطرف الآخر يأتي بالسوق أو
+الترخيص أو العملاء.» English title: "Partnership in building a
+business", with the natural equivalent description. The partnership
+button is «لنتواصل» / "Let's talk". The wording lives in the door
+content source and propagates to home, collaboration, FAQ, agent,
+MCP, llms/llms-full, resume.json and metadata; the rejected title,
+description and button are test-guarded and migrated out of persisted
+settings and demo seeds.

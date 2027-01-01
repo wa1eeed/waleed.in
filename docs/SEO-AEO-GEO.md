@@ -98,3 +98,11 @@ Retired machine phrasing is test-guarded across all of them.
 Share buttons generate `/s/<code>` short links redirecting with UTM
 params. Short links are not in sitemap, llms or structured data and
 carry no indexable content; canonical URLs stay clean.
+
+2027-01-01: the approved partnership title «شراكة في بناء عمل» /
+"Partnership in building a business", its description and the
+«لنتواصل» / "Let's talk" button propagate from the door content
+source to page metadata, FAQ schema, llms/llms-full, resume.json,
+agent answers and MCP partnership paths in the same batch. The
+rejected partnership title, description and button are guarded by
+tests across those surfaces.
