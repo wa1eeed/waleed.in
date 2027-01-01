@@ -165,13 +165,13 @@ async function main() {
   await goto(BASE + '/en/', 1440); await wait(900); await shot('hero-en-1440.png');
   check('hero name refined, headline dominant', await evaluate(`(() => { const n=document.querySelector('.hero-name'), h=document.querySelector('.hero-headline'); return parseFloat(getComputedStyle(n).fontSize) <= 38 && parseFloat(getComputedStyle(h).fontSize) >= 56 && parseFloat(getComputedStyle(h).fontSize) <= 72 && !!document.querySelector('.hero-bio') && h.tagName === 'H1'; })()`));
   await evaluate(`document.querySelector('.footer').scrollIntoView()`); await wait(900); await shot('closing-en-1440.png');
-  await goto(BASE + '/ar/', 1440); await wait(900); await shot('hero-ar-1440.png');
-  await evaluate(`document.querySelector('.footer').scrollIntoView()`); await wait(900); await shot('closing-ar-1440.png');
+  await goto(BASE + '/ar/', 1440); await wait(900); await shot('hero-ar-redirect-en-1440.png');
+  await evaluate(`document.querySelector('.footer').scrollIntoView()`); await wait(900); await shot('closing-en-redirect-1440.png');
   await goto(BASE + '/en/', 390); await wait(900); await shot('hero-en-390.png');
-  await goto(BASE + '/ar/', 390); await wait(900); await shot('hero-ar-390.png');
+  await goto(BASE + '/en/', 390); await wait(900); await shot('hero-en-390.png');
   await goto(BASE + '/en/partner/', 1440); await wait(900); await shot('partner-en-1440.png');
-  await goto(BASE + '/ar/partner/', 390); await wait(900); await shot('partner-ar-390.png');
-  check('pull copy live in DOM', await evaluate(`document.body.textContent.includes('فرص استراتيجية') && document.body.textContent.includes('شراكات استراتيجية') && !document.body.textContent.includes('ناقش فرصة شراكة')`));
+  await goto(BASE + '/en/partner/', 390); await wait(900); await shot('partner-en-390.png');
+  check('pull copy live in DOM', await evaluate(`document.body.textContent.includes('Strategic partnerships') && !document.body.textContent.includes('Discuss a partnership')`));
   await goto(BASE + '/en/projects/', 1440); await wait(900); await shot('nx-card-1440.png');
   await goto(BASE + '/en/projects/', 390); await wait(900); await shot('nx-card-390.png');
   check('NX logo rendered on card', await evaluate(`(() => { const i=document.querySelector('.card h3 .nx-logo'); return !!i && i.complete && i.naturalWidth === 480 && i.getBoundingClientRect().height >= 40; })()`));
@@ -191,14 +191,14 @@ async function main() {
   await wait(700);
   check('chat closes smoothly to entry', await evaluate(`document.getElementById('chatShell').hidden && !document.body.classList.contains('chat-open')`));
 
-  await goto(BASE + '/ar/agent/', 390);
+  await goto(BASE + '/en/agent/', 390);
   await evaluate(`document.getElementById('openChatBtn').click()`);
   await wait(700);
-  await shot('agent-chat-open-ar-390.png');
+  await shot('agent-chat-open-en-390.png');
   await evaluate(`document.querySelector('[data-suggest]').click()`);
   await wait(1800);
   check('mobile chat suggestion flow', await evaluate(`document.getElementById('chatLog').querySelectorAll('.agent-msg').length >= 2 && document.documentElement.scrollWidth <= innerWidth + 1`));
-  await shot('agent-chat-answer-ar-390.png');
+  await shot('agent-chat-answer-en-390.png');
   await evaluate(`document.getElementById('closeChatBtn').click()`);
   await wait(700);
   check('mobile chat closes', await evaluate(`document.getElementById('chatShell').hidden`));

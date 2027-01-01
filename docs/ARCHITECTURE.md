@@ -2,7 +2,7 @@
 
 ## Overview
 
-One Node.js process, zero external dependencies, server-rendered bilingual
+One Node.js process, zero external dependencies, server-rendered English-only public
 pages, and a single-page admin panel talking to a JSON API. Operable by one
 person; deployable on Coolify as a single container.
 
@@ -86,7 +86,7 @@ Originals are gitignored; decode is sha256-verified in tests.
 
 ## SEO / AEO / GEO
 
-- Semantic HTML, canonical URLs, `hreflang` ar/en/x-default, Open Graph and
+- Semantic HTML, English canonical URLs (no hreflang), Open Graph and
   Twitter cards with a 1200×630 share image.
 - Schema.org JSON-LD: `Person`, `WebSite`, `ProfilePage`, `BreadcrumbList`,
   `FAQPage`, `Article`, `ItemList` (ventures).

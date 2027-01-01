@@ -5,12 +5,12 @@ truth (`lib/content.js`) as the human pages, so search engines, answer
 engines, and AI systems can never read a different Waleed than people.
 
 ## SEO
-- Semantic, server-rendered HTML in English (default interface,
-  2026-12-29) and Arabic (complete mirror at `/ar/`); root `/`
-  redirects to `/en/`; canonical URLs; `hreflang` en/ar with
-  `x-default` = English on every page and in the sitemap.
-- Open Graph and Twitter cards with a 1200x630 share image per
-  language (`public/img/og-en-v3.jpg` / `og-ar-v3.jpg`) carrying Waleed's
+- Semantic, server-rendered English-only public HTML (Waleed,
+  2027-01-01); root `/` and every `/ar/*` URL 301-redirect to the
+  equivalent `/en/*` URL preserving the query; English canonical
+  URLs; no language toggle and no `hreflang` alternates.
+- Open Graph and Twitter cards with the English 1200x630 share image
+  (`public/img/og-en-v3.jpg`) carrying Waleed's
   circular photo exactly in its original frame (approved v3,
   2027-01-01: formal black background, no dots/orbits behind the
   photo, photo inset from the card margins);
@@ -18,11 +18,10 @@ engines, and AI systems can never read a different Waleed than people.
   circular frame, no crop of the frame, transparent outside the
   circle (16/32/180/192/512 + ico + manifest).
   It does not appear in the interface or in documentation.
-- `/sitemap.xml` with language alternates, `/robots.txt` (admin and
+- `/sitemap.xml` with English URLs only, `/robots.txt` (admin and
   API disallowed; AI files advertised), `/humans.txt`.
 - Permanent redirects from every old static-site URL (see
-  `docs/REPLACEMENT.md`); `/en/`, `/ar/`, `/en/cv/`, `/ar/cv/` keep
-  their addresses.
+  `docs/REPLACEMENT.md`); `/ar/*` redirects to the `/en/*` equivalent.
 
 ## AEO (answer engines)
 - Answer-first summary boxes on sector and article pages; FAQ blocks
@@ -112,3 +111,11 @@ tests across those surfaces.
 Hero bio 2027-01-01: `profile.heroBio` is the single source for the visible subtitle and the llms/llms-full opening line; home meta description keeps the fuller profile text.
 
 Hero subline 2027-01-01: the line under the headline describes method only (idea to daily operation, automation, integration, compliance, record) and deliberately does not repeat the approved bio leadership/sectors/agent wording; llms opening remains the approved bio.
+
+
+English-only conversion (2027-01-01): sitemap, llms/llms-full,
+resume.json, humans.txt, metadata/schema, share image, public agent
+and public MCP are English only; published Arabic articles are not
+exposed publicly. Stored Arabic drafts and the Arabic admin workflow
+are preserved unchanged. Guard tests reject Arabic script, `/ar/`
+links and hreflang on public/machine surfaces.

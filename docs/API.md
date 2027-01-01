@@ -2,6 +2,8 @@
 
 ## Public
 
+English only: `/` and `/ar/*` 301-redirect to the equivalent `/en/*` URL (query preserved). Public agent/MCP answers are English; admin APIs and stored Arabic drafts are unchanged.
+
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/` | Redirect to `/en/` or `/ar/` by `Accept-Language` |

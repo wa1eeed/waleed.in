@@ -1,6 +1,6 @@
 'use strict';
 /* waleed.in: expert platform (Concept G2).
-   English default, Arabic mirror. No public employment history, employers,
+   English-only public site; Arabic admin and stored drafts preserved. No public employment history, employers,
    or job titles anywhere in routes, files, agent answers, or MCP tools.
    Blog/social automation stops at Waleed's approval gate; the
    scheduled executor only publishes already-approved scheduled items
@@ -118,27 +118,16 @@ function qrPayload() {
    Capabilities, projects, doors and published blog only.
    No employers, job titles, or employment history in any of these. */
 function publicPaths() {
-  const paths = [];
-  for (const lang of ['en', 'ar']) {
-    paths.push(`/${lang}/`, `/${lang}/capabilities/`,
-      ...agent.capabilities().map(c => `/${lang}/capabilities/${c.id}/`),
-      `/${lang}/projects/`, `/${lang}/blog/`,
-      ...db().articles.filter(a => a.status === 'published' && a.lang === lang).map(a => `/${lang}/blog/${a.slug}/`),
-      `/${lang}/partner/`, `/${lang}/agent/`, `/${lang}/contact/`);
-  }
-  return paths;
+  return ['/en/', '/en/capabilities/',
+    ...agent.capabilities().map(c => `/en/capabilities/${c.id}/`),
+    '/en/projects/', '/en/blog/',
+    ...db().articles.filter(a => a.status === 'published' && a.lang === 'en').map(a => `/en/blog/${a.slug}/`),
+    '/en/partner/', '/en/agent/', '/en/contact/'];
 }
 function sitemap() {
-  const urls = publicPaths().map(p => {
-    const other = p.startsWith('/en/') ? p.replace('/en/', '/ar/') : p.replace('/ar/', '/en/');
-    return `  <url><loc>${SITE_URL}${p}</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}${p.startsWith('/en/') ? p : other}"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="${SITE_URL}${p.startsWith('/ar/') ? p : other}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}${p.startsWith('/en/') ? p : other}"/>
-  </url>`;
-  }).join('\n');
+  const urls = publicPaths().map(p => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}
 </urlset>`;
 }
@@ -161,14 +150,14 @@ Waleed Al Harbi, ${EXPERT_TITLE}. Based in Riyadh, Saudi Arabia.
 Contact: w@waleed.in
 
 /* SITE */
-Built with HTML5, CSS and JavaScript. English first, and every page has an Arabic version.
+Built with HTML5, CSS and JavaScript. The public site is English only.
 Agent access: ${SITE_URL}/mcp/public
 `;
 function llms(full) {
   const p = db().settings.profile;
   const prof = agent.profile();
   const caps = agent.capabilities();
-  const published = db().articles.filter(a => a.status === 'published')
+  const published = db().articles.filter(a => a.status === 'published' && a.lang === 'en')
     .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
   const head = `# Waleed Al Harbi
 
@@ -176,10 +165,10 @@ function llms(full) {
 >
 > ${prof.positioning.en}
 
-This file is a plain summary for AI search engines and agents. The site itself has the full picture, in English and Arabic.
+This file is a plain summary for AI search engines and agents. The public site is English only.
 
 ## Key facts
-- Name: Waleed Al Harbi (وليد الحربي)
+- Name: Waleed Al Harbi
 - Expertise: ${EXPERT_TITLE}
 - Based in: Riyadh, Saudi Arabia. Works across Saudi Arabia and the Gulf. Opportunities come in through this site; serious ones are welcome
 - Languages: Arabic (native), English (fluent)
@@ -207,7 +196,7 @@ ${agent.doors().map(d => `- ${d.name.en}: ${d.headline.en.replace(/\.$/, '')}. I
 ${agent.nowItems(db().settings, 'en').map(n => `- ${n}`).join('\n')}
 
 ## Pages
-- Home (EN): ${SITE_URL}/en/ · Home (AR): ${SITE_URL}/ar/
+- Home: ${SITE_URL}/en/
 - Areas of expertise: ${SITE_URL}/en/capabilities/
 - Projects: ${SITE_URL}/en/projects/
 - Blog: ${SITE_URL}/en/blog/
@@ -232,7 +221,7 @@ ${agent.doors().map(d => `### ${d.name.en}\n${d.headline.en.replace(/\.$/, '')}.
 
 ## Published articles
 ${published.length
-    ? published.map(a => `- [${a.lang}] ${a.title}: ${agent.clean(a.answerSummary || a.summary || '')} (${SITE_URL}/${a.lang}/blog/${a.slug}/)`).join('\n')
+    ? published.map(a => `- ${a.title}: ${agent.clean(a.answerSummary || a.summary || '')} (${SITE_URL}/en/blog/${a.slug}/)`).join('\n')
     : '- Nothing published yet. Drafts wait for Waleed to approve them before they go out.'}
 
 ## Agent layer
@@ -249,15 +238,14 @@ opportunity looked at, introduce it through the site or ask the agent.
 /* Structured capability profile — deliberately NOT an employment history:
    no employers, job titles, or work timeline. The filename is kept because
    AI crawlers already look for it; the content is capabilities/projects/doors. */
+const englishOnly = v => Array.isArray(v) ? v.map(englishOnly) : (v && typeof v === 'object' ? (('en' in v || 'ar' in v) ? englishOnly(v.en ?? '') : Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'ar' && !k.endsWith('Ar')).map(([k, x]) => [k, englishOnly(x)]))) : v);
 function resumeJson() {
   const p = db().settings.profile;
   const prof = agent.profile();
-  return {
+  return englishOnly({
     name: 'Waleed Al Harbi',
-    nameAr: 'وليد الحربي',
     headline: EXPERT_TITLE,
     summary: prof.positioning.en,
-    summaryAr: prof.positioning.ar,
     location: { city: 'Riyadh', country: 'Saudi Arabia', countryCode: 'SA' },
     contact: { email: p.email, url: SITE_URL,
       form: `${SITE_URL}/en/contact/`, vcard: `${SITE_URL}/waleed-al-harbi.vcf` },
@@ -283,7 +271,7 @@ function resumeJson() {
       db().settings.social.instagram ? { network: 'Instagram', username: db().settings.social.instagram, url: 'https://instagram.com/' + db().settings.social.instagram } : null,
       db().settings.social.linkedin ? { network: 'LinkedIn', username: db().settings.social.linkedin, url: 'https://www.linkedin.com/in/' + db().settings.social.linkedin } : null
     ].filter(Boolean)
-  };
+  });
 }
 
 /* ---------- validation / requests ---------- */
@@ -293,13 +281,13 @@ const contactHits = new Map();
 function validateContact(b, ip) {
   const errors = [];
   if (b.website) errors.push('spam'); // honeypot
-  if (!INTENTS.includes(mapIntent(b.intent))) errors.push('اختر نوعا صحيحا / Choose a valid type.');
-  if (!b.name || String(b.name).trim().length < 2) errors.push('الاسم مطلوب / Name is required.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email || '')) errors.push('بريد صحيح مطلوب / A valid email is required.');
-  if (!b.message || String(b.message).trim().length < 10) errors.push('الرسالة قصيرة جدا / Message is too short.');
+  if (!INTENTS.includes(mapIntent(b.intent))) errors.push('Choose a valid type.');
+  if (!b.name || String(b.name).trim().length < 2) errors.push('Name is required.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email || '')) errors.push('A valid email is required.');
+  if (!b.message || String(b.message).trim().length < 10) errors.push('Message is too short.');
   const now = Date.now();
   const hits = (contactHits.get(ip) || []).filter(t => now - t < 60000);
-  if (hits.length >= 5) errors.push('محاولات كثيرة، انتظر دقيقة / Too many attempts, wait a minute.');
+  if (hits.length >= 5) errors.push('Too many attempts, wait a minute.');
   hits.push(now); contactHits.set(ip, hits);
   return errors;
 }
@@ -322,7 +310,7 @@ function createRequest(body, ip, source = 'contact-form') {
   const item = { id: store.id(), ref, intent: mapIntent(body.intent),
     name: String(body.name).trim(), org: String(body.org || '').trim(),
     email: String(body.email).trim(), phone: String(body.phone || '').trim(),
-    message: String(body.message).trim(), lang: body.lang === 'ar' ? 'ar' : 'en',
+    message: String(body.message).trim(), lang: 'en',
     status: 'new', notes: [], messages: [], events: [], demo: false, source,
     utm: (() => { const u = {}; if (body.utm && typeof body.utm === 'object')
       for (const k of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'])
@@ -957,19 +945,19 @@ function adminShell() {
    the new contract. Prefer the new export names, fall back to the previous
    names, and finally to a minimal page — never crash on a missing view. */
 function render(res, names, lang, settings, ...args) {
+  lang = 'en';
   for (const name of names) {
     if (typeof views[name] === 'function') return send(res, 200, views[name](lang, settings, ...args));
   }
-  const ar = lang === 'ar';
-  return send(res, 200, `<!DOCTYPE html><html lang="${lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
+  return send(res, 200, `<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8">
 <title>Waleed Al Harbi | ${esc(EXPERT_TITLE)}</title></head><body>
-<h1>${ar ? 'وليد الحربي' : 'Waleed Al Harbi'}</h1><p>${esc(agent.profile().positioning[lang])}</p>
-<p><a href="/${lang}/partner/">${ar ? 'التعاون والفرص' : 'Collaboration and Opportunities'}</a> ·
-<a href="/${lang}/contact/">${ar ? 'تواصل' : 'Contact'}</a></p></body></html>`);
+<h1>Waleed Al Harbi</h1><p>${esc(agent.profile().positioning.en)}</p>
+<p><a href="/en/partner/">Collaboration and Opportunities</a> ·
+<a href="/en/contact/">Contact</a></p></body></html>`);
 }
 function renderNotFound(res, lang, settings) {
   if (typeof views.notFound === 'function') return send(res, 404, views.notFound(lang, settings));
-  return send(res, 404, lang === 'ar' ? 'الصفحة غير موجودة.' : 'Page not found.', MIME['.txt']);
+  return send(res, 404, 'Page not found.', MIME['.txt']);
 }
 
 /* Legacy URL map. A tailored capability pack replaces the old public
@@ -996,10 +984,10 @@ function legacyRedirect(pathname) {
   };
   if (fixed[pathname]) return fixed[pathname];
   const capLegacy = pathname.match(/^\/(en|ar)\/capabilities\/(money|agent-ready)\/?$/);
-  if (capLegacy) return `/${capLegacy[1]}/capabilities/${capLegacy[2] === 'money' ? 'trust' : 'agentic'}/`;
+  if (capLegacy) return `/en/capabilities/${capLegacy[2] === 'money' ? 'trust' : 'agentic'}/`;
   const m = pathname.match(/^\/(en|ar)\/(cv|ventures|expertise|ideas|work-with-me)(\/([a-z0-9-]+))?\/?$/);
   if (!m) return null;
-  const [, lang, section, , slug] = m;
+  const [, , section, , slug] = m; const lang = 'en';
   if (section === 'cv' || section === 'work-with-me') return `/${lang}/partner/`;
   if (section === 'ventures') return `/${lang}/projects/`;
   if (section === 'expertise') return slug && EXPERTISE_MAP[slug]
@@ -1114,16 +1102,16 @@ async function handle(req, res) {
     if (pathname === '/api/agent' && req.method === 'POST') {
       const body = await readBody(req);
       if (!body.message || String(body.message).trim().length < 2) {
-        return sendJson(res, 400, { errors: ['اكتب سؤالا / Write a question.'] });
+        return sendJson(res, 400, { errors: ['Write a question.'] });
       }
       const ip = req.socket.remoteAddress || 'local';
       const now = Date.now();
       const hits = (agentRate.get(ip) || []).filter(t => now - t < 3600000);
       if (hits.length >= llm.config(settings).ratePerHour) {
-        return sendJson(res, 429, { errors: ['وصلت للحد المؤقت، جرّب بعد قليل / Temporary limit reached, try again shortly.'] });
+        return sendJson(res, 429, { errors: ['Temporary limit reached, try again shortly.'] });
       }
       hits.push(now); agentRate.set(ip, hits);
-      const fallback = agent.answer({ message: body.message, lang: body.lang,
+      const fallback = agent.answer({ message: body.message, lang: 'en',
         articles: d.articles, settings });
       const knowledge = [
         agent.profile().positioning.en,
@@ -1135,7 +1123,7 @@ async function handle(req, res) {
         settings.ai?.knowledge || ''
       ].join('\n');
       const smart = await llm.ask({ settings,
-        system: `You are Waleed Al Harbi's site agent on waleed.in. Answer ONLY from the approved knowledge below; if it does not cover the question, say so and point to introducing the opportunity through the contact page. Never commit Waleed to salary, price, acceptance, availability or terms; decisions are his after an introduction. Never invent employers, job titles or employment achievements. He considers select opportunities selectively; he is not searching for partnerships or a job, and nothing here is a freelance offer or price list. Reply in the visitor's language (Arabic or English), formal, plain and human, short. End with the most relevant page URL from the knowledge when one fits.\n\nAPPROVED KNOWLEDGE:\n${knowledge}`,
+        system: `You are Waleed Al Harbi's site agent on waleed.in. Answer ONLY from the approved knowledge below; if it does not cover the question, say so and point to introducing the opportunity through the contact page. Never commit Waleed to salary, price, acceptance, availability or terms; decisions are his after an introduction. Never invent employers, job titles or employment achievements. He considers select opportunities selectively; he is not searching for partnerships or a job, and nothing here is a freelance offer or price list. Reply in English only, formal, plain and human, short. End with the most relevant page URL from the knowledge when one fits.\n\nAPPROVED KNOWLEDGE:\n${knowledge}`,
         user: String(body.message).slice(0, 2000) });
       if (smart) {
         const u = llm.usage(settings);
@@ -1149,9 +1137,9 @@ async function handle(req, res) {
     if (pathname === '/api/fit' && req.method === 'POST') {
       const body = await readBody(req);
       if (!body.text || String(body.text).trim().length < 10) {
-        return sendJson(res, 400, { errors: ['الصق نصا أطول قليلا / Paste a little more text.'] });
+        return sendJson(res, 400, { errors: ['Paste a little more text.'] });
       }
-      return sendJson(res, 200, agent.fit({ text: body.text, lang: body.lang }));
+      return sendJson(res, 200, agent.fit({ text: body.text, lang: 'en' }));
     }
 
     /* admin */
@@ -1178,7 +1166,7 @@ async function handle(req, res) {
         const r = contentOps.trackedShare(d, { path: body.path, channel: body.channel, siteUrl: SITE_URL });
         store.save();
         return sendJson(res, 200, { url: r.shortUrl, source: r.link.source, medium: r.link.medium, campaign: r.link.campaign });
-      } catch { return sendJson(res, 400, { errors: ['رابط مشاركة غير صالح.'] }); }
+      } catch { return sendJson(res, 400, { errors: ['Invalid share link.'] }); }
     }
     const shortM = pathname.match(/^\/s\/([A-Za-z0-9_-]{4,32})$/);
     if (shortM && req.method === 'GET') {
@@ -1213,13 +1201,19 @@ async function handle(req, res) {
         { 'Cache-Control': 'public, max-age=3600' });
     }
 
+    /* English-only public site: every Arabic public URL permanently
+       redirects to its English equivalent, preserving the query. */
+    if (pathname === '/ar' || pathname.startsWith('/ar/')) {
+      const target = '/en' + pathname.slice(3) + (url.search || '');
+      return redirect(res, 301, target === '/en' ? '/en/' + (url.search || '') : target);
+    }
     /* permanent redirects from previous URL structures */
     const legacy = legacyRedirect(pathname);
     if (legacy) return redirect(res, 301, legacy);
 
-    /* public pages — English is the default interface */
-    if (pathname === '/') return redirect(res, 302, '/en/');
-    const m = pathname.match(/^\/(en|ar)(\/.*)?$/);
+    /* public pages — English only */
+    if (pathname === '/') return redirect(res, 301, '/en/' + (url.search || ''));
+    const m = pathname.match(/^\/(en)(\/.*)?$/);
     if (m && req.method === 'GET') {
       /* Real local analytics: path/lang/referrer/UTM + anonymous visitor
        and session ids + parsed device; no IP, raw UA is not stored. */

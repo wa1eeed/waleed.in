@@ -1,5 +1,18 @@
 # Changelog
 
+## English-only public site — 2027-01-01
+
+- Waleed approved English only. Root and every `/ar/*` public URL
+  301-redirect to the equivalent `/en/*` URL preserving the query.
+- Removed the language toggle, hreflang alternates and Arabic public
+  surfaces. Sitemap, llms/llms-full, resume.json, humans.txt,
+  metadata/schema and share image are English only (`og-en-v3.jpg`).
+- Public agent, fit evaluator and public MCP answer/return English
+  only; published Arabic articles are no longer exposed publicly.
+- Arabic admin panel/workflow and all stored data, including Arabic
+  blog drafts, are preserved unchanged. Guard tests reject Arabic
+  script, `/ar/` links and hreflang on public/machine surfaces.
+
 ## Home type scale and plain headings — 2027-01-01
 
 - Waleed: the section below the hero was far too large. Audited every

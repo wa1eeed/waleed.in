@@ -1,6 +1,6 @@
 # waleed.in — Waleed Al Harbi's global headquarters
 
-A bilingual (Arabic/English) personal platform built from zero: public site,
+An English-only public personal platform (Arabic admin workflow and stored drafts preserved) built from zero: public site,
 admin panel (content calendar, blog, social, statistics, requests/inquiries,
 settings), and a machine-readable layer for AI search engines
 (`llms.txt`, `llms-full.txt`, `resume.json`, Schema.org JSON-LD).
@@ -15,7 +15,7 @@ Business Hub, NX Trust, NX Agent-Ready), a blog
 authority engine with automated distribution behind an approval gate,
 Ask Waleed's Agent, formal selective opportunity doors + fit-checker, MCP public/private
 faces, and a QR contact card. No public CV, employer names, job titles
-or employment achievements; English default, Arabic mirror. His photo
+or employment achievements; public site English only. His photo
 appears only as the favicon, social share image, and admin login
 photo (2026-12-30 exceptions), never in the public interface; it
 is not displayed in these docs.
@@ -35,7 +35,7 @@ Requires Node.js 18+ (no dependencies to install).
 ```bash
 cd site
 node server.js
-# Public site:  http://localhost:4173/en/   and   http://localhost:4173/ar/
+# Public site:  http://localhost:4173/en/  (/ar/* 301-redirects to /en/*)
 # Admin panel:  http://localhost:4173/admin/
 ```
 
@@ -88,7 +88,7 @@ Coolify environment variables.
   its circular frame exactly as-is — and the
   1200x630 social share image, and on the admin login form —
   not in hero or public pages, and not displayed in docs.
-  Default interface is English; Arabic mirror at `/ar/`. Three hero
+  Public interface is English only; every `/ar/*` URL 301-redirects to its `/en/*` equivalent. Admin remains Arabic. Three hero
   concepts for direction choice live in `preview/concepts/`.
 
 ## Structure

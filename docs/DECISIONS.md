@@ -393,3 +393,13 @@ black background, circular photo complete in its original frame, no
 dots/circles/orbits behind the photo, photo inset from the card
 margins. Versioned filenames `og-ar-v3.jpg` / `og-en-v3.jpg` for
 OG/Twitter on all pages; old persisted defaults migrate on boot.
+
+
+## 2027-01-01 — Public site English only
+Waleed approved converting the public site to English only, superseding
+the Arabic mirror decision. `/en/*` is canonical, `/` and every
+`/ar/*` URL 301-redirect to the English equivalent, and the language
+toggle/hreflang/Arabic public surfaces are removed. Sitemap, llms,
+metadata/share, public agent and public MCP are English only. The
+Arabic admin panel/workflow and all stored data, including Arabic blog
+drafts, are preserved unchanged.

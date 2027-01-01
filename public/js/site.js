@@ -7,7 +7,7 @@
 (function () {
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = matchMedia('(pointer: fine)').matches;
-  var lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  var lang = 'en'; // public site is English only
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
@@ -525,7 +525,7 @@
     var eta = $('[data-eta]', sim);
     if (eta) {
       var mins = Math.max(4, Math.round(42 * (1 - st.truckP)));
-      eta.textContent = lang === 'ar' ? 'الوصول خلال ' + mins + ' دقيقة' : 'ETA ' + mins + ' min';
+      eta.textContent = 'ETA ' + mins + ' min';
     }
   }
   function tickAgenticFast(sim) {
